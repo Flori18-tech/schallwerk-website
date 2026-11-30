@@ -54,7 +54,11 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 
 /* Hero */
 .hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:#000;isolation:isolate}
-#show{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#show{position:absolute;inset:0;z-index:-2;overflow:hidden}
+#show img{width:100%;height:100%;object-fit:cover;animation:kb 24s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 55% at 50% 55%,rgba(7,8,10,.55),transparent 75%),linear-gradient(180deg,rgba(7,8,10,.6) 0%,rgba(7,8,10,.4) 40%,rgba(7,8,10,.85) 100%)}
+@media(max-width:700px){.hero::before{background:linear-gradient(180deg,rgba(7,8,10,.55),rgba(7,8,10,.7) 45%,rgba(7,8,10,.9))}}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--bg));z-index:-1;pointer-events:none}
 .hero .in{text-align:center;padding:110px max(5vw,16px) 90px;width:100%;max-width:980px;position:relative}
 .hero .in::before{content:"";position:absolute;inset:30% -10% 0;background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,.55),transparent 65%);z-index:-1}
@@ -84,8 +88,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 @media(max-width:600px){.svc{grid-template-columns:minmax(0,1fr)}}
 .card{position:relative;background:linear-gradient(180deg,var(--bg3),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;transition:border-color .3s,transform .3s}
 .card:hover{border-color:#3a4252;transform:translateY(-3px)}
-.card .vis{height:150px;position:relative;overflow:hidden;background:#05060a;border-bottom:1px solid var(--line)}
-.card .vis svg{position:absolute;inset:0;width:100%;height:100%}
+.card .vis{aspect-ratio:16/10;overflow:hidden;background:#05060a;border-bottom:1px solid var(--line)}
+.card .vis img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .vis img{transform:scale(1.05)}
 .card .txt{padding:22px 22px 26px}
 .card p{color:var(--mute);margin:0;font-size:15px}
 
@@ -153,7 +158,7 @@ footer a{color:var(--silver)}
 
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
 .reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.ticker .track,.scroll-hint::after{animation:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){#show img{animation:none}.reveal{opacity:1;transform:none;transition:none}.ticker .track,.scroll-hint::after{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -172,7 +177,10 @@ footer a{color:var(--silver)}
 </nav>
 
 <header class="hero" id="top">
-  <canvas id="show" aria-hidden="true"></canvas>
+  <picture id="show">
+    <source media="(max-width:700px)" srcset="img/fotos/hero-mobil.webp">
+    <img src="img/fotos/hero.webp" alt="" width="2400" height="1350" fetchpriority="high">
+  </picture>
   <div class="in">
     <h1><img src="img/logo.png" alt="Schallwerk Eventvision" width="1400" height="453"></h1>
     <div class="tagline">LIGHT | SOUND | STAGE | VISUALS</div>
@@ -333,42 +341,16 @@ footer a{color:var(--silver)}
   const tk = occ.map(o => `<span>${o}</span>`).join('');
   document.getElementById('ticker').innerHTML = tk + tk;
 
-  // Mini-Illustrationen für die Leistungen (SVG)
-  const beams = (cols) => cols.map((c,i) => {
-    const x = 40 + i * (320 / (cols.length - 1 || 1));
-    return `<polygon points="${x},0 ${x-60+i*12},150 ${x+60+i*6},150" fill="url(#g${c})" opacity=".85"/>`;
-  }).join('');
-  const defs = `<defs>
-    <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc2ff" stop-opacity=".8"/><stop offset="1" stop-color="#9cc2ff" stop-opacity="0"/></linearGradient>
-  </defs>`;
-  const vis = {
-    plan: `${defs}<rect width="400" height="150" fill="#06070a"/><g stroke="#2c323c">${Array.from({length:9},(_,i)=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="150"/>`).join('')}${Array.from({length:4},(_,i)=>`<line x1="0" y1="${i*50}" x2="400" y2="${i*50}"/>`).join('')}</g>
-      <rect x="120" y="30" width="160" height="40" rx="4" fill="none" stroke="#9cc2ff" stroke-width="2"/><text x="200" y="55" fill="#9cc2ff" font-size="11" text-anchor="middle" font-family="Manrope">BÜHNE</text>
-      <g fill="#cfd5de">${Array.from({length:6},(_,i)=>`<circle cx="${110+i*36}" cy="105" r="9" fill="none" stroke="#cfd5de"/>`).join('')}</g>
-      <path d="M40 130h320" stroke="#9cc2ff" stroke-dasharray="6 6"/>`,
-    sound: `${defs}<rect width="400" height="150" fill="#06070a"/>${Array.from({length:40},(_,i)=>{const h=10+Math.abs(Math.sin(i*.55))*70+((i*37)%23);return `<rect x="${12+i*9.6}" y="${75-h/2}" width="5" height="${h}" rx="2.5" fill="${i%5?'#cfd5de':'#9cc2ff'}" opacity="${.45+.5*Math.abs(Math.sin(i*.3))}"/>`}).join('')}`,
-    light: `${defs}<rect width="400" height="150" fill="#000"/><g style="mix-blend-mode:screen">${beams(['w','b','w','b','w'])}</g><rect y="0" width="400" height="8" fill="#20252e"/>`,
-    dj: `${defs}<rect width="400" height="150" fill="#000"/><g style="mix-blend-mode:screen"><polygon points="200,0 120,150 280,150" fill="url(#gb)"/></g>
-      <g fill="none" stroke="#cfd5de" stroke-width="2"><path d="M90 118h220l12 30H78z" fill="#0a0c10"/><ellipse cx="140" cy="122" rx="30" ry="5"/><ellipse cx="260" cy="122" rx="30" ry="5"/></g>
-      <circle cx="200" cy="62" r="16" fill="#000" stroke="#cfd5de" stroke-width="2"/><path d="M182 60a18 18 0 0 1 36 0" fill="none" stroke="#cfd5de" stroke-width="3"/><path d="M172 118c0-24 12-36 28-36s28 12 28 36" fill="#000" stroke="#cfd5de" stroke-width="2"/>`,
-    stage: `${defs}<rect width="400" height="150" fill="#06070a"/><g fill="none" stroke="#5a616d" stroke-width="2"><rect x="40" y="18" width="320" height="14"/><rect x="40" y="18" width="14" height="132"/><rect x="346" y="18" width="14" height="132"/>
-      <path d="${Array.from({length:22},(_,i)=>`M${40+i*14.5} 18l7 14`).join('')}"/></g><rect x="40" y="120" width="320" height="30" fill="#14171d"/>
-      <path d="M200 135 l-8 -14 h6 l-4 -12 l12 16 h-6 l6 10z" fill="#9cc2ff"/>`,
-    visual: `${defs}<rect width="400" height="150" fill="#06070a"/><rect x="70" y="16" width="260" height="104" rx="4" fill="#0d1a2e" stroke="#9cc2ff" stroke-opacity=".6"/>
-      ${Array.from({length:8},(_,i)=>`<path d="M70 ${40+i*10} Q 200 ${10+i*16} 330 ${50+i*8}" stroke="#9cc2ff" stroke-opacity="${.2+i*.08}" fill="none"/>`).join('')}
-      <path d="M200 120v18M160 140h80" stroke="#5a616d" stroke-width="3"/>`
-  };
   const services = [
-    ['plan','Komplette Planung','Ablauf, Location, Zeitplan und Abstimmung mit allen Beteiligten – ihr habt einen Ansprechpartner für alles.'],
+    ['planung','Komplette Planung','Ablauf, Location, Zeitplan und Abstimmung mit allen Beteiligten – ihr habt einen Ansprechpartner für alles.'],
     ['sound','Sound','PA-Anlage, Mikrofone und Mischpult, passend zur Raumgröße und sauber eingemessen.'],
-    ['light','Licht','Moving Heads, Spots, Ambiente-Beleuchtung und Lichtshows, abgestimmt auf eure Stimmung.'],
+    ['licht','Licht','Moving Heads, Spots, Ambiente-Beleuchtung und Lichtshows, abgestimmt auf eure Stimmung.'],
     ['dj','DJ','Musik, die zu euren Gästen passt – von entspannter Hintergrundmusik bis zur vollen Tanzfläche.'],
-    ['stage','Bühne & Strom','Bühnen- und Truss-Aufbau sowie sichere Stromversorgung und Verkabelung vom Elektriker.'],
-    ['visual','Visuals','Leinwand, Beamer und LED-Effekte für Präsentationen, Fotos oder Partystimmung.']
+    ['buehne','Bühne & Strom','Bühnen- und Truss-Aufbau sowie sichere Stromversorgung und Verkabelung vom Elektriker.'],
+    ['visuals','Visuals','Leinwand, Beamer und LED-Effekte für Präsentationen, Fotos oder Partystimmung.']
   ];
   document.getElementById('services').innerHTML = services.map(([k,t,d]) =>
-    `<article class="card reveal"><div class="vis"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${vis[k]}</svg></div><div class="txt"><h3>${t}</h3><p>${d}</p></div></article>`).join('');
+    `<article class="card reveal"><div class="vis"><img src="img/fotos/${k}.webp" alt="${t}" width="900" height="562" loading="lazy"></div><div class="txt"><h3>${t}</h3><p>${d}</p></div></article>`).join('');
 
   const steps = [
     ['Anfrage','Ihr schreibt uns kurz, was ihr plant – per Formular, Mail oder Telefon.'],
@@ -503,7 +485,6 @@ footer a{color:var(--silver)}
     io.observe(cv);
     size(); requestAnimationFrame(frame);
   }
-  lightShow(document.getElementById('show'), { heads: innerWidth < 600 ? 4 : 7, top: 70, crowd: true, lasers: true, truss: true });
   lightShow(document.getElementById('mini'), { heads: 3, top: 10, crowd: false, lasers: false, truss: false });
 
   /* ---------- Navigation & Einblenden ---------- */
