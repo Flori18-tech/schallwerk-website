@@ -140,8 +140,24 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips span{border:1px solid var(--line);background:var(--bg3);border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px}
 .chips span.home{border-color:var(--v);background:rgba(139,92,246,.18)}
-.map{background:var(--bg2);border:1px solid var(--line);border-radius:26px;aspect-ratio:4/3;position:relative;overflow:hidden}
+.map{background:radial-gradient(ellipse at 55% 65%,#1a1230,#0b0912 70%);border:1px solid var(--line);border-radius:26px;aspect-ratio:600/502;position:relative;overflow:hidden}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:invert(.92) hue-rotate(200deg) saturate(.7) brightness(.95)}
+.map .bz{fill:#141022;stroke:#3a3155;stroke-width:1}
+.map .hi{fill:#2a1c4d;stroke:#6d4fd0;stroke-width:1.2}
+.map .lake path{fill:#5b8bd6;fill-opacity:.55;stroke:#9cc2ff;stroke-width:.8}
+.map .ring{fill:none;stroke:#b49cff;stroke-opacity:.55;stroke-dasharray:5 7;stroke-width:1.5}
+.map .ring.r2{stroke-opacity:.9}
+.map .km{fill:#b49cff;font:700 14px Manrope,sans-serif}
+.map .lk{fill:#a9c6f5;font:italic 600 14px Manrope,sans-serif}
+.map .town circle{fill:#f5f3fb}
+.map .town text{fill:#f5f3fb;font:700 16px Manrope,sans-serif;paint-order:stroke;stroke:#0b0912;stroke-width:4px}
+.map .home{fill:#fff;font:800 22px "Exo 2",sans-serif;paint-order:stroke;stroke:#0b0912;stroke-width:5px}
+.map .pulse{fill:#8b5cf6;opacity:.6;transform-box:fill-box;transform-origin:center;animation:mp 2s ease-out infinite}
+@keyframes mp{from{transform:scale(.6);opacity:.8}to{transform:scale(2.6);opacity:0}}
+.maprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--mute);font-size:13px}
+.osm{font:700 14px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.osm:hover{background:rgba(139,92,246,.16);color:#fff;border-color:var(--v)}
 
 /* Team */
 .team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -288,31 +304,29 @@ footer a{color:#d9d4e8}
       <p class="lead reveal">Von Ebensee aus sind wir rund um Traunsee, Attersee und Wolfgangsee unterwegs – und kommen gern auch in den Rest von Oberösterreich.</p>
       <div class="chips reveal" id="towns"></div>
     </div>
-    <div class="map reveal">
-      <svg viewBox="0 0 400 300" role="img" aria-label="Schematische Karte: Einsatzgebiet rund um Ebensee, Salzkammergut und Oberösterreich">
-        <defs><radialGradient id="rg"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".45"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs>
-        <path d="M40 60 L150 30 L270 40 L360 90 L370 180 L320 260 L200 280 L90 250 L30 170 Z" fill="#15121f" stroke="#342b4a" stroke-width="2"/>
-        <circle cx="200" cy="195" r="100" fill="url(#rg)"/>
-        <circle cx="200" cy="195" r="82" fill="none" stroke="#b49cff" stroke-opacity=".7" stroke-dasharray="4 6"/>
-        <g fill="#2d2350" stroke="#8b5cf6" stroke-width="1">
-          <ellipse cx="160" cy="165" rx="10" ry="28" transform="rotate(10 160 165)"/>
-          <ellipse cx="212" cy="172" rx="8" ry="24" transform="rotate(-8 212 172)"/>
-          <ellipse cx="150" cy="222" rx="16" ry="6" transform="rotate(-20 150 222)"/>
-        </g>
-        <circle cx="205" cy="198" r="16" fill="#8b5cf6" opacity=".35"/>
-        <circle cx="205" cy="198" r="6" fill="#fff"/>
-        <g fill="#f5f3fb" font-family="Manrope,sans-serif" font-size="12" font-weight="700">
-          <text x="216" y="203" font-size="14" font-weight="800">Ebensee</text>
-          <circle cx="222" cy="148" r="3.5"/><text x="230" y="146">Gmunden</text>
-          <circle cx="200" cy="240" r="3.5"/><text x="208" y="244">Bad Ischl</text>
-          <circle cx="152" cy="118" r="3.5"/><text x="98" y="108">Vöcklabruck</text>
-          <circle cx="282" cy="80" r="3.5"/><text x="290" y="84">Linz</text>
-          <circle cx="250" cy="105" r="3.5"/><text x="258" y="110">Wels</text>
-        </g>
-        <g fill="#a7a1b8" font-family="Manrope,sans-serif" font-size="10">
-          <text x="112" y="172">Attersee</text><text x="222" y="178">Traunsee</text><text x="92" y="240">Wolfgangsee</text>
-        </g>
-      </svg>
+    <div class="mapwrap reveal">
+      <div class="map" id="map">
+      <svg viewBox="0 0 600 502" role="img" aria-label="Karte von Oberösterreich: Schallwerk-Standort Ebensee am Traunsee mit Umkreis 25 und 50 Kilometer">
+  <defs><radialGradient id="rg"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs>
+  <g class="bez"><path d="M280.5,44.4L278.9,57.4L270.1,64.9L255.2,63.1L270.0,41.2L262.5,36.0L247.1,29.8L243.7,18.6L231.6,16.4L218.8,15.4L204.9,15.0L188.8,7.2L189.0,3.9L182.0,-7.7L186.9,-24.4L193.3,-39.7L192.6,-51.3L194.7,-71.5L196.2,-75.3L196.9,-100.9L208.9,-117.6L223.5,-138.6L239.5,-126.4L275.3,-115.5L289.7,-102.3L309.7,-91.9L328.7,-68.4L334.8,-63.9L365.0,-39.8L355.0,-34.2L341.5,-36.6L329.0,-47.1L320.8,-47.8L297.5,-45.2L293.0,-28.5L300.5,-16.0L305.6,-10.9L305.1,16.5L303.1,15.9L302.8,27.3L288.4,32.4L287.5,32.7L280.5,44.4Z" class="bz"/><path d="M702.9,304.1L703.6,340.3L714.3,365.0L697.7,354.8L677.4,378.9L631.6,386.0L614.3,404.9L605.1,389.9L614.8,365.8L606.5,351.8L584.6,334.7L575.8,320.7L578.7,284.8L563.0,271.5L536.6,267.4L545.8,236.2L536.7,212.9L526.0,230.8L510.0,230.3L506.7,232.8L492.7,216.8L490.3,216.0L482.6,203.9L491.4,192.6L495.6,182.7L494.1,170.7L500.2,164.6L515.0,163.2L518.8,152.2L550.2,146.7L552.6,141.1L577.2,135.3L577.7,138.0L588.3,140.0L610.5,152.4L602.0,161.8L583.0,169.2L573.4,178.9L569.7,188.4L585.5,200.7L601.3,189.1L615.7,208.3L640.9,226.8L665.4,245.8L678.5,249.4L687.1,253.8L710.0,253.7L726.7,286.8L724.0,291.2L702.9,304.1Z" class="bz"/><path d="M585.8,32.7L580.4,61.1L556.7,45.2L562.6,20.7L558.3,10.6L535.7,-11.2L535.2,-10.5L521.1,10.6L521.6,19.7L518.2,29.6L512.3,30.8L500.4,22.7L476.8,26.4L477.1,23.5L447.2,24.5L445.4,23.9L429.2,12.7L427.8,3.4L431.0,-8.3L440.3,-16.3L451.3,-34.3L472.3,-45.7L490.7,-58.6L490.2,-86.3L496.8,-98.7L481.5,-122.3L484.3,-137.5L527.0,-132.5L552.2,-115.1L555.4,-116.8L576.3,-130.4L593.4,-109.4L568.1,-104.7L568.8,-101.6L579.1,-72.4L580.1,-58.8L584.5,-43.2L605.4,-21.7L591.9,-3.7L595.1,2.0L602.8,4.2L610.1,18.6L611.7,33.9L596.0,37.8L585.8,32.7Z" class="bz"/><path d="M266.0,302.9L264.9,319.2L275.4,325.4L249.8,357.5L233.0,348.6L230.7,336.1L199.0,332.1L178.1,335.6L159.3,328.4L143.8,326.7L136.1,296.2L126.9,279.7L131.3,271.8L131.0,241.9L141.9,236.3L162.3,250.8L164.1,248.2L167.5,231.5L140.5,210.1L150.9,173.3L160.2,181.7L172.1,184.2L175.7,179.7L180.9,164.1L199.1,152.2L202.6,150.9L209.5,151.3L229.7,146.1L239.5,143.2L251.7,146.1L261.4,135.5L284.5,139.5L285.0,138.4L302.8,140.6L320.5,144.2L333.7,153.5L337.3,153.1L347.9,168.6L349.4,168.3L353.2,186.9L343.6,198.5L336.8,210.4L336.9,216.8L315.0,226.3L316.8,239.4L302.4,257.1L301.9,258.2L287.5,268.2L279.6,293.2L266.0,302.9Z" class="hi"/><path d="M434.0,182.7L428.1,206.9L413.8,213.2L396.8,196.1L387.7,197.0L371.7,206.2L358.8,182.4L353.2,186.9L349.4,168.3L347.9,168.6L337.3,153.1L333.7,153.5L320.5,144.2L327.7,138.7L332.1,125.8L340.6,127.3L349.8,110.5L368.1,116.8L356.1,92.0L382.7,84.1L385.4,82.7L390.9,86.9L416.4,84.8L415.4,73.0L442.5,64.3L449.7,66.7L456.1,62.0L462.3,67.6L466.9,83.6L480.5,83.2L480.6,102.6L486.8,109.8L478.0,124.8L465.8,140.6L483.0,147.3L473.0,155.9L457.2,167.5L448.0,184.5L434.0,182.7ZM407.4,139.6L418.7,130.0L440.7,120.6L454.7,112.2L448.1,97.4L417.5,92.0L404.3,105.6L407.4,139.6Z" class="bz"/><path d="M407.4,139.6L418.7,130.0L440.7,120.6L454.7,112.2L448.1,97.4L417.5,92.0L404.3,105.6L407.4,139.6Z" class="bz"/><path d="M151.3,135.9L148.8,150.9L150.9,173.3L140.5,210.1L104.0,225.3L102.8,227.4L98.3,230.2L76.9,230.1L68.6,217.1L60.5,216.7L60.0,216.2L41.9,206.8L37.8,198.5L37.7,192.4L23.8,193.0L14.7,198.1L-5.3,193.0L-5.9,193.3L-24.3,220.2L-37.1,216.8L-47.5,198.0L-72.9,175.4L-80.9,155.2L-63.9,135.6L-41.9,114.4L-31.6,93.7L1.0,89.9L26.2,61.5L44.6,53.8L75.9,45.7L97.1,38.2L100.0,54.6L101.5,57.7L121.5,51.1L127.7,64.2L147.1,71.5L156.9,81.6L153.3,84.4L160.1,97.1L151.3,135.9Z" class="bz"/><path d="M445.4,23.9L447.2,24.5L477.1,23.5L476.8,26.4L484.7,49.0L456.1,62.0L449.7,66.7L442.5,64.3L415.4,73.0L406.0,67.8L391.2,67.1L377.0,64.1L372.1,48.3L381.9,45.0L361.0,41.2L360.2,38.6L383.3,12.1L378.0,-7.8L386.0,-18.0L366.6,-39.8L360.7,-53.3L386.3,-53.7L396.2,-26.3L409.1,-35.8L410.6,-37.0L431.0,-8.3L427.8,3.4L429.2,12.7L445.4,23.9Z" class="bz"/><path d="M500.2,164.6L494.1,170.7L473.0,155.9L483.0,147.3L465.8,140.6L478.0,124.8L486.8,109.8L480.6,102.6L480.5,83.2L466.9,83.6L462.3,67.6L456.1,62.0L484.7,49.0L476.8,26.4L500.4,22.7L512.3,30.8L518.2,29.6L524.0,67.3L531.5,74.8L548.7,88.4L573.2,76.9L582.4,66.3L593.4,71.7L595.1,68.7L616.9,69.1L627.4,72.7L625.1,74.9L611.3,94.1L611.7,108.1L612.0,112.2L606.0,126.6L616.1,149.0L610.5,152.4L588.3,140.0L577.7,138.0L577.2,135.3L552.6,141.1L550.2,146.7L518.8,152.2L515.0,163.2L500.2,164.6Z" class="bz"/><path d="M640.2,21.2L626.3,26.2L610.1,18.6L602.8,4.2L595.1,2.0L591.9,-3.7L605.4,-21.7L584.5,-43.2L580.1,-58.8L579.1,-72.4L568.8,-101.6L568.1,-104.7L593.4,-109.4L576.3,-130.4L596.3,-146.4L608.8,-170.2L620.5,-154.2L640.8,-147.3L661.4,-161.0L669.6,-146.5L695.3,-134.5L713.4,-115.7L743.3,-116.2L768.9,-100.7L787.3,-87.5L769.7,-62.8L783.6,-45.1L790.2,-38.6L757.9,-6.5L734.8,13.6L730.4,9.5L713.6,16.9L703.6,12.8L690.3,28.7L690.1,30.0L675.5,11.9L664.3,34.1L647.9,32.9L644.2,23.0L640.2,21.2Z" class="bz"/><path d="M799.8,83.8L808.5,95.9L803.9,93.8L796.7,78.9L773.2,75.6L761.5,88.5L755.0,99.0L726.5,107.7L723.5,108.6L705.0,108.0L694.2,120.8L676.3,110.0L668.2,100.8L643.2,76.7L627.4,72.7L616.9,69.1L595.1,68.7L593.4,71.7L582.4,66.3L580.4,61.1L585.8,32.7L596.0,37.8L611.7,33.9L610.1,18.6L626.3,26.2L640.2,21.2L644.2,23.0L647.9,32.9L664.3,34.1L675.5,11.9L690.1,30.0L690.3,28.7L703.6,12.8L713.6,16.9L730.4,9.5L734.8,13.6L757.9,-6.5L790.2,-38.6L801.4,-19.1L804.7,-11.5L797.9,15.5L796.4,21.3L812.9,36.0L815.7,61.8L806.9,67.9L799.8,83.8Z" class="bz"/><path d="M296.7,466.3L313.1,467.6L323.1,501.5L318.5,512.7L307.9,536.3L262.4,528.5L261.2,528.5L253.1,528.7L225.3,515.8L209.6,495.6L211.4,476.8L227.0,440.0L214.8,435.8L225.7,408.7L239.2,385.7L193.4,371.1L205.0,342.6L233.0,348.6L249.8,357.5L275.4,325.4L264.9,319.2L266.0,302.9L279.6,293.2L287.5,268.2L301.9,258.2L302.4,257.1L316.8,239.4L315.0,226.3L336.9,216.8L336.8,210.4L343.6,198.5L353.2,186.9L358.8,182.4L371.7,206.2L387.7,197.0L396.8,196.1L413.8,213.2L413.3,245.7L410.0,265.8L415.6,287.0L450.4,298.5L458.0,307.5L420.5,342.3L442.5,376.7L423.1,393.6L377.2,383.7L363.0,377.9L329.9,383.2L302.0,420.1L298.3,452.7L296.7,466.3Z" class="hi"/><path d="M202.6,150.9L199.1,152.2L180.9,164.1L175.7,179.7L172.1,184.2L160.2,181.7L150.9,173.3L148.8,150.9L151.3,135.9L160.1,97.1L153.3,84.4L156.9,81.6L147.1,71.5L127.7,64.2L121.5,51.1L101.5,57.7L100.0,54.6L97.1,38.2L120.4,39.5L144.7,25.6L155.4,16.5L156.4,15.4L168.5,1.7L182.0,-7.7L189.0,3.9L188.8,7.2L204.9,15.0L218.8,15.4L231.6,16.4L243.7,18.6L247.1,29.8L262.5,36.0L270.0,41.2L255.2,63.1L246.0,69.2L252.6,79.8L252.8,87.4L263.3,93.8L263.6,113.8L262.0,129.5L261.4,135.5L251.7,146.1L239.5,143.2L229.7,146.1L209.5,151.3L202.6,150.9Z" class="bz"/><path d="M377.0,64.1L391.2,67.1L406.0,67.8L415.4,73.0L416.4,84.8L390.9,86.9L385.4,82.7L382.7,84.1L356.1,92.0L368.1,116.8L349.8,110.5L340.6,127.3L332.1,125.8L327.7,138.7L320.5,144.2L302.8,140.6L285.0,138.4L284.5,139.5L261.4,135.5L262.0,129.5L263.6,113.8L263.3,93.8L252.8,87.4L252.6,79.8L246.0,69.2L255.2,63.1L270.1,64.9L278.9,57.4L280.5,44.4L287.5,32.7L288.4,32.4L302.8,27.3L303.1,15.9L305.1,16.5L305.6,-10.9L300.5,-16.0L293.0,-28.5L297.5,-45.2L320.8,-47.8L329.0,-47.1L341.5,-36.6L355.0,-34.2L365.0,-39.8L366.6,-39.8L386.0,-18.0L378.0,-7.8L383.3,12.1L360.2,38.6L361.0,41.2L381.9,45.0L372.1,48.3L377.0,64.1Z" class="bz"/><path d="M451.3,-34.3L440.3,-16.3L431.0,-8.3L410.6,-37.0L409.1,-35.8L396.2,-26.3L386.3,-53.7L360.7,-53.3L366.6,-39.8L365.0,-39.8L334.8,-63.9L328.7,-68.4L309.7,-91.9L324.6,-120.3L339.3,-128.2L349.2,-155.0L345.8,-179.0L352.3,-198.8L353.8,-203.7L347.3,-236.3L369.7,-243.1L389.4,-224.4L409.5,-210.3L420.2,-208.8L442.0,-178.4L423.1,-167.6L435.8,-151.6L457.1,-139.2L484.3,-137.5L481.5,-122.3L496.8,-98.7L490.2,-86.3L490.7,-58.6L472.3,-45.7L451.3,-34.3Z" class="bz"/><path d="M587.2,420.1L575.5,432.4L549.4,449.4L524.6,447.6L511.9,423.6L501.2,422.5L489.9,431.2L456.1,442.2L439.2,443.6L438.4,431.8L441.1,413.3L423.1,393.6L442.5,376.7L420.5,342.3L458.0,307.5L450.4,298.5L415.6,287.0L410.0,265.8L413.3,245.7L413.8,213.2L428.1,206.9L434.0,182.7L448.0,184.5L457.2,167.5L473.0,155.9L494.1,170.7L495.6,182.7L491.4,192.6L482.6,203.9L490.3,216.0L492.7,216.8L506.7,232.8L510.0,230.3L526.0,230.8L536.7,212.9L545.8,236.2L536.6,267.4L563.0,271.5L578.7,284.8L575.8,320.7L584.6,334.7L606.5,351.8L614.8,365.8L605.1,389.9L614.3,404.9L596.6,420.8L587.2,420.1Z" class="bz"/><path d="M548.7,88.4L573.2,76.9L582.4,66.3L580.4,61.1L556.7,45.2L562.6,20.7L558.3,10.6L535.7,-11.2L535.2,-10.5L521.1,10.6L521.6,19.7L518.2,29.6L524.0,67.3L531.5,74.8L548.7,88.4Z" class="bz"/><path d="M585.5,200.7L601.3,189.1L602.4,170.5L602.0,161.8L583.0,169.2L573.4,178.9L569.7,188.4L585.5,200.7Z" class="bz"/></g>
+  <circle cx="328.0" cy="329.6" r="269.3" class="ring"/>
+  <circle cx="328.0" cy="329.6" r="134.6" class="ring r2"/>
+  <circle cx="328.0" cy="329.6" r="134.6" fill="url(#rg)"/>
+  <text x="328.0" y="189.0" class="km" text-anchor="middle">25 km</text>
+  <text x="328.0" y="54.3" class="km" text-anchor="middle">50 km</text>
+  <g class="lake"><path d="M453.7,-215.9L457.9,-207.0L464.8,-204.7L469.3,-199.1L474.9,-197.5L486.9,-186.6L492.8,-181.4L501.2,-175.5L513.6,-172.0L507.3,-166.1L497.7,-165.2L487.3,-166.6L470.1,-181.1L452.9,-190.6L448.8,-195.3L440.5,-202.8L435.9,-207.9L436.1,-213.5L437.0,-212.7L434.9,-226.2L423.9,-237.7L413.3,-239.9L409.4,-252.8L415.1,-256.4L423.7,-254.6L429.6,-246.1L434.0,-238.8L441.2,-238.4L451.5,-236.4L461.8,-238.0L465.8,-236.8L459.6,-227.7L453.7,-215.9L453.7,-215.9Z"/><path d="M218.7,335.9L214.6,332.5L218.1,325.9L226.3,315.6L230.9,300.5L230.3,291.0L230.9,285.6L232.9,272.9L235.5,260.9L237.7,253.4L242.2,248.2L249.7,243.4L255.0,240.3L253.1,255.8L248.1,278.5L243.3,295.8L238.6,317.4L231.2,330.5L223.3,333.7L218.7,335.9L218.7,335.9Z"/><path d="M335.1,314.3L333.4,301.4L331.2,288.1L328.6,274.2L333.0,264.9L341.8,261.1L342.8,268.3L344.1,279.2L346.5,291.0L345.3,299.6L343.7,309.2L339.1,320.5L335.1,314.3L335.1,314.3Z"/></g>
+  <text x="232.0" y="257.0" class="lk" text-anchor="middle">Attersee</text>
+  <text x="340.0" y="295.9" class="lk" text-anchor="start">Traunsee</text>
+  <g class="town"><circle cx="339.6" cy="264.2" r="4"/><text x="348.6" y="269.2" text-anchor="start">Gmunden</text><circle cx="269.2" cy="388.0" r="4"/><text x="278.2" y="393.0" text-anchor="start">Bad Ischl</text><circle cx="282.4" cy="212.8" r="4"/><text x="273.4" y="217.8" text-anchor="end">Vöcklabruck</text><circle cx="199.2" cy="371.2" r="4"/><text x="190.2" y="376.2" text-anchor="end">St. Wolfgang</text><circle cx="430.8" cy="116.0" r="4"/><text x="439.8" y="121.0" text-anchor="start">Wels</text><circle cx="534.4" cy="32.3" r="4"/><text x="525.4" y="37.3" text-anchor="end">Linz</text><circle cx="587.6" cy="191.9" r="4"/><text x="578.6" y="196.9" text-anchor="end">Steyr</text><circle cx="160.0" cy="301.3" r="4"/><text x="151.0" y="306.3" text-anchor="end">Mondsee</text></g>
+  <circle cx="328.0" cy="329.6" r="14" class="pulse"/>
+  <circle cx="328.0" cy="329.6" r="7" fill="#fff" stroke="#8b5cf6" stroke-width="3"/>
+  <text x="314.0" y="335.6" class="home" text-anchor="end">Ebensee</text>
+</svg>
+      </div>
+      <div class="maprow">
+        <span>Umkreis rund um Ebensee · Kartendaten: Statistik Austria – data.statistik.gv.at, Natural Earth</span>
+        <button type="button" id="osm" class="osm">Interaktive Karte laden</button>
+      </div>
     </div>
   </div>
 </section>
@@ -460,6 +474,18 @@ footer a{color:#d9d4e8}
   }));
   vis.observe(cv);
   size(); requestAnimationFrame(frame);
+
+  // Interaktive OpenStreetMap erst nach Klick laden (Datenschutz)
+  const osm = document.getElementById('osm');
+  osm.addEventListener('click', () => {
+    const m = document.getElementById('map'), f = document.createElement('iframe');
+    f.title = 'OpenStreetMap: Ebensee am Traunsee und Umgebung';
+    f.loading = 'lazy';
+    f.src = 'https://www.openstreetmap.org/export/embed.html?bbox=13.35%2C47.62%2C14.2%2C48.05&layer=mapnik&marker=47.8086%2C13.7700';
+    m.replaceChildren(f);
+    osm.textContent = 'Größere Karte öffnen';
+    osm.onclick = () => { location.href = 'https://www.openstreetmap.org/?mlat=47.8086&mlon=13.7700#map=11/47.81/13.77'; };
+  }, { once: true });
 
   // Spotlight auf den Leistungs-Kacheln
   document.querySelectorAll('.tile').forEach(t => t.addEventListener('pointermove', e => {
