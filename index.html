@@ -5,114 +5,161 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Schallwerk Eventvision</title>
 <meta name="description" content="Schallwerk Eventvision – Eventplanung, Sound, Licht, Bühne und DJ aus einer Hand. Im Salzkammergut und in ganz Oberösterreich.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#07080a">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<meta property="og:title" content="Schallwerk Eventvision">
+<meta property="og:description" content="Light · Sound · Stage · Visuals – Events im Salzkammergut und in Oberösterreich.">
+<meta property="og:image" content="https://eventvision-schallwerk.at/img/logo.png">
 <style>
 /*
-VOICE: selbstbewusst, nachtig, direkt – wie eine Crew, die gleich aufbaut.
-IDEA: die Bühne kurz vor dem Einlass – Truss, Moving Heads, DJ-Pult.
-PICTURE: SVG-Bühnenszene mit schwenkenden Lichtkegeln und Pegelbalken.
-COLOUR and TYPE: Schwarz, Silberweiß, kaltes Bühnenlicht; Michroma (Logo) + Manrope.
-LAYOUT: Vollbild-Bühne, darunter Bänder: Leistungen, Anlässe, Ablauf, Region, Team, Kontakt.
+VOICE: Nacht vor dem Einlass – selbstbewusst, direkt, technisch sauber.
+IDEA: die Website ist die Lichtshow: Moving Heads, Haze, Laser über der Crowd.
+PICTURE: Vollbild-Canvas mit animierten Lichtkegeln, darüber das Schallwerk-Logo.
+COLOUR and TYPE: Schwarz, Silberweiß, kaltes Eisblau als Licht; Michroma (Logo) + Manrope, lokal gehostet.
+LAYOUT: Bühne → Laufband → Leistungen → Statement → Ablauf → Region → Team → Kontakt.
 */
-:root{color-scheme:dark;--bg:#07080a;--bg2:#0f1114;--line:#23262b;--ink:#eef0f3;--mute:#9aa0a8;--silver:#c9ced6;--beam:#dfe8ff}
+@font-face{font-family:Michroma;src:url(fonts/michroma-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:dark;--bg:#07080a;--bg2:#0e1014;--bg3:#14171d;--line:#22262d;--ink:#f1f3f6;--mute:#9aa1ab;--silver:#cfd5de;--ice:#9cc2ff;--ice2:#5f8fe0}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-h1,h2,h3,.logo{font-family:Michroma,Manrope,sans-serif;font-weight:400;letter-spacing:.02em}
-h2{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
-h3{font-size:16px;margin:0 0 8px;line-height:1.3}
-p{margin:0 0 12px;max-width:65ch}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:Michroma,Manrope,sans-serif;font-weight:400}
+h2{font-size:clamp(26px,4.2vw,44px);line-height:1.12;margin:0 0 14px;text-wrap:balance}
+h3{font-size:15px;line-height:1.35;margin:0 0 8px}
+p{margin:0 0 12px;max-width:62ch}
 .wrap{max-width:1240px;margin:0 auto}
-.band{padding:clamp(48px,7vw,96px) max(5vw,16px);border-top:1px solid var(--line)}
-.lead{color:var(--mute);font-size:17px;margin-bottom:32px}
+.band{padding:clamp(64px,9vw,120px) max(5vw,16px);position:relative}
+.lead{color:var(--mute);font-size:17px;margin-bottom:36px}
+.kicker{color:var(--ice);font-weight:700;font-size:14px;margin-bottom:10px;display:block}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:6px}
 
 /* Navigation */
-nav{position:sticky;top:0;z-index:10;background:rgba(7,8,10,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);flex-wrap:wrap}
-.logo{font-size:15px;text-decoration:none;display:flex;align-items:center;gap:10px}
-.logo small{display:block;font-size:9px;color:var(--mute);letter-spacing:.3em}
-.links{display:flex;gap:4px;flex-wrap:wrap}
-.links a{text-decoration:none;color:var(--mute);padding:10px 10px;border-radius:8px;font-weight:600;font-size:14px}
-.links a:hover,.links a:focus-visible{color:var(--ink);background:var(--bg2)}
-.cta{background:var(--ink);color:#000!important;padding:10px 16px!important}
-@media(max-width:760px){.links a:not(.cta){display:none}}
+nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(7,8,10,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px)}
+.brand img{height:30px;width:auto}
+.links{display:flex;gap:2px;align-items:center}
+.links a{text-decoration:none;color:var(--silver);padding:10px 12px;border-radius:8px;font-weight:600;font-size:14px}
+.links a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.links .cta{background:#fff;color:#000;margin-left:8px}
+.links .cta:hover{background:var(--ice);color:#000}
+@media(max-width:820px){.links a:not(.cta){display:none}.brand img{height:24px}}
 
 /* Hero */
-.hero{position:relative;min-height:min(88vh,760px);display:grid;align-items:end;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#1a1e26 0%,var(--bg) 65%)}
-.hero svg.stage{position:absolute;inset:0;width:100%;height:100%}
-.hero .txt{position:relative;padding:0 max(5vw,16px) clamp(32px,6vw,64px);max-width:1240px;margin:0 auto;width:100%;text-align:center}
-.hero h1{font-size:clamp(30px,7vw,76px);line-height:1.05;margin:0;background:linear-gradient(180deg,#fff 30%,#9ea6b3);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .sub{font-family:Michroma,sans-serif;font-size:clamp(12px,1.8vw,18px);letter-spacing:.45em;color:var(--silver);margin:10px 0 18px}
-.hero .tags{color:var(--mute);font-size:14px;margin:0 auto 26px;max-width:none}
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:#000;isolation:isolate}
+#show{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--bg));z-index:-1;pointer-events:none}
+.hero .in{text-align:center;padding:110px max(5vw,16px) 90px;width:100%;max-width:980px;position:relative}
+.hero .in::before{content:"";position:absolute;inset:30% -10% 0;background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,.55),transparent 65%);z-index:-1}
+.hero h1{margin:0}
+.hero h1 img{width:min(820px,100%);margin:0 auto;filter:drop-shadow(0 0 28px rgba(156,194,255,.35))}
+.tagline{font-family:Michroma,sans-serif;font-size:clamp(10px,1.6vw,15px);letter-spacing:clamp(.12em,1vw,.32em);color:var(--silver);margin:22px 0 14px}
+.hero .sub{color:#c3c9d2;font-size:clamp(16px,2vw,19px);margin:0 auto 30px;max-width:40ch}
 .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--silver)}
-.btn.main{background:var(--ink);color:#000;border-color:var(--ink)}
-.btn:focus-visible,.links a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--beam);outline-offset:3px}
-.beam{transform-box:view-box;animation:sweep 7s ease-in-out infinite alternate}
-.beam.b2{animation-duration:9s;animation-delay:-3s}.beam.b3{animation-duration:8s;animation-delay:-5s}.beam.b4{animation-duration:10s;animation-delay:-1s}
-@keyframes sweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-.lvl rect{animation:lvl 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
-@keyframes lvl{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
-@media(prefers-reduced-motion:reduce){.beam,.lvl rect{animation:none}html{scroll-behavior:auto}}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}
+.btn.main{background:#fff;color:#000;border-color:#fff}
+.btn.main:hover{background:var(--ice);border-color:var(--ice)}
+.scroll-hint{position:absolute;bottom:22px;left:50%;translate:-50% 0;width:26px;height:42px;border:2px solid rgba(255,255,255,.4);border-radius:14px}
+.scroll-hint::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;background:#fff;border-radius:2px;animation:sh 1.8s infinite}
+@keyframes sh{to{transform:translateY(12px);opacity:0}}
+
+/* Laufband */
+.ticker{border-block:1px solid var(--line);background:var(--bg2);overflow:hidden;padding:18px 0}
+.ticker .track{display:flex;gap:48px;width:max-content;animation:tick 40s linear infinite}
+.ticker span{font-family:Michroma,sans-serif;font-size:14px;color:var(--silver);white-space:nowrap;display:flex;align-items:center;gap:48px}
+.ticker span::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ice)}
+@keyframes tick{to{transform:translateX(-50%)}}
 
 /* Leistungen */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:24px}
-.card svg{width:40px;height:40px;margin-bottom:14px;stroke:var(--silver);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:980px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.svc{grid-template-columns:minmax(0,1fr)}}
+.card{position:relative;background:linear-gradient(180deg,var(--bg3),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;transition:border-color .3s,transform .3s}
+.card:hover{border-color:#3a4252;transform:translateY(-3px)}
+.card .vis{height:150px;position:relative;overflow:hidden;background:#05060a;border-bottom:1px solid var(--line)}
+.card .vis svg{position:absolute;inset:0;width:100%;height:100%}
+.card .txt{padding:22px 22px 26px}
 .card p{color:var(--mute);margin:0;font-size:15px}
 
-/* Anlässe */
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chips span{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:10px 18px;font-weight:600}
+/* Statement */
+.statement{background:radial-gradient(ellipse 60% 80% at 80% 50%,rgba(95,143,224,.14),transparent 70%),var(--bg2);border-block:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:center}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;gap:0;margin-top:8px}
+.facts>div{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
+.facts b{display:block}
+.facts span{color:var(--mute);font-size:15px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ice);margin-top:8px;box-shadow:0 0 14px var(--ice)}
+.djbox{position:relative;aspect-ratio:1/1;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#000}
+.djbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.djbox img{position:absolute;left:8%;right:8%;bottom:10%;width:84%;filter:drop-shadow(0 0 20px rgba(156,194,255,.4))}
 
 /* Ablauf */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;counter-reset:s;border-top:1px solid var(--line)}
-.steps div{padding:22px 20px 22px 0;border-bottom:1px solid var(--line)}
-.steps b{display:block;font-family:Michroma,sans-serif;font-weight:400;font-size:14px;margin-bottom:6px}
-.steps p{color:var(--mute);font-size:15px;margin:0;padding-right:12px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;position:relative}
+.steps::before{content:"";position:absolute;top:21px;left:22px;right:22px;height:1px;background:linear-gradient(90deg,var(--ice),var(--line))}
+.steps div{position:relative}
+.steps i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg);border:1px solid var(--ice);font-style:normal;font-family:Michroma,sans-serif;font-size:13px;color:var(--ice);margin-bottom:18px;position:relative}
+.steps b{display:block;font-family:Michroma,sans-serif;font-weight:400;font-size:15px;margin-bottom:6px}
+.steps p{color:var(--mute);font-size:15px;margin:0}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}.steps::before{top:22px;bottom:22px;left:21px;right:auto;width:1px;height:auto;background:linear-gradient(var(--ice),var(--line))}.steps div{padding-left:66px;min-height:44px}.steps i{position:absolute;left:0;top:0}}
 
 /* Region */
-.region{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
-.map{background:var(--bg2);border:1px solid var(--line);border-radius:16px;aspect-ratio:4/3;position:relative;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px}
+.map{background:var(--bg2);border:1px solid var(--line);border-radius:22px;aspect-ratio:4/3;position:relative;overflow:hidden}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
-@media(max-width:760px){.region{grid-template-columns:minmax(0,1fr)}}
 
 /* Team */
-.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.team .card h3{font-size:18px}
-.role{color:var(--silver);font-weight:700;font-size:14px;margin-bottom:10px;display:block}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.team{grid-template-columns:minmax(0,1fr)}}
+.person{display:flex;gap:20px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:24px}
+.mono{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:Michroma,sans-serif;font-size:18px;background:radial-gradient(circle at 30% 30%,#2a3240,#0b0d11);border:1px solid #39404c}
+.person h3{font-size:17px;margin-bottom:2px}
+.role{color:var(--ice);font-weight:700;font-size:14px;display:block;margin-bottom:10px}
+.person p{color:var(--mute);font-size:15px;margin:0}
 
 /* Kontakt */
-.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,64px)}
-@media(max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
-.direct a{display:flex;align-items:center;gap:12px;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line);font-weight:600;min-height:48px}
-.direct small{display:block;color:var(--mute);font-weight:400}
-form{display:grid;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,5vw,64px)}
+@media(max-width:900px){.contact{grid-template-columns:minmax(0,1fr)}}
+.direct a{display:flex;align-items:center;gap:14px;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line);font-weight:700;min-height:56px}
+.direct a:hover{color:var(--ice)}
+.direct small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.ico{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg2)}
+.ico svg{width:18px;height:18px;stroke:var(--silver);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+form{display:grid;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,32px)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
 label{display:grid;gap:6px;font-size:14px;font-weight:600}
-input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px;width:100%}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--ice);outline:none;box-shadow:0 0 0 3px rgba(156,194,255,.18)}
 textarea{min-height:120px;resize:vertical}
-button{font:700 16px Manrope,sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--ink);color:#000;cursor:pointer}
-.ok{display:none;border:1px solid var(--silver);border-radius:10px;padding:14px;font-size:15px}
+button{font:800 16px Manrope,sans-serif;min-height:54px;border:0;border-radius:999px;background:#fff;color:#000;cursor:pointer;transition:background .2s}
+button:hover{background:var(--ice)}
+.ok{display:none;border:1px solid var(--ice);border-radius:12px;padding:14px;font-size:15px}
 .ok.on{display:block}
-.note{font-size:13px;color:var(--mute)}
 
-footer{border-top:1px solid var(--line);padding:32px max(5vw,16px);color:var(--mute);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:40px max(5vw,16px);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer img{height:26px;width:auto}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.ticker .track,.scroll-hint::after{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
-<nav>
+<nav id="nav">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Schallwerk Eventvision – nach oben">
-      <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><g fill="#c9ced6"><rect x="0" y="9" width="2" height="4"/><rect x="4" y="6" width="2" height="10"/><rect x="8" y="2" width="2" height="18"/><rect x="12" y="0" width="2" height="22"/><rect x="16" y="3" width="2" height="16"/><rect x="20" y="7" width="2" height="8"/><rect x="24" y="9" width="2" height="4"/></g></svg>
-      <span>SCHALLWERK<small>EVENT VISION</small></span>
-    </a>
+    <a class="brand" href="#top" aria-label="Schallwerk Eventvision – nach oben"><img src="img/logo-schriftzug.png" alt="Schallwerk Eventvision" width="600" height="63"></a>
     <div class="links">
       <a href="#leistungen">Leistungen</a>
       <a href="#ablauf">Ablauf</a>
@@ -124,116 +171,85 @@ footer a{color:var(--mute)}
 </nav>
 
 <header class="hero" id="top">
-  <svg class="stage" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eeff" stop-opacity=".55"/><stop offset="1" stop-color="#e6eeff" stop-opacity="0"/></linearGradient>
-      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d222b"/><stop offset="1" stop-color="#07080a"/></linearGradient>
-      <radialGradient id="spot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <pattern id="truss" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L24 24M24 0L0 24" stroke="#3a3f48" stroke-width="1.2"/></pattern>
-    </defs>
-    <!-- Lichtkegel -->
-    <g style="mix-blend-mode:screen">
-      <polygon class="beam" style="transform-origin:300px 96px" points="300,96 160,700 440,700" fill="url(#bm)"/>
-      <polygon class="beam b2" style="transform-origin:500px 96px" points="500,96 400,700 600,700" fill="url(#bm)" opacity=".7"/>
-      <polygon class="beam b3" style="transform-origin:700px 96px" points="700,96 600,700 800,700" fill="url(#bm)" opacity=".7"/>
-      <polygon class="beam b4" style="transform-origin:900px 96px" points="900,96 760,700 1040,700" fill="url(#bm)"/>
-    </g>
-    <!-- Truss -->
-    <rect x="120" y="70" width="960" height="24" fill="url(#truss)" stroke="#4a505a" stroke-width="2"/>
-    <rect x="120" y="70" width="24" height="560" fill="url(#truss)" stroke="#4a505a" stroke-width="2"/>
-    <rect x="1056" y="70" width="24" height="560" fill="url(#truss)" stroke="#4a505a" stroke-width="2"/>
-    <!-- Moving Heads -->
-    <g fill="#2a2f38" stroke="#5a616d" stroke-width="1.5">
-      <rect x="286" y="94" width="28" height="18" rx="4"/><rect x="486" y="94" width="28" height="18" rx="4"/>
-      <rect x="686" y="94" width="28" height="18" rx="4"/><rect x="886" y="94" width="28" height="18" rx="4"/>
-    </g>
-    <g fill="url(#spot)"><circle cx="300" cy="114" r="14"/><circle cx="500" cy="114" r="12"/><circle cx="700" cy="114" r="12"/><circle cx="900" cy="114" r="14"/></g>
-    <!-- Boxen -->
-    <g fill="#14171c" stroke="#3a3f48" stroke-width="2">
-      <rect x="160" y="430" width="110" height="200" rx="6"/><rect x="930" y="430" width="110" height="200" rx="6"/>
-    </g>
-    <g fill="none" stroke="#4a505a" stroke-width="3">
-      <circle cx="215" cy="490" r="26"/><circle cx="215" cy="575" r="38"/>
-      <circle cx="985" cy="490" r="26"/><circle cx="985" cy="575" r="38"/>
-    </g>
-    <!-- Bühne -->
-    <rect x="0" y="630" width="1200" height="130" fill="url(#fl)"/>
-    <line x1="0" y1="630" x2="1200" y2="630" stroke="#3a3f48" stroke-width="2"/>
-    <!-- DJ -->
-    <g fill="#050608">
-      <circle cx="600" cy="420" r="30"/>
-      <path d="M548 520c0-40 22-62 52-62s52 22 52 62v40H548z"/>
-    </g>
-    <path d="M566 418a34 34 0 0 1 68 0" fill="none" stroke="#c9ced6" stroke-width="5"/>
-    <rect x="558" y="410" width="12" height="22" rx="4" fill="#c9ced6"/><rect x="630" y="410" width="12" height="22" rx="4" fill="#c9ced6"/>
-    <!-- Pult -->
-    <path d="M440 540h320l20 90H420z" fill="#111419" stroke="#c9ced6" stroke-width="2"/>
-    <g fill="none" stroke="#c9ced6" stroke-width="2"><ellipse cx="500" cy="552" rx="42" ry="8"/><ellipse cx="700" cy="552" rx="42" ry="8"/></g>
-    <g class="lvl" fill="#dfe8ff">
-      <rect x="575" y="556" width="5" height="22"/><rect x="584" y="556" width="5" height="22" style="animation-delay:-.4s"/><rect x="593" y="556" width="5" height="22" style="animation-delay:-.8s"/>
-      <rect x="602" y="556" width="5" height="22" style="animation-delay:-.2s"/><rect x="611" y="556" width="5" height="22" style="animation-delay:-.6s"/><rect x="620" y="556" width="5" height="22" style="animation-delay:-1s"/>
-    </g>
-  </svg>
-  <div class="txt">
-    <h1>SCHALLWERK</h1>
-    <div class="sub">EVENT VISION</div>
-    <p class="tags">Light · Sound · Stage · Visuals — Planung und Technik aus einer Hand, im Salzkammergut und in ganz Oberösterreich.</p>
+  <canvas id="show" aria-hidden="true"></canvas>
+  <div class="in">
+    <h1><img src="img/logo.png" alt="Schallwerk Eventvision" width="1400" height="453"></h1>
+    <div class="tagline">LIGHT | SOUND | STAGE | VISUALS</div>
+    <p class="sub">Planung und Technik für euer Event – aus einer Hand, im Salzkammergut und in ganz Oberösterreich.</p>
     <div class="btns">
       <a class="btn main" href="#kontakt">Event anfragen</a>
       <a class="btn" href="#leistungen">Was wir machen</a>
     </div>
   </div>
+  <div class="scroll-hint" aria-hidden="true"></div>
 </header>
+
+<div class="ticker" aria-hidden="true"><div class="track" id="ticker"></div></div>
 
 <section class="band" id="leistungen">
   <div class="wrap">
-    <h2>Euer Event. Wir kümmern uns um alles.</h2>
-    <p class="lead">Von der ersten Idee bis zum letzten Song: Wir planen euer Event und bringen die komplette Technik mit – aufgebaut, betreut und wieder abgebaut.</p>
-    <div class="grid" id="services"></div>
+    <span class="kicker reveal">Leistungen</span>
+    <h2 class="reveal">Euer Event. Wir kümmern uns um alles.</h2>
+    <p class="lead reveal">Von der ersten Idee bis zum letzten Song: Wir planen euer Event und bringen die komplette Technik mit – aufgebaut, betreut und wieder abgebaut.</p>
+    <div class="svc" id="services"></div>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap">
-    <h2>Für jeden Anlass</h2>
-    <p class="lead">Ob 30 Gäste im Gasthaus oder 500 im Festzelt – wir passen Planung und Technik an euer Event an.</p>
-    <div class="chips" id="occasions"></div>
+<section class="band statement">
+  <div class="wrap split">
+    <div>
+      <span class="kicker reveal">Warum Schallwerk</span>
+      <h2 class="reveal">Technik vom Fach statt Partyservice von der Stange.</h2>
+      <p class="lead reveal">Wir sind IT-Systemtechniker und Elektriker. Das heißt: Strom, Netzwerk, Sound und Licht planen wir so, wie es sein soll – sicher, sauber verkabelt und ohne Aussetzer.</p>
+      <div class="facts reveal">
+        <div><span class="dot"></span><div><b>Ein Ansprechpartner</b><span>Planung, Technik und DJ kommen von uns – keine fünf Firmen koordinieren.</span></div></div>
+        <div><span class="dot"></span><div><b>Sicherer Aufbau</b><span>Stromversorgung und Verkabelung vom Elektriker, auch im Festzelt.</span></div></div>
+        <div><span class="dot"></span><div><b>Aus der Region</b><span>Kurze Wege im Salzkammergut, Besichtigung vor Ort inklusive.</span></div></div>
+      </div>
+    </div>
+    <div class="djbox reveal">
+      <canvas id="mini" aria-hidden="true"></canvas>
+      <img src="img/logo.png" alt="" width="1400" height="453">
+    </div>
   </div>
 </section>
 
 <section class="band" id="ablauf">
   <div class="wrap">
-    <h2>So läuft's ab</h2>
-    <p class="lead">Ein Ansprechpartner, ein klarer Plan – und ihr könnt euer Fest einfach genießen.</p>
-    <div class="steps" id="steps"></div>
+    <span class="kicker reveal">Ablauf</span>
+    <h2 class="reveal">So läuft's ab</h2>
+    <p class="lead reveal">Ein klarer Plan – und ihr könnt euer Fest einfach genießen.</p>
+    <div class="steps reveal" id="steps"></div>
   </div>
 </section>
 
-<section class="band" id="region">
-  <div class="wrap region">
+<section class="band" id="region" style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap split">
     <div>
-      <h2>Zuhause im Salzkammergut</h2>
-      <p class="lead">Wir sind vor allem rund um Traunsee, Attersee und Wolfgangsee unterwegs – und kommen gern auch in den Rest von Oberösterreich.</p>
-      <div class="chips" id="towns"></div>
+      <span class="kicker reveal">Region</span>
+      <h2 class="reveal">Zuhause im Salzkammergut</h2>
+      <p class="lead reveal">Wir sind vor allem rund um Traunsee, Attersee und Wolfgangsee unterwegs – und kommen gern auch in den Rest von Oberösterreich.</p>
+      <div class="chips reveal" id="towns"></div>
     </div>
-    <div class="map">
+    <div class="map reveal">
       <svg viewBox="0 0 400 300" role="img" aria-label="Schematische Karte: Einsatzgebiet Salzkammergut und Oberösterreich">
-        <path d="M40 60 L150 30 L270 40 L360 90 L370 180 L320 260 L200 280 L90 250 L30 170 Z" fill="#14171c" stroke="#3a3f48" stroke-width="2"/>
-        <circle cx="185" cy="185" r="78" fill="#dfe8ff" opacity=".08"/>
-        <circle cx="185" cy="185" r="78" fill="none" stroke="#c9ced6" stroke-dasharray="4 6"/>
-        <g fill="#2b4a6e" stroke="#5f86b3" stroke-width="1">
+        <defs><radialGradient id="rg"><stop offset="0" stop-color="#9cc2ff" stop-opacity=".28"/><stop offset="1" stop-color="#9cc2ff" stop-opacity="0"/></radialGradient></defs>
+        <path d="M40 60 L150 30 L270 40 L360 90 L370 180 L320 260 L200 280 L90 250 L30 170 Z" fill="#14171d" stroke="#323843" stroke-width="2"/>
+        <circle cx="185" cy="185" r="95" fill="url(#rg)"/>
+        <circle cx="185" cy="185" r="80" fill="none" stroke="#9cc2ff" stroke-opacity=".6" stroke-dasharray="4 6"/>
+        <g fill="#2b4a6e" stroke="#6f97c8" stroke-width="1">
           <ellipse cx="160" cy="165" rx="10" ry="28" transform="rotate(10 160 165)"/>
           <ellipse cx="212" cy="168" rx="8" ry="22" transform="rotate(-8 212 168)"/>
           <ellipse cx="150" cy="222" rx="16" ry="6" transform="rotate(-20 150 222)"/>
         </g>
-        <g fill="#eef0f3" font-family="Manrope,sans-serif" font-size="12" font-weight="600">
+        <g fill="#f1f3f6" font-family="Manrope,sans-serif" font-size="12" font-weight="700">
           <circle cx="222" cy="150" r="4"/><text x="230" y="148">Gmunden</text>
           <circle cx="205" cy="232" r="4"/><text x="213" y="236">Bad Ischl</text>
           <circle cx="152" cy="118" r="4"/><text x="98" y="108">Vöcklabruck</text>
           <circle cx="282" cy="80" r="4"/><text x="290" y="84">Linz</text>
           <circle cx="250" cy="105" r="4"/><text x="258" y="110">Wels</text>
         </g>
-        <g fill="#9aa0a8" font-family="Manrope,sans-serif" font-size="10">
+        <g fill="#9aa1ab" font-family="Manrope,sans-serif" font-size="10">
           <text x="112" y="172">Attersee</text><text x="219" y="190">Traunsee</text><text x="92" y="240">Wolfgangsee</text>
         </g>
       </svg>
@@ -243,44 +259,50 @@ footer a{color:var(--mute)}
 
 <section class="band" id="team">
   <div class="wrap">
-    <h2>Wer hinter Schallwerk steckt</h2>
-    <p class="lead">Zwei Freunde aus dem Salzkammergut mit einem Plan: Events, die nicht nur gut klingen, sondern auch technisch sauber laufen.</p>
+    <span class="kicker reveal">Über uns</span>
+    <h2 class="reveal">Wer hinter Schallwerk steckt</h2>
+    <p class="lead reveal">Zwei Freunde aus dem Salzkammergut mit einem Plan: Events, die nicht nur gut klingen, sondern auch technisch sauber laufen.</p>
     <div class="team">
-      <div class="card">
-        <span class="role">IT-Systemtechnik</span>
-        <h3>Florian Mittendorfer</h3>
-        <p>Kümmert sich um Sound, Licht-Steuerung, Netzwerk und alles, was digital läuft – damit Musik, Mikros und Visuals ohne Aussetzer funktionieren.</p>
+      <div class="person reveal">
+        <div class="mono">FM</div>
+        <div>
+          <h3>Florian Mittendorfer</h3>
+          <span class="role">IT-Systemtechnik</span>
+          <p>Kümmert sich um Sound, Licht-Steuerung, Netzwerk und alles, was digital läuft – damit Musik, Mikros und Visuals ohne Aussetzer funktionieren.</p>
+        </div>
       </div>
-      <div class="card">
-        <span class="role">Elektrotechnik</span>
-        <h3>Christoph Kasparet</h3>
-        <p>Sorgt für die Stromversorgung, die Verkabelung und einen sicheren Aufbau – vom kleinen Saal bis zum Festzelt.</p>
+      <div class="person reveal">
+        <div class="mono">CK</div>
+        <div>
+          <h3>Christoph Kasparet</h3>
+          <span class="role">Elektrotechnik</span>
+          <p>Sorgt für die Stromversorgung, die Verkabelung und einen sicheren Aufbau – vom kleinen Saal bis zum Festzelt.</p>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" id="kontakt">
+<section class="band" id="kontakt" style="background:radial-gradient(ellipse 70% 60% at 20% 0%,rgba(95,143,224,.12),transparent 70%),var(--bg);border-top:1px solid var(--line)">
   <div class="wrap contact">
-    <div>
+    <div class="reveal">
+      <span class="kicker">Kontakt</span>
       <h2>Erzählt uns von eurem Event</h2>
       <p class="lead">Datum, Ort, ungefähr wie viele Gäste – mehr brauchen wir für den Anfang nicht. Wir melden uns innerhalb von 24 Stunden.</p>
       <div class="direct">
-        <a href="mailto:office@eventvision-schallwerk.at"><span>✉</span><span>office@eventvision-schallwerk.at<small>E-Mail</small></span></a>
-        <a href="tel:+436641025354"><span>☏</span><span>0664 1025354<small>Florian Mittendorfer</small></span></a>
-        <a href="tel:+4367761973083"><span>☏</span><span>0677 61973083<small>Christoph Kasparet</small></span></a>
-        <a href="https://www.instagram.com/eventvision_schallwerk/" rel="noopener"><span>◎</span><span>@eventvision_schallwerk<small>Instagram</small></span></a>
+        <a href="tel:+436641025354"><span class="ico"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span>0664 1025354<small>Florian Mittendorfer</small></span></a>
+        <a href="tel:+4367761973083"><span class="ico"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span>0677 61973083<small>Christoph Kasparet</small></span></a>
+        <a href="mailto:office@eventvision-schallwerk.at"><span class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span><span>office@eventvision-schallwerk.at<small>E-Mail</small></span></a>
+        <a href="https://www.instagram.com/eventvision_schallwerk/" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></span><span>@eventvision_schallwerk<small>Instagram</small></span></a>
       </div>
     </div>
-    <form id="f" novalidate>
+    <form id="f" class="reveal" novalidate>
       <div class="row2">
         <label>Name<input id="n" name="name" autocomplete="name" required></label>
         <label>E-Mail oder Telefon<input id="c" name="kontakt" required></label>
       </div>
       <div class="row2">
-        <label>Art des Events
-          <select id="t" name="art"></select>
-        </label>
+        <label>Art des Events<select id="t" name="art"></select></label>
         <label>Datum<input id="d" name="datum" type="date"></label>
       </div>
       <div class="row2">
@@ -296,20 +318,45 @@ footer a{color:var(--mute)}
 
 <footer>
   <div class="wrap">
+    <img src="img/logo-schriftzug.png" alt="Schallwerk Eventvision" width="600" height="63">
     <span>© <span id="yr"></span> Schallwerk Eventvision · Salzkammergut, Oberösterreich</span>
-    <span><a href="#kontakt">Kontakt</a> · <a href="#top">Impressum</a> · <a href="#top">Datenschutz</a></span>
   </div>
 </footer>
 
 <script>
 {
-  const ic = {
-    plan:'<rect x="5" y="6" width="30" height="28" rx="3"/><path d="M5 14h30M13 3v6M27 3v6M11 21h6M11 27h12"/>',
-    sound:'<rect x="9" y="4" width="22" height="32" rx="3"/><circle cx="20" cy="25" r="6"/><circle cx="20" cy="12" r="3"/>',
-    light:'<path d="M14 6h12l-2 10h-8z"/><path d="M20 16v4M12 36l8-16 8 16"/>',
-    dj:'<circle cx="13" cy="22" r="8"/><circle cx="13" cy="22" r="2"/><rect x="25" y="12" width="10" height="20" rx="2"/><path d="M28 17h4M28 22h4M28 27h4"/>',
-    stage:'<path d="M3 30h34M6 30v6M34 30v6M6 6h28M6 6v24M34 6v24M12 6l-6 8M28 6l6 8"/>',
-    visual:'<rect x="4" y="7" width="32" height="20" rx="2"/><path d="M14 34h12M20 27v7M10 21l6-6 5 5 4-3 5 4"/>'
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Inhalte ---------- */
+  const occ = ['Hochzeiten','Geburtstage','Firmenfeiern','Weihnachtsfeiern','Maturabälle','Vereinsfeste','Zeltfeste','Partys & Clubnächte','Firmenpräsentationen'];
+  const tk = occ.map(o => `<span>${o}</span>`).join('');
+  document.getElementById('ticker').innerHTML = tk + tk;
+
+  // Mini-Illustrationen für die Leistungen (SVG)
+  const beams = (cols) => cols.map((c,i) => {
+    const x = 40 + i * (320 / (cols.length - 1 || 1));
+    return `<polygon points="${x},0 ${x-60+i*12},150 ${x+60+i*6},150" fill="url(#g${c})" opacity=".85"/>`;
+  }).join('');
+  const defs = `<defs>
+    <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc2ff" stop-opacity=".8"/><stop offset="1" stop-color="#9cc2ff" stop-opacity="0"/></linearGradient>
+  </defs>`;
+  const vis = {
+    plan: `${defs}<rect width="400" height="150" fill="#06070a"/><g stroke="#2c323c">${Array.from({length:9},(_,i)=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="150"/>`).join('')}${Array.from({length:4},(_,i)=>`<line x1="0" y1="${i*50}" x2="400" y2="${i*50}"/>`).join('')}</g>
+      <rect x="120" y="30" width="160" height="40" rx="4" fill="none" stroke="#9cc2ff" stroke-width="2"/><text x="200" y="55" fill="#9cc2ff" font-size="11" text-anchor="middle" font-family="Manrope">BÜHNE</text>
+      <g fill="#cfd5de">${Array.from({length:6},(_,i)=>`<circle cx="${110+i*36}" cy="105" r="9" fill="none" stroke="#cfd5de"/>`).join('')}</g>
+      <path d="M40 130h320" stroke="#9cc2ff" stroke-dasharray="6 6"/>`,
+    sound: `${defs}<rect width="400" height="150" fill="#06070a"/>${Array.from({length:40},(_,i)=>{const h=10+Math.abs(Math.sin(i*.55))*70+((i*37)%23);return `<rect x="${12+i*9.6}" y="${75-h/2}" width="5" height="${h}" rx="2.5" fill="${i%5?'#cfd5de':'#9cc2ff'}" opacity="${.45+.5*Math.abs(Math.sin(i*.3))}"/>`}).join('')}`,
+    light: `${defs}<rect width="400" height="150" fill="#000"/><g style="mix-blend-mode:screen">${beams(['w','b','w','b','w'])}</g><rect y="0" width="400" height="8" fill="#20252e"/>`,
+    dj: `${defs}<rect width="400" height="150" fill="#000"/><g style="mix-blend-mode:screen"><polygon points="200,0 120,150 280,150" fill="url(#gb)"/></g>
+      <g fill="none" stroke="#cfd5de" stroke-width="2"><path d="M90 118h220l12 30H78z" fill="#0a0c10"/><ellipse cx="140" cy="122" rx="30" ry="5"/><ellipse cx="260" cy="122" rx="30" ry="5"/></g>
+      <circle cx="200" cy="62" r="16" fill="#000" stroke="#cfd5de" stroke-width="2"/><path d="M182 60a18 18 0 0 1 36 0" fill="none" stroke="#cfd5de" stroke-width="3"/><path d="M172 118c0-24 12-36 28-36s28 12 28 36" fill="#000" stroke="#cfd5de" stroke-width="2"/>`,
+    stage: `${defs}<rect width="400" height="150" fill="#06070a"/><g fill="none" stroke="#5a616d" stroke-width="2"><rect x="40" y="18" width="320" height="14"/><rect x="40" y="18" width="14" height="132"/><rect x="346" y="18" width="14" height="132"/>
+      <path d="${Array.from({length:22},(_,i)=>`M${40+i*14.5} 18l7 14`).join('')}"/></g><rect x="40" y="120" width="320" height="30" fill="#14171d"/>
+      <path d="M200 135 l-8 -14 h6 l-4 -12 l12 16 h-6 l6 10z" fill="#9cc2ff"/>`,
+    visual: `${defs}<rect width="400" height="150" fill="#06070a"/><rect x="70" y="16" width="260" height="104" rx="4" fill="#0d1a2e" stroke="#9cc2ff" stroke-opacity=".6"/>
+      ${Array.from({length:8},(_,i)=>`<path d="M70 ${40+i*10} Q 200 ${10+i*16} 330 ${50+i*8}" stroke="#9cc2ff" stroke-opacity="${.2+i*.08}" fill="none"/>`).join('')}
+      <path d="M200 120v18M160 140h80" stroke="#5a616d" stroke-width="3"/>`
   };
   const services = [
     ['plan','Komplette Planung','Ablauf, Location, Zeitplan und Abstimmung mit allen Beteiligten – ihr habt einen Ansprechpartner für alles.'],
@@ -320,32 +367,159 @@ footer a{color:var(--mute)}
     ['visual','Visuals','Leinwand, Beamer und LED-Effekte für Präsentationen, Fotos oder Partystimmung.']
   ];
   document.getElementById('services').innerHTML = services.map(([k,t,d]) =>
-    `<div class="card"><svg viewBox="0 0 40 40" aria-hidden="true">${ic[k]}</svg><h3>${t}</h3><p>${d}</p></div>`).join('');
-
-  const occ = ['Hochzeiten','Geburtstage','Firmenfeiern','Weihnachtsfeiern','Maturabälle','Vereinsfeste','Zeltfeste','Partys & Clubnächte','Firmenpräsentationen'];
-  document.getElementById('occasions').innerHTML = occ.map(o => `<span>${o}</span>`).join('');
+    `<article class="card reveal"><div class="vis"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${vis[k]}</svg></div><div class="txt"><h3>${t}</h3><p>${d}</p></div></article>`).join('');
 
   const steps = [
-    ['Anfrage','Ihr schreibt uns kurz, was ihr plant – per Formular, Mail oder WhatsApp.'],
+    ['Anfrage','Ihr schreibt uns kurz, was ihr plant – per Formular, Mail oder Telefon.'],
     ['Gespräch','Wir besprechen eure Wünsche, gerne auch direkt vor Ort an der Location.'],
     ['Angebot','Ihr bekommt ein klares Angebot mit allen Kosten, ohne versteckte Posten.'],
     ['Euer Event','Wir bauen auf, betreuen alles während des Events und bauen danach wieder ab.']
   ];
-  document.getElementById('steps').innerHTML = steps.map(([t,d]) => `<div><b>${t}</b><p>${d}</p></div>`).join('');
+  document.getElementById('steps').innerHTML = steps.map(([t,d],i) => `<div><i>${i+1}</i><b>${t}</b><p>${d}</p></div>`).join('');
 
   const towns = ['Gmunden','Bad Ischl','Vöcklabruck','Attersee','St. Wolfgang','Ebensee','Altmünster','Wels','Linz'];
   document.getElementById('towns').innerHTML = towns.map(t => `<span>${t}</span>`).join('');
-
   document.getElementById('t').innerHTML = ['Bitte wählen', ...occ, 'Etwas anderes'].map(o => `<option>${o}</option>`).join('');
   document.getElementById('yr').textContent = new Date().getFullYear();
 
+  /* ---------- Lichtshow (Canvas) ---------- */
+  function lightShow(cv, opt) {
+    const ctx = cv.getContext('2d');
+    let W = 0, H = 0, crowd = [], running = true, dpr = 1;
+    const heads = opt.heads;
+    function size() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+      crowd = [];
+      if (opt.crowd) {
+        let x = -20;
+        while (x < W + 20) {
+          const s = 0.8 + Math.random() * 0.5;
+          crowd.push({ x, s, arm: Math.random() < 0.35 ? (Math.random() < .5 ? -1 : 1) : 0, ph: Math.random() * 6 });
+          x += 26 * s + Math.random() * 10;
+        }
+      }
+    }
+    function beam(x, y, ang, len, spread, col, a) {
+      const dx = Math.sin(ang), dy = Math.cos(ang);
+      const ex = x + dx * len, ey = y + dy * len;
+      const px = Math.cos(ang) * len * spread, py = -Math.sin(ang) * len * spread;
+      const g = ctx.createLinearGradient(x, y, ex, ey);
+      g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(ex - px, ey - py); ctx.lineTo(ex + px, ey + py); ctx.lineTo(x + 3, y); ctx.fill();
+      const r = ctx.createRadialGradient(x, y, 0, x, y, 26);
+      r.addColorStop(0, `rgba(255,255,255,${a * 1.4})`); r.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = r; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill();
+    }
+    function frame(ms) {
+      const t = ms / 1000;
+      ctx.globalCompositeOperation = 'source-over';
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#020305'); bg.addColorStop(1, '#0a0e16');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      // Haze
+      for (let i = 0; i < 3; i++) {
+        const hx = W * (0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 0.07 + i * 2))), hy = H * (0.45 + i * 0.12);
+        const hr = Math.max(W, H) * 0.5;
+        const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
+        g.addColorStop(0, 'rgba(90,120,180,0.08)'); g.addColorStop(1, 'rgba(90,120,180,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+      const beat = 0.5 + 0.5 * Math.cos(t * Math.PI * 2 * 2.1);       // ~126 BPM
+      const len = H * 1.25, mode = Math.floor(t / 8) % 3;
+      for (let i = 0; i < heads; i++) {
+        const x = W * (i + 0.5) / heads, y = opt.top;
+        let ang;
+        if (mode === 0) ang = Math.sin(t * 0.9 + i * 0.7) * 0.55;            // Welle
+        else if (mode === 1) ang = Math.sin(t * 1.1) * 0.5 * (i % 2 ? 1 : -1); // Schere
+        else ang = (x < W / 2 ? 1 : -1) * (0.25 + 0.25 * Math.sin(t * 1.3));  // Fächer zur Mitte
+        const col = i % 2 ? '156,194,255' : '235,242,255';
+        beam(x, y, ang, len, 0.11, col, 0.16 + 0.14 * beat);
+      }
+      // Laser-Fächer
+      if (opt.lasers) {
+        const lx = W / 2, ly = opt.top;
+        const on = Math.sin(t * 0.5) > 0.2;
+        if (on) {
+          ctx.lineWidth = 1;
+          for (let k = -6; k <= 6; k++) {
+            const a = k * 0.12 + Math.sin(t * 1.7) * 0.15;
+            ctx.strokeStyle = `rgba(156,194,255,${0.25 + 0.2 * beat})`;
+            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.sin(a) * H * 1.6, ly + Math.cos(a) * H * 1.6); ctx.stroke();
+          }
+        }
+      }
+      // Floor glow
+      const fg = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, W * 0.6);
+      fg.addColorStop(0, `rgba(156,194,255,${0.10 + 0.10 * beat})`); fg.addColorStop(1, 'rgba(156,194,255,0)');
+      ctx.fillStyle = fg; ctx.fillRect(0, H * 0.4, W, H * 0.6);
+      // Truss
+      ctx.globalCompositeOperation = 'source-over';
+      if (opt.truss) {
+        ctx.fillStyle = '#0c0f14'; ctx.fillRect(0, opt.top - 14, W, 12);
+        ctx.strokeStyle = '#262c36'; ctx.lineWidth = 1; ctx.beginPath();
+        for (let x = 0; x < W; x += 14) { ctx.moveTo(x, opt.top - 14); ctx.lineTo(x + 7, opt.top - 2); ctx.lineTo(x + 14, opt.top - 14); }
+        ctx.stroke();
+        ctx.fillStyle = '#1b2029';
+        for (let i = 0; i < heads; i++) { const x = W * (i + 0.5) / heads; ctx.fillRect(x - 9, opt.top - 4, 18, 10); }
+      }
+      // Crowd
+      if (opt.crowd) {
+        ctx.fillStyle = '#000';
+        const base = H + 4;
+        ctx.beginPath(); ctx.moveTo(0, H);
+        for (const p of crowd) {
+          const s = p.s * Math.min(1.2, Math.max(0.7, W / 1100));
+          const bob = Math.max(0, Math.sin(t * Math.PI * 2 * 1.05 + p.ph)) * 4 * s;
+          const hy = base - 70 * s - bob;
+          ctx.moveTo(p.x - 18 * s, base);
+          ctx.quadraticCurveTo(p.x - 17 * s, hy + 18 * s, p.x, hy + 16 * s);
+          ctx.quadraticCurveTo(p.x + 17 * s, hy + 18 * s, p.x + 18 * s, base);
+          ctx.moveTo(p.x + 8 * s, hy); ctx.arc(p.x, hy, 8 * s, 0, 7);
+          if (p.arm) {
+            const ax = p.x + p.arm * 10 * s, ay = hy + 20 * s;
+            const wave = Math.sin(t * 2.2 + p.ph) * 6 * s;
+            ctx.moveTo(ax - 3 * s, ay); ctx.lineTo(ax + p.arm * 6 * s + wave - 3 * s, hy - 32 * s);
+            ctx.lineTo(ax + p.arm * 6 * s + wave + 3 * s, hy - 32 * s); ctx.lineTo(ax + 3 * s, ay);
+          }
+        }
+        ctx.fill();
+        ctx.fillRect(0, base - 30, W, 34);
+      }
+      if (running && !reduce) requestAnimationFrame(frame);
+    }
+    const ro = new ResizeObserver(() => { size(); if (reduce) frame(4000); });
+    ro.observe(cv);
+    const io = new IntersectionObserver(es => {
+      for (const e of es) {
+        const was = running; running = e.isIntersecting;
+        if (running && !was && !reduce) requestAnimationFrame(frame);
+      }
+    });
+    io.observe(cv);
+    size(); requestAnimationFrame(frame);
+  }
+  lightShow(document.getElementById('show'), { heads: innerWidth < 600 ? 4 : 7, top: 70, crowd: true, lasers: true, truss: true });
+  lightShow(document.getElementById('mini'), { heads: 3, top: 10, crowd: false, lasers: false, truss: false });
+
+  /* ---------- Navigation & Einblenden ---------- */
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => rv.observe(el));
+
+  /* ---------- Formular ---------- */
   const f = document.getElementById('f'), ok = document.getElementById('ok');
   f.addEventListener('submit', e => {
     e.preventDefault();
     const n = document.getElementById('n').value.trim(), c = document.getElementById('c').value.trim();
-    if (!n || !c) { ok.textContent = 'Bitte gebt zumindest Name und E-Mail oder Telefon an.'; ok.classList.add('on'); return; }
-    ok.textContent = 'Danke, ' + n + '! Hinweis: Dieser Entwurf ist noch nicht mit einem Postfach verbunden – auf der echten Website kommt die Anfrage dann direkt bei euch an.';
     ok.classList.add('on');
+    if (!n || !c) { ok.textContent = 'Bitte gebt zumindest Name und E-Mail oder Telefon an.'; return; }
+    ok.textContent = 'Danke, ' + n + '! Das Formular wird gerade noch eingerichtet – ruft uns bitte kurz an oder schreibt an office@eventvision-schallwerk.at.';
   });
 }
 </script>
