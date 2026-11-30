@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schallwerk Eventvision</title>
+<meta name="description" content="Schallwerk Eventvision – Eventplanung, Sound, Licht, Bühne und DJ aus einer Hand. Im Salzkammergut und in ganz Oberösterreich.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: selbstbewusst, nachtig, direkt – wie eine Crew, die gleich aufbaut.
+IDEA: die Bühne kurz vor dem Einlass – Truss, Moving Heads, DJ-Pult.
+PICTURE: SVG-Bühnenszene mit schwenkenden Lichtkegeln und Pegelbalken.
+COLOUR and TYPE: Schwarz, Silberweiß, kaltes Bühnenlicht; Michroma (Logo) + Manrope.
+LAYOUT: Vollbild-Bühne, darunter Bänder: Leistungen, Anlässe, Ablauf, Region, Team, Kontakt.
+*/
+:root{color-scheme:dark;--bg:#07080a;--bg2:#0f1114;--line:#23262b;--ink:#eef0f3;--mute:#9aa0a8;--silver:#c9ced6;--beam:#dfe8ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,.logo{font-family:Michroma,Manrope,sans-serif;font-weight:400;letter-spacing:.02em}
+h2{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 8px;line-height:1.3}
+p{margin:0 0 12px;max-width:65ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px);border-top:1px solid var(--line)}
+.lead{color:var(--mute);font-size:17px;margin-bottom:32px}
+
+/* Navigation */
+nav{position:sticky;top:0;z-index:10;background:rgba(7,8,10,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{font-size:15px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo small{display:block;font-size:9px;color:var(--mute);letter-spacing:.3em}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--mute);padding:10px 10px;border-radius:8px;font-weight:600;font-size:14px}
+.links a:hover,.links a:focus-visible{color:var(--ink);background:var(--bg2)}
+.cta{background:var(--ink);color:#000!important;padding:10px 16px!important}
+@media(max-width:760px){.links a:not(.cta){display:none}}
+
+/* Hero */
+.hero{position:relative;min-height:min(88vh,760px);display:grid;align-items:end;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#1a1e26 0%,var(--bg) 65%)}
+.hero svg.stage{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:relative;padding:0 max(5vw,16px) clamp(32px,6vw,64px);max-width:1240px;margin:0 auto;width:100%;text-align:center}
+.hero h1{font-size:clamp(30px,7vw,76px);line-height:1.05;margin:0;background:linear-gradient(180deg,#fff 30%,#9ea6b3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-family:Michroma,sans-serif;font-size:clamp(12px,1.8vw,18px);letter-spacing:.45em;color:var(--silver);margin:10px 0 18px}
+.hero .tags{color:var(--mute);font-size:14px;margin:0 auto 26px;max-width:none}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--silver)}
+.btn.main{background:var(--ink);color:#000;border-color:var(--ink)}
+.btn:focus-visible,.links a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--beam);outline-offset:3px}
+.beam{transform-box:view-box;animation:sweep 7s ease-in-out infinite alternate}
+.beam.b2{animation-duration:9s;animation-delay:-3s}.beam.b3{animation-duration:8s;animation-delay:-5s}.beam.b4{animation-duration:10s;animation-delay:-1s}
+@keyframes sweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.lvl rect{animation:lvl 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+@keyframes lvl{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.beam,.lvl rect{animation:none}html{scroll-behavior:auto}}
+
+/* Leistungen */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card svg{width:40px;height:40px;margin-bottom:14px;stroke:var(--silver);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card p{color:var(--mute);margin:0;font-size:15px}
+
+/* Anlässe */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:10px 18px;font-weight:600}
+
+/* Ablauf */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;counter-reset:s;border-top:1px solid var(--line)}
+.steps div{padding:22px 20px 22px 0;border-bottom:1px solid var(--line)}
+.steps b{display:block;font-family:Michroma,sans-serif;font-weight:400;font-size:14px;margin-bottom:6px}
+.steps p{color:var(--mute);font-size:15px;margin:0;padding-right:12px}
+
+/* Region */
+.region{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.map{background:var(--bg2);border:1px solid var(--line);border-radius:16px;aspect-ratio:4/3;position:relative;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:760px){.region{grid-template-columns:minmax(0,1fr)}}
+
+/* Team */
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.team .card h3{font-size:18px}
+.role{color:var(--silver);font-weight:700;font-size:14px;margin-bottom:10px;display:block}
+
+/* Kontakt */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,64px)}
+@media(max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
+.direct a{display:flex;align-items:center;gap:12px;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line);font-weight:600;min-height:48px}
+.direct small{display:block;color:var(--mute);font-weight:400}
+form{display:grid;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px;width:100%}
+textarea{min-height:120px;resize:vertical}
+button{font:700 16px Manrope,sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--ink);color:#000;cursor:pointer}
+.ok{display:none;border:1px solid var(--silver);border-radius:10px;padding:14px;font-size:15px}
+.ok.on{display:block}
+.note{font-size:13px;color:var(--mute)}
+
+footer{border-top:1px solid var(--line);padding:32px max(5vw,16px);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Schallwerk Eventvision – nach oben">
+      <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><g fill="#c9ced6"><rect x="0" y="9" width="2" height="4"/><rect x="4" y="6" width="2" height="10"/><rect x="8" y="2" width="2" height="18"/><rect x="12" y="0" width="2" height="22"/><rect x="16" y="3" width="2" height="16"/><rect x="20" y="7" width="2" height="8"/><rect x="24" y="9" width="2" height="4"/></g></svg>
+      <span>SCHALLWERK<small>EVENT VISION</small></span>
+    </a>
+    <div class="links">
+      <a href="#leistungen">Leistungen</a>
+      <a href="#ablauf">Ablauf</a>
+      <a href="#region">Region</a>
+      <a href="#team">Über uns</a>
+      <a class="cta" href="#kontakt">Anfragen</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="stage" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eeff" stop-opacity=".55"/><stop offset="1" stop-color="#e6eeff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d222b"/><stop offset="1" stop-color="#07080a"/></linearGradient>
+      <radialGradient id="spot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <pattern id="truss" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L24 24M24 0L0 24" stroke="#3a3f48" stroke-width="1.2"/></pattern>
+    </defs>
+    <!-- Lichtkegel -->
+    <g style="mix-blend-mode:screen">
+      <polygon class="beam" style="transform-origin:300px 96px" points="300,96 160,700 440,700" fill="url(#bm)"/>
+      <polygon class="beam b2" style="transform-origin:500px 96px" points="500,96 400,700 600,700" fill="url(#bm)" opacity=".7"/>
+      <polygon class="beam b3" style="transform-origin:700px 96px" points="700,96 600,700 800,700" fill="url(#bm)" opacity=".7"/>
+      <polygon class="beam b4" style="transform-origin:900px 96px" points="900,96 760,700 1040,700" fill="url(#bm)"/>
+    </g>
+    <!-- Truss -->
+    <rect x="120" y="70" width="960" height="24" fill="url(#truss)" stroke="#4a505a" stroke-width="2"/>
+    <rect x="120" y="70" width="24" height="560" fill="url(#truss)" stroke="#4a505a" stroke-width="2"/>
+    <rect x="1056" y="70" width="24" height="560" fill="url(#truss)" stroke="#4a505a" stroke-width="2"/>
+    <!-- Moving Heads -->
+    <g fill="#2a2f38" stroke="#5a616d" stroke-width="1.5">
+      <rect x="286" y="94" width="28" height="18" rx="4"/><rect x="486" y="94" width="28" height="18" rx="4"/>
+      <rect x="686" y="94" width="28" height="18" rx="4"/><rect x="886" y="94" width="28" height="18" rx="4"/>
+    </g>
+    <g fill="url(#spot)"><circle cx="300" cy="114" r="14"/><circle cx="500" cy="114" r="12"/><circle cx="700" cy="114" r="12"/><circle cx="900" cy="114" r="14"/></g>
+    <!-- Boxen -->
+    <g fill="#14171c" stroke="#3a3f48" stroke-width="2">
+      <rect x="160" y="430" width="110" height="200" rx="6"/><rect x="930" y="430" width="110" height="200" rx="6"/>
+    </g>
+    <g fill="none" stroke="#4a505a" stroke-width="3">
+      <circle cx="215" cy="490" r="26"/><circle cx="215" cy="575" r="38"/>
+      <circle cx="985" cy="490" r="26"/><circle cx="985" cy="575" r="38"/>
+    </g>
+    <!-- Bühne -->
+    <rect x="0" y="630" width="1200" height="130" fill="url(#fl)"/>
+    <line x1="0" y1="630" x2="1200" y2="630" stroke="#3a3f48" stroke-width="2"/>
+    <!-- DJ -->
+    <g fill="#050608">
+      <circle cx="600" cy="420" r="30"/>
+      <path d="M548 520c0-40 22-62 52-62s52 22 52 62v40H548z"/>
+    </g>
+    <path d="M566 418a34 34 0 0 1 68 0" fill="none" stroke="#c9ced6" stroke-width="5"/>
+    <rect x="558" y="410" width="12" height="22" rx="4" fill="#c9ced6"/><rect x="630" y="410" width="12" height="22" rx="4" fill="#c9ced6"/>
+    <!-- Pult -->
+    <path d="M440 540h320l20 90H420z" fill="#111419" stroke="#c9ced6" stroke-width="2"/>
+    <g fill="none" stroke="#c9ced6" stroke-width="2"><ellipse cx="500" cy="552" rx="42" ry="8"/><ellipse cx="700" cy="552" rx="42" ry="8"/></g>
+    <g class="lvl" fill="#dfe8ff">
+      <rect x="575" y="556" width="5" height="22"/><rect x="584" y="556" width="5" height="22" style="animation-delay:-.4s"/><rect x="593" y="556" width="5" height="22" style="animation-delay:-.8s"/>
+      <rect x="602" y="556" width="5" height="22" style="animation-delay:-.2s"/><rect x="611" y="556" width="5" height="22" style="animation-delay:-.6s"/><rect x="620" y="556" width="5" height="22" style="animation-delay:-1s"/>
+    </g>
+  </svg>
+  <div class="txt">
+    <h1>SCHALLWERK</h1>
+    <div class="sub">EVENT VISION</div>
+    <p class="tags">Light · Sound · Stage · Visuals — Planung und Technik aus einer Hand, im Salzkammergut und in ganz Oberösterreich.</p>
+    <div class="btns">
+      <a class="btn main" href="#kontakt">Event anfragen</a>
+      <a class="btn" href="#leistungen">Was wir machen</a>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="leistungen">
+  <div class="wrap">
+    <h2>Euer Event. Wir kümmern uns um alles.</h2>
+    <p class="lead">Von der ersten Idee bis zum letzten Song: Wir planen euer Event und bringen die komplette Technik mit – aufgebaut, betreut und wieder abgebaut.</p>
+    <div class="grid" id="services"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Für jeden Anlass</h2>
+    <p class="lead">Ob 30 Gäste im Gasthaus oder 500 im Festzelt – wir passen Planung und Technik an euer Event an.</p>
+    <div class="chips" id="occasions"></div>
+  </div>
+</section>
+
+<section class="band" id="ablauf">
+  <div class="wrap">
+    <h2>So läuft's ab</h2>
+    <p class="lead">Ein Ansprechpartner, ein klarer Plan – und ihr könnt euer Fest einfach genießen.</p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band" id="region">
+  <div class="wrap region">
+    <div>
+      <h2>Zuhause im Salzkammergut</h2>
+      <p class="lead">Wir sind vor allem rund um Traunsee, Attersee und Wolfgangsee unterwegs – und kommen gern auch in den Rest von Oberösterreich.</p>
+      <div class="chips" id="towns"></div>
+    </div>
+    <div class="map">
+      <svg viewBox="0 0 400 300" role="img" aria-label="Schematische Karte: Einsatzgebiet Salzkammergut und Oberösterreich">
+        <path d="M40 60 L150 30 L270 40 L360 90 L370 180 L320 260 L200 280 L90 250 L30 170 Z" fill="#14171c" stroke="#3a3f48" stroke-width="2"/>
+        <circle cx="185" cy="185" r="78" fill="#dfe8ff" opacity=".08"/>
+        <circle cx="185" cy="185" r="78" fill="none" stroke="#c9ced6" stroke-dasharray="4 6"/>
+        <g fill="#2b4a6e" stroke="#5f86b3" stroke-width="1">
+          <ellipse cx="160" cy="165" rx="10" ry="28" transform="rotate(10 160 165)"/>
+          <ellipse cx="212" cy="168" rx="8" ry="22" transform="rotate(-8 212 168)"/>
+          <ellipse cx="150" cy="222" rx="16" ry="6" transform="rotate(-20 150 222)"/>
+        </g>
+        <g fill="#eef0f3" font-family="Manrope,sans-serif" font-size="12" font-weight="600">
+          <circle cx="222" cy="150" r="4"/><text x="230" y="148">Gmunden</text>
+          <circle cx="205" cy="232" r="4"/><text x="213" y="236">Bad Ischl</text>
+          <circle cx="152" cy="118" r="4"/><text x="98" y="108">Vöcklabruck</text>
+          <circle cx="282" cy="80" r="4"/><text x="290" y="84">Linz</text>
+          <circle cx="250" cy="105" r="4"/><text x="258" y="110">Wels</text>
+        </g>
+        <g fill="#9aa0a8" font-family="Manrope,sans-serif" font-size="10">
+          <text x="112" y="172">Attersee</text><text x="219" y="190">Traunsee</text><text x="92" y="240">Wolfgangsee</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="team">
+  <div class="wrap">
+    <h2>Wer hinter Schallwerk steckt</h2>
+    <p class="lead">Zwei Freunde aus dem Salzkammergut mit einem Plan: Events, die nicht nur gut klingen, sondern auch technisch sauber laufen.</p>
+    <div class="team">
+      <div class="card">
+        <span class="role">IT-Systemtechnik</span>
+        <h3>Vorname Nachname</h3>
+        <p>Kümmert sich um Sound, Licht-Steuerung, Netzwerk und alles, was digital läuft – damit Musik, Mikros und Visuals ohne Aussetzer funktionieren.</p>
+      </div>
+      <div class="card">
+        <span class="role">Elektrotechnik</span>
+        <h3>Vorname Nachname</h3>
+        <p>Sorgt für die Stromversorgung, die Verkabelung und einen sicheren Aufbau – vom kleinen Saal bis zum Festzelt.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="kontakt">
+  <div class="wrap contact">
+    <div>
+      <h2>Erzählt uns von eurem Event</h2>
+      <p class="lead">Datum, Ort, ungefähr wie viele Gäste – mehr brauchen wir für den Anfang nicht. Wir melden uns innerhalb von 24 Stunden.</p>
+      <div class="direct">
+        <a href="mailto:office@eventvision-schallwerk.at"><span>✉</span><span>office@eventvision-schallwerk.at<small>E-Mail</small></span></a>
+        <a href="tel:+43000000000"><span>☏</span><span>+43 000 000 000<small>Telefon / WhatsApp</small></span></a>
+        <a href="https://www.instagram.com/" rel="noopener"><span>◎</span><span>@schallwerk.eventvision<small>Instagram</small></span></a>
+      </div>
+      <p class="note" style="margin-top:14px">Platzhalter: E-Mail, Nummer, Instagram-Name und Namen im Team bitte durch eure echten Daten ersetzen.</p>
+    </div>
+    <form id="f" novalidate>
+      <div class="row2">
+        <label>Name<input id="n" name="name" autocomplete="name" required></label>
+        <label>E-Mail oder Telefon<input id="c" name="kontakt" required></label>
+      </div>
+      <div class="row2">
+        <label>Art des Events
+          <select id="t" name="art"></select>
+        </label>
+        <label>Datum<input id="d" name="datum" type="date"></label>
+      </div>
+      <div class="row2">
+        <label>Ort<input id="o" name="ort" placeholder="z. B. Gmunden"></label>
+        <label>Gäste (ca.)<input id="g" name="gaeste" type="number" min="1" inputmode="numeric"></label>
+      </div>
+      <label>Was braucht ihr?<textarea id="m" name="nachricht" placeholder="Komplette Planung, nur Technik, DJ …"></textarea></label>
+      <button type="submit">Anfrage senden</button>
+      <div class="ok" id="ok" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Schallwerk Eventvision · Salzkammergut, Oberösterreich</span>
+    <span><a href="#kontakt">Kontakt</a> · <a href="#top">Impressum</a> · <a href="#top">Datenschutz</a></span>
+  </div>
+</footer>
+
+<script>
+{
+  const ic = {
+    plan:'<rect x="5" y="6" width="30" height="28" rx="3"/><path d="M5 14h30M13 3v6M27 3v6M11 21h6M11 27h12"/>',
+    sound:'<rect x="9" y="4" width="22" height="32" rx="3"/><circle cx="20" cy="25" r="6"/><circle cx="20" cy="12" r="3"/>',
+    light:'<path d="M14 6h12l-2 10h-8z"/><path d="M20 16v4M12 36l8-16 8 16"/>',
+    dj:'<circle cx="13" cy="22" r="8"/><circle cx="13" cy="22" r="2"/><rect x="25" y="12" width="10" height="20" rx="2"/><path d="M28 17h4M28 22h4M28 27h4"/>',
+    stage:'<path d="M3 30h34M6 30v6M34 30v6M6 6h28M6 6v24M34 6v24M12 6l-6 8M28 6l6 8"/>',
+    visual:'<rect x="4" y="7" width="32" height="20" rx="2"/><path d="M14 34h12M20 27v7M10 21l6-6 5 5 4-3 5 4"/>'
+  };
+  const services = [
+    ['plan','Komplette Planung','Ablauf, Location, Zeitplan und Abstimmung mit allen Beteiligten – ihr habt einen Ansprechpartner für alles.'],
+    ['sound','Sound','PA-Anlage, Mikrofone und Mischpult, passend zur Raumgröße und sauber eingemessen.'],
+    ['light','Licht','Moving Heads, Spots, Ambiente-Beleuchtung und Lichtshows, abgestimmt auf eure Stimmung.'],
+    ['dj','DJ','Musik, die zu euren Gästen passt – von entspannter Hintergrundmusik bis zur vollen Tanzfläche.'],
+    ['stage','Bühne & Strom','Bühnen- und Truss-Aufbau sowie sichere Stromversorgung und Verkabelung vom Elektriker.'],
+    ['visual','Visuals','Leinwand, Beamer und LED-Effekte für Präsentationen, Fotos oder Partystimmung.']
+  ];
+  document.getElementById('services').innerHTML = services.map(([k,t,d]) =>
+    `<div class="card"><svg viewBox="0 0 40 40" aria-hidden="true">${ic[k]}</svg><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+  const occ = ['Hochzeiten','Geburtstage','Firmenfeiern','Weihnachtsfeiern','Maturabälle','Vereinsfeste','Zeltfeste','Partys & Clubnächte','Firmenpräsentationen'];
+  document.getElementById('occasions').innerHTML = occ.map(o => `<span>${o}</span>`).join('');
+
+  const steps = [
+    ['Anfrage','Ihr schreibt uns kurz, was ihr plant – per Formular, Mail oder WhatsApp.'],
+    ['Gespräch','Wir besprechen eure Wünsche, gerne auch direkt vor Ort an der Location.'],
+    ['Angebot','Ihr bekommt ein klares Angebot mit allen Kosten, ohne versteckte Posten.'],
+    ['Euer Event','Wir bauen auf, betreuen alles während des Events und bauen danach wieder ab.']
+  ];
+  document.getElementById('steps').innerHTML = steps.map(([t,d]) => `<div><b>${t}</b><p>${d}</p></div>`).join('');
+
+  const towns = ['Gmunden','Bad Ischl','Vöcklabruck','Attersee','St. Wolfgang','Ebensee','Altmünster','Wels','Linz'];
+  document.getElementById('towns').innerHTML = towns.map(t => `<span>${t}</span>`).join('');
+
+  document.getElementById('t').innerHTML = ['Bitte wählen', ...occ, 'Etwas anderes'].map(o => `<option>${o}</option>`).join('');
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const f = document.getElementById('f'), ok = document.getElementById('ok');
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = document.getElementById('n').value.trim(), c = document.getElementById('c').value.trim();
+    if (!n || !c) { ok.textContent = 'Bitte gebt zumindest Name und E-Mail oder Telefon an.'; ok.classList.add('on'); return; }
+    ok.textContent = 'Danke, ' + n + '! Hinweis: Dieser Entwurf ist noch nicht mit einem Postfach verbunden – auf der echten Website kommt die Anfrage dann direkt bei euch an.';
+    ok.classList.add('on');
+  });
+}
+</script>
+</body>
+</html>
