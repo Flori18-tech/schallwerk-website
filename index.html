@@ -194,6 +194,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--v);outline:none;box-s
 textarea{min-height:120px;resize:vertical}
 button{font:800 17px Manrope,sans-serif;min-height:56px;border:0;border-radius:999px;background:var(--v);color:#fff;cursor:pointer;box-shadow:0 10px 40px rgba(139,92,246,.45);transition:background .2s}
 button:hover{background:var(--v2);color:#0b0614}
+button:disabled{opacity:.6;cursor:wait}
 .ok{display:none;border:1px solid var(--v);background:rgba(139,92,246,.1);border-radius:14px;padding:14px;font-size:15px}
 .ok.on{display:block}
 
@@ -398,8 +399,10 @@ footer a{color:#d9d4e8}
         <label>Gäste (ca.)<input id="g" name="gaeste" type="number" min="1" inputmode="numeric"></label>
       </div>
       <label>Was braucht ihr?<textarea id="m" name="nachricht" placeholder="Komplette Planung, nur Technik, DJ …"></textarea></label>
-      <button type="submit">Anfrage senden</button>
+      <input type="text" name="_honey" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button type="submit" id="sendbtn">Anfrage senden</button>
       <div class="ok" id="ok" role="status"></div>
+      <p style="margin:0;font-size:13px;color:var(--mute)">Eure Angaben werden zur Bearbeitung der Anfrage über den Dienst FormSubmit an uns geschickt. Mehr dazu im <a href="datenschutz.html" style="color:var(--v2)">Datenschutz</a>.</p>
     </form>
   </div>
 </section>
@@ -499,13 +502,31 @@ footer a{color:#d9d4e8}
   const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(el => rv.observe(el));
 
-  const f = document.getElementById('f'), ok = document.getElementById('ok');
-  f.addEventListener('submit', e => {
+  // Kontaktformular -> office@ (über FormSubmit)
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/office@eventvision-schallwerk.at';
+  const f = document.getElementById('f'), ok = document.getElementById('ok'), btn = document.getElementById('sendbtn');
+  const val = id => document.getElementById(id).value.trim();
+  f.addEventListener('submit', async e => {
     e.preventDefault();
-    const nm = document.getElementById('n').value.trim(), c = document.getElementById('c').value.trim();
     ok.classList.add('on');
+    const nm = val('n'), c = val('c');
     if (!nm || !c) { ok.textContent = 'Bitte gebt zumindest Name und E-Mail oder Telefon an.'; return; }
-    ok.textContent = 'Danke, ' + nm + '! Das Formular wird gerade noch eingerichtet – ruft uns bitte kurz an oder schreibt an office@eventvision-schallwerk.at.';
+    if (val('hp')) return;
+    const data = {
+      Name: nm, Kontakt: c, Art: val('t'), Datum: val('d'), Ort: val('o'), Gaeste: val('g'), Nachricht: val('m'),
+      _subject: 'Neue Anfrage über die Website: ' + nm, _template: 'table', _captcha: 'false'
+    };
+    if (c.includes('@')) { data.email = c; data._replyto = c; }
+    btn.disabled = true; btn.textContent = 'Wird gesendet …'; ok.textContent = '';
+    try {
+      const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === 'false' || j.success === false) throw new Error(j.message || 'Fehler');
+      ok.textContent = 'Danke, ' + nm + '! Eure Anfrage ist bei uns angekommen. Wir melden uns innerhalb von 24 Stunden.';
+      f.reset();
+    } catch (err) {
+      ok.textContent = 'Das hat leider nicht geklappt. Bitte ruft uns kurz an (0664 1025354) oder schreibt an office@eventvision-schallwerk.at.';
+    } finally { btn.disabled = false; btn.textContent = 'Anfrage senden'; }
   });
 }
 </script>
