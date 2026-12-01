@@ -5,11 +5,28 @@
 
   // Navigation: Hintergrund beim Scrollen, Fortschrittsbalken, Burger-Menü
   const nav = $('nav'), bar = $('progress');
+  const peakEl = $('peak'); let peakV = 0, peakT;
+  const steps = [...document.querySelectorAll('.steps')];
   const onScroll = () => {
     nav.classList.toggle('solid', scrollY > 40);
     const h = document.documentElement.scrollHeight - innerHeight;
-    if (bar) bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+    const pct = h > 0 ? scrollY / h * 100 : 0;
+    if (bar) bar.style.width = pct + '%';
+    if (peakEl) {
+      if (pct >= peakV) { peakV = pct; peakEl.classList.add('on'); }
+      peakEl.style.transform = `translateX(${Math.max(0, peakV / 100 * innerWidth - 9)}px)`;
+      clearTimeout(peakT); peakT = setTimeout(() => { peakV = pct; peakEl.style.transform = `translateX(${Math.max(0, pct / 100 * innerWidth - 9)}px)`; if (pct < 1) peakEl.classList.remove('on'); }, 700);
+    }
+    timeline();
   };
+  function timeline() {
+    steps.forEach(st => {
+      const r = st.getBoundingClientRect(), kids = [...st.children].filter(c => c.tagName === 'DIV');
+      const p = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.7 - r.top) / (r.height * 0.85)));
+      st.style.setProperty('--p', p.toFixed(3));
+      kids.forEach((k, i) => k.classList.toggle('on', p >= (kids.length > 1 ? i / (kids.length - 1) : 0) * 0.98 + 0.001));
+    });
+  }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const burger = $('burger'), links = $('links');
   if (burger) burger.addEventListener('click', () => {
@@ -46,7 +63,10 @@
   const cv = $('beams');
   if (cv) {
     const ctx = cv.getContext('2d');
-    let W = 0, H = 0, running = true;
+    let W = 0, H = 0, running = true, mx = 0, my = 0, last = -1e9, fw = 0;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const heroEl = cv.closest('header') || cv.parentElement;
+    if (fine) heroEl.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; last = performance.now(); });
     const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
     const beam = (x, y, ang, len, spread, col, a) => {
       const dx = Math.sin(ang), dy = Math.cos(ang), ex = x + dx * len, ey = y + dy * len;
@@ -61,11 +81,14 @@
     const frame = ms => {
       const t = ms / 1000;
       ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+      fw += ((ms - last < 1600 ? 1 : 0) - fw) * 0.06;
       const heads = W < 600 ? 4 : 6, beat = 0.5 + 0.5 * Math.cos(t * Math.PI * 2 * 2.1), mode = Math.floor(t / 7) % 3;
       for (let i = 0; i < heads; i++) {
         const x = W * (i + 0.5) / heads;
         const ang = mode === 0 ? Math.sin(t * 0.9 + i * 0.8) * 0.5 : mode === 1 ? Math.sin(t * 1.15) * 0.45 * (i % 2 ? 1 : -1) : (x < W / 2 ? 1 : -1) * (0.2 + 0.22 * Math.sin(t * 1.3));
-        beam(x, 0, ang, H * 1.2, 0.1, i % 2 ? '139,92,246' : '200,180,255', 0.12 + 0.12 * beat);
+        const tgt = Math.max(-1, Math.min(1, Math.atan2(mx - x, Math.max(40, my)))) + Math.sin(t * 2 + i) * 0.04;
+        const aa = ang + (tgt - ang) * fw;
+        beam(x, 0, aa, H * 1.2, 0.1, i % 2 ? '139,92,246' : '200,180,255', 0.12 + 0.12 * beat);
       }
       const fg = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, W * 0.55);
       fg.addColorStop(0, `rgba(139,92,246,${0.12 + 0.12 * beat})`); fg.addColorStop(1, 'rgba(139,92,246,0)');
