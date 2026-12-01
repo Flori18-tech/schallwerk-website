@@ -5,18 +5,12 @@
 
   // Navigation: Hintergrund beim Scrollen, Fortschrittsbalken, Burger-Menü
   const nav = $('nav'), bar = $('progress');
-  const peakEl = $('peak'); let peakV = 0, peakT;
   const steps = [...document.querySelectorAll('.steps')];
   const onScroll = () => {
     nav.classList.toggle('solid', scrollY > 40);
     const h = document.documentElement.scrollHeight - innerHeight;
     const pct = h > 0 ? scrollY / h * 100 : 0;
     if (bar) bar.style.width = pct + '%';
-    if (peakEl) {
-      if (pct >= peakV) { peakV = pct; peakEl.classList.add('on'); }
-      peakEl.style.transform = `translateX(${Math.max(0, peakV / 100 * innerWidth - 9)}px)`;
-      clearTimeout(peakT); peakT = setTimeout(() => { peakV = pct; peakEl.style.transform = `translateX(${Math.max(0, pct / 100 * innerWidth - 9)}px)`; if (pct < 1) peakEl.classList.remove('on'); }, 700);
-    }
     timeline();
   };
   function timeline() {
@@ -28,6 +22,11 @@
     });
   }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // Intro überspringen per Klick/Taste
+  if (document.documentElement.classList.contains('introplay')) {
+    const skip = () => document.documentElement.classList.add('skip');
+    addEventListener('pointerdown', skip, { once: true }); addEventListener('keydown', skip, { once: true });
+  }
   const burger = $('burger'), links = $('links');
   if (burger) burger.addEventListener('click', () => {
     const open = links.classList.toggle('open');

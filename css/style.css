@@ -252,9 +252,6 @@ footer a{color:#d9d4e8}
 .gtrack figure:hover img{transform:scale(1.08);filter:saturate(1.15) brightness(1.05)}
 @media(prefers-reduced-motion:reduce){.gtrack{animation:none}.subhero>.ph img{animation:none}.teaser.reveal a{clip-path:none}}
 /* ---------- VU-Meter, Zeitstrahl, Kürzel, Video ---------- */
-.progress{height:5px;top:0;background:linear-gradient(90deg,#6d3df0 0,#b49cff 55%,#ffc94d 78%,#ff4d6d 94%);background-size:100vw 100%;box-shadow:none;-webkit-mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 12px);mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 12px);transition:width .08s linear;filter:drop-shadow(0 0 6px rgba(139,92,246,.9))}
-.peak{position:fixed;top:0;left:0;width:9px;height:5px;z-index:61;background:#fff;box-shadow:0 0 8px #fff;opacity:0;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s;pointer-events:none}
-.peak.on{opacity:1}
 .hero .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;transform:scale(1.04);filter:brightness(.8) saturate(1.1)}
 @media(prefers-reduced-motion:reduce){.hero .vid{display:none}}
 .steps>.tl{position:absolute;top:27px;left:28px;right:28px;height:2px;background:linear-gradient(90deg,#fff,var(--v2),var(--v));transform-origin:left;transform:scaleX(var(--p,0));box-shadow:0 0 12px var(--v),0 0 2px #fff;z-index:0;pointer-events:none}
@@ -272,6 +269,48 @@ footer a{color:#d9d4e8}
 .sev:hover img{transform:scale(1.08);filter:drop-shadow(0 0 18px rgba(180,156,255,1));animation:flick 1.2s steps(1) 1}
 @keyframes flick{0%,100%{opacity:1}10%{opacity:.4}14%{opacity:1}30%{opacity:.6}33%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.steps>.tl{transform:none}.steps>div:not(.on) b,.steps>div:not(.on) p{opacity:1}}
+/* ---------- Intro beim Öffnen ---------- */
+html.stage{--d:.15s}
+html.introplay{--d:2.05s}
+.intro{display:none}
+html.introplay .intro{display:grid;place-items:center;position:fixed;inset:0;z-index:100;pointer-events:none;animation:introGone .01s linear 2.9s forwards}
+html.introplay .intro::before,html.introplay .intro::after{content:"";position:absolute;left:0;right:0;height:50.5%;background:#030206;z-index:0;animation:.85s cubic-bezier(.75,0,.2,1) 1.85s forwards}
+html.introplay .intro::before{top:0;animation-name:introUp;box-shadow:0 1px 0 rgba(139,92,246,.0)}
+html.introplay .intro::after{bottom:0;animation-name:introDown}
+.intro .ic{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:26px;animation:introOut .45s ease-in 1.55s forwards}
+.intro img{width:min(190px,44vw);border-radius:50%;opacity:0;filter:blur(14px);transform:scale(.8);animation:introLogo .9s cubic-bezier(.2,.7,.2,1) .15s forwards;box-shadow:0 0 0 rgba(139,92,246,0)}
+.intro .ln{width:min(260px,60vw);height:2px;background:rgba(139,92,246,.15);border-radius:2px;overflow:hidden}
+.intro .ln i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--v),#fff,var(--v));box-shadow:0 0 14px var(--v);transform:scaleX(0);transform-origin:left;animation:introLine 1.05s cubic-bezier(.6,0,.2,1) .45s forwards}
+.intro .tx{font-family:"Exo 2",sans-serif;font-weight:700;font-size:12px;letter-spacing:.5em;color:var(--v2);opacity:0;animation:introTx .8s ease .7s forwards;padding-left:.5em}
+@keyframes introLogo{to{opacity:1;filter:blur(0);transform:scale(1);box-shadow:0 0 70px rgba(139,92,246,.7)}}
+@keyframes introLine{to{transform:scaleX(1)}}
+@keyframes introTx{to{opacity:1;letter-spacing:.32em}}
+@keyframes introOut{to{opacity:0;transform:scale(1.15);filter:blur(6px)}}
+@keyframes introUp{to{transform:translateY(-101%)}}
+@keyframes introDown{to{transform:translateY(101%)}}
+@keyframes introGone{to{visibility:hidden}}
+html.skip .intro{display:none!important}
+/* Startseite baut sich auf */
+@keyframes stIn{from{opacity:0;transform:translateY(46px);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+@keyframes stBadge{from{opacity:0;transform:scale(.55) rotate(-8deg);filter:blur(16px)}60%{opacity:1}to{opacity:1;transform:none;filter:none}}
+@keyframes stBg{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:scale(1.04)}}
+@keyframes stBgPh{from{opacity:0}to{opacity:1}}
+@keyframes stNav{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
+@keyframes stEq{from{opacity:0;transform:scaleY(0)}to{opacity:.6;transform:none}}
+@keyframes stPop{from{opacity:0;transform:scale(.4) translateY(30px)}to{opacity:1;transform:none}}
+html.stage .hero .vid{animation:stBg 2.6s cubic-bezier(.2,.7,.2,1) var(--d) both}
+html.stage .hero .photo{animation:stBgPh 1.6s ease var(--d) both}
+html.stage .hero .badge{animation:stBadge 1.3s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .15s) both}
+html.stage .hero h1{animation:stIn 1.1s cubic-bezier(.2,.7,.2,1) calc(var(--d) + .55s) both}
+html.stage .hero h1 span{display:inline-block;animation:stIn 1.1s cubic-bezier(.2,.7,.2,1) calc(var(--d) + .8s) both}
+html.stage .hero .sub{animation:stIn 1s cubic-bezier(.2,.7,.2,1) calc(var(--d) + 1.05s) both}
+html.stage .hero .btns{animation:stIn 1s cubic-bezier(.2,.7,.2,1) calc(var(--d) + 1.25s) both}
+html.stage .hero .eq{transform-origin:bottom;animation:stEq 1.2s cubic-bezier(.2,.7,.2,1) calc(var(--d) + 1.35s) both}
+html.stage #nav{animation:stNav .9s cubic-bezier(.2,.7,.2,1) calc(var(--d) + 1.1s) both}
+html.stage .ticker{animation:stIn 1s ease calc(var(--d) + 1.5s) both}
+html.stage .wa{animation:stPop .7s cubic-bezier(.3,1.6,.5,1) calc(var(--d) + 1.9s) both}
+html.stage main{animation:none}
+@media(prefers-reduced-motion:reduce){html.introplay .intro{display:none}html.stage *{animation-delay:0s!important}}
 /* ---------- Rechtliches ---------- */
 .legal{max-width:780px;margin:0 auto}
 .legal h2{font-size:22px;margin:40px 0 12px;color:var(--v2)}
