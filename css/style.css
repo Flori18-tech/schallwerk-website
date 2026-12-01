@@ -254,7 +254,7 @@ footer a{color:#d9d4e8}
 /* ---------- VU-Meter, Zeitstrahl, Kürzel, Video ---------- */
 .hero .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;transform:scale(1.04);filter:brightness(.8) saturate(1.1)}
 @media(prefers-reduced-motion:reduce){.hero .vid{display:none}}
-.steps>.tl{position:absolute;top:27px;left:28px;width:calc(3 * ((100% - 60px) / 4 + 20px));height:2px;background:linear-gradient(90deg,#fff,var(--v2),var(--v));transform-origin:left;transform:scaleX(var(--p,0));box-shadow:0 0 12px var(--v),0 0 2px #fff;z-index:0;pointer-events:none;transition:transform 1.8s cubic-bezier(.65,0,.35,1)}
+.steps>.tl{position:absolute;top:27px;left:28px;width:calc(3 * ((100% - 60px) / 4 + 20px));height:2px;background:linear-gradient(90deg,#fff,var(--v2),var(--v));transform-origin:left;transform:scaleX(var(--p,0));box-shadow:0 0 12px var(--v),0 0 2px #fff;z-index:0;pointer-events:none;transition:transform 1.1s cubic-bezier(.65,0,.35,1)}
 .steps>.tl::after{content:"";position:absolute;right:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 18px 4px var(--v);opacity:0}
 .steps>div i{transition:background .6s,box-shadow .6s,transform .6s cubic-bezier(.3,1.6,.5,1),border-color .6s;z-index:1}
 .steps>div:not(.on) i{border-color:rgba(139,92,246,.35);box-shadow:none;color:var(--mute)}
@@ -269,7 +269,7 @@ footer a{color:#d9d4e8}
 .sev:hover img{transform:scale(1.08);filter:drop-shadow(0 0 18px rgba(180,156,255,1));animation:flick 1.2s steps(1) 1}
 @keyframes flick{0%,100%{opacity:1}10%{opacity:.4}14%{opacity:1}30%{opacity:.6}33%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.steps>.tl{transform:none}.steps>div:not(.on) b,.steps>div:not(.on) p{opacity:1}}
-@media(min-width:861px){.steps::before{right:auto!important;width:calc(3 * ((100% - 60px) / 4 + 20px))}#ablauf.pin{height:300vh;padding-top:0;padding-bottom:0}#ablauf.pin>.wrap{position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:60px}}
+@media(min-width:861px){.steps::before{right:auto!important;width:calc(3 * ((100% - 60px) / 4 + 20px))}#ablauf.pin{height:220vh;padding-top:0;padding-bottom:0}#ablauf.pin>.wrap{position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:96px;padding-bottom:24px}}
 /* ---------- Intro beim Öffnen ---------- */
 html.stage{--d:.15s}
 html.introplay{--d:1.55s}
