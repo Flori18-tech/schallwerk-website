@@ -130,3 +130,24 @@
     });
   }
 }
+
+// Parallax für Seitenköpfe + 3D-Neigung der Karten
+(() => {
+  const red = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (red) return;
+  const px = document.querySelectorAll('[data-px]');
+  if (px.length) {
+    let tick = false;
+    const run = () => { const y = scrollY; px.forEach(el => { if (y < innerHeight * 1.2) el.style.transform = `translate3d(0,${y * 0.28}px,0)`; }); tick = false; };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true });
+  }
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.querySelectorAll('.teaser a, .pkc').forEach(el => {
+    el.classList.add('tilt');
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.transform = `perspective(1000px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-4px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+})();

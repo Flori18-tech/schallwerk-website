@@ -219,6 +219,38 @@ footer a{color:#d9d4e8}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
+/* ---------- Effekte ---------- */
+.subhero>.ph{position:absolute;inset:-8% 0;z-index:-2;will-change:transform}
+.subhero>.ph img{width:100%;height:100%;object-fit:cover;animation:kb 26s ease-in-out infinite alternate}
+.subhero .in{animation:subin 1s cubic-bezier(.2,.7,.2,1) both .1s}
+.subhero h1{animation:subin 1.1s cubic-bezier(.2,.7,.2,1) both .2s}
+@keyframes subin{from{opacity:0;transform:translateY(30px);filter:blur(8px)}}
+.subhero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(180,156,255,.28) 50%,transparent 60%);background-size:250% 100%;animation:sweep 2.2s cubic-bezier(.3,.6,.2,1) .4s both}
+@keyframes sweep{from{background-position:120% 0}to{background-position:-60% 0}}
+.teaser{perspective:1200px}
+.teaser a{transform-style:preserve-3d;will-change:transform}
+.teaser.reveal{opacity:1;transform:none}
+.teaser.reveal a{clip-path:inset(100% 0 0 0 round 24px);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1),border-color .3s,box-shadow .3s}
+.teaser.reveal.in a{clip-path:inset(0 0 0 0 round 24px)}
+.teaser.reveal a img{transform:scale(1.25);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.teaser.reveal.in a img{transform:scale(1)}
+.teaser.reveal.in a:hover img{transform:scale(1.07)}
+.teaser a:nth-child(2){transition-delay:.12s}.teaser a:nth-child(3){transition-delay:.24s}
+.teaser h3,.teaser p,.teaser .go{transform:translateZ(40px)}
+.tilt{transition:transform .25s ease-out}
+/* Galerie */
+.gal{overflow:hidden;padding-bottom:clamp(56px,7vw,96px)}
+.gal .wrap{margin-bottom:34px}
+.grow{display:flex;overflow:hidden;margin-top:16px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.gtrack{display:flex;gap:16px;width:max-content;animation:gscroll 60s linear infinite}
+.r2 .gtrack{animation-direction:reverse;animation-duration:70s}
+.grow:hover .gtrack{animation-play-state:paused}
+@keyframes gscroll{to{transform:translateX(calc(-50% - 8px))}}
+.gtrack figure{margin:0;height:clamp(200px,26vw,320px);border-radius:20px;overflow:hidden;border:1px solid var(--line);position:relative;flex:none;transition:border-color .4s,box-shadow .4s}
+.gtrack img{height:100%;width:auto;display:block;filter:saturate(.85) brightness(.85);transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .5s}
+.gtrack figure:hover{border-color:rgba(139,92,246,.8);box-shadow:0 0 50px -10px rgba(139,92,246,.7)}
+.gtrack figure:hover img{transform:scale(1.08);filter:saturate(1.15) brightness(1.05)}
+@media(prefers-reduced-motion:reduce){.gtrack{animation:none}.subhero>.ph img{animation:none}.teaser.reveal a{clip-path:none}}
 /* ---------- Rechtliches ---------- */
 .legal{max-width:780px;margin:0 auto}
 .legal h2{font-size:22px;margin:40px 0 12px;color:var(--v2)}
@@ -233,7 +265,7 @@ main{animation:pagein .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes pagein{from{opacity:0;transform:translateY(10px)}}
 .progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--v),#e6dcff);box-shadow:0 0 14px var(--v)}
 .links a[aria-current=page]{color:#fff;background:rgba(139,92,246,.2);box-shadow:inset 0 -2px 0 var(--v)}
-.links .cta[aria-current=page]{box-shadow:0 0 24px rgba(139,92,246,.45)}
+.links .cta[aria-current=page]{background:var(--v);box-shadow:0 0 0 2px #fff3,0 0 28px rgba(139,92,246,.6)}
 .burger{display:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(13,11,20,.7);color:#fff;place-items:center;cursor:pointer;box-shadow:none;padding:0;min-height:0;z-index:2}
 .burger span,.burger span::before,.burger span::after{display:block;width:20px;height:2px;border-radius:2px;background:#fff;position:relative;transition:transform .3s,background .3s}
 .burger span::before,.burger span::after{content:"";position:absolute;left:0}
@@ -254,7 +286,7 @@ main{animation:pagein .6s cubic-bezier(.2,.7,.2,1) both}
 .subhero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,5,9,.7),rgba(6,5,9,.35) 40%,rgba(6,5,9,.9) 85%,var(--bg)),radial-gradient(ellipse 60% 60% at 15% 85%,rgba(139,92,246,.35),transparent 70%)}
 .subhero .in{width:100%;max-width:1240px;margin:0 auto}
 .crumb{display:flex;gap:8px;align-items:center;color:var(--v2);font-weight:800;font-size:14px;margin-bottom:18px}
-.crumb a{color:var(--mute);text-decoration:none}.crumb a:hover{color:#fff}
+.crumb a{color:#d9d4e8;text-decoration:none}.crumb a:hover{color:#fff}
 .subhero h1{font-size:clamp(46px,8.5vw,104px);line-height:.92;margin:0 0 20px;letter-spacing:-.02em;text-wrap:balance}
 .subhero h1 em{font-style:normal;background:linear-gradient(90deg,var(--v2),#fff 55%,var(--v2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .subhero p{font-size:clamp(17px,2vw,21px);color:#ddd8ea;max-width:52ch;margin:0}
