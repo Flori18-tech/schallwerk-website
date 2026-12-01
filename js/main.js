@@ -1,0 +1,129 @@
+{
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const occ = ['Hochzeiten','Geburtstage','Firmenfeiern','Weihnachtsfeiern','Maturabälle','Vereinsfeste','Zeltfeste','Faschingsfeste','Partys & Clubnächte','Firmenpräsentationen'];
+
+  // Navigation: Hintergrund beim Scrollen, Fortschrittsbalken, Burger-Menü
+  const nav = $('nav'), bar = $('progress');
+  const onScroll = () => {
+    nav.classList.toggle('solid', scrollY > 40);
+    const h = document.documentElement.scrollHeight - innerHeight;
+    if (bar) bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const burger = $('burger'), links = $('links');
+  if (burger) burger.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('menu-open', open);
+  });
+
+  // Laufband
+  if ($('ticker')) { const tk = occ.map(o => `<span>${o}</span>`).join(''); $('ticker').innerHTML = tk + tk; }
+
+  // Orte
+  if ($('towns')) {
+    const towns = ['Ebensee','Gmunden','Bad Ischl','Altmünster','Traunkirchen','Vöcklabruck','Attersee','St. Wolfgang','Wels','Linz'];
+    $('towns').innerHTML = towns.map((t, i) => `<span${i ? '' : ' class="home"'}>${t}</span>`).join('');
+  }
+
+  // Jahr im Footer
+  document.querySelectorAll('.yr').forEach(el => el.textContent = new Date().getFullYear());
+
+  // Equalizer
+  document.querySelectorAll('.eq').forEach(eq => {
+    const n = innerWidth < 600 ? 28 : 64;
+    eq.innerHTML = Array.from({length: n}, (_, i) => {
+      const c = 1 - Math.abs(i - n / 2) / (n / 2);
+      return `<i style="--h:${(0.25 + c * 0.75).toFixed(2)};animation-duration:${(0.45 + ((i * 37) % 7) / 10).toFixed(2)}s;animation-delay:-${((i * 13) % 10) / 10}s"></i>`;
+    }).join('');
+  });
+
+  // Violette Moving Heads (nur Startseite)
+  const cv = $('beams');
+  if (cv) {
+    const ctx = cv.getContext('2d');
+    let W = 0, H = 0, running = true;
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const beam = (x, y, ang, len, spread, col, a) => {
+      const dx = Math.sin(ang), dy = Math.cos(ang), ex = x + dx * len, ey = y + dy * len;
+      const px = Math.cos(ang) * len * spread, py = -Math.sin(ang) * len * spread;
+      const g = ctx.createLinearGradient(x, y, ex, ey);
+      g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 2, y); ctx.lineTo(ex - px, ey - py); ctx.lineTo(ex + px, ey + py); ctx.lineTo(x + 2, y); ctx.fill();
+      const r = ctx.createRadialGradient(x, y, 0, x, y, 22);
+      r.addColorStop(0, `rgba(255,255,255,${Math.min(1, a * 2.2)})`); r.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = r; ctx.beginPath(); ctx.arc(x, y, 22, 0, 7); ctx.fill();
+    };
+    const frame = ms => {
+      const t = ms / 1000;
+      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+      const heads = W < 600 ? 4 : 6, beat = 0.5 + 0.5 * Math.cos(t * Math.PI * 2 * 2.1), mode = Math.floor(t / 7) % 3;
+      for (let i = 0; i < heads; i++) {
+        const x = W * (i + 0.5) / heads;
+        const ang = mode === 0 ? Math.sin(t * 0.9 + i * 0.8) * 0.5 : mode === 1 ? Math.sin(t * 1.15) * 0.45 * (i % 2 ? 1 : -1) : (x < W / 2 ? 1 : -1) * (0.2 + 0.22 * Math.sin(t * 1.3));
+        beam(x, 0, ang, H * 1.2, 0.1, i % 2 ? '139,92,246' : '200,180,255', 0.12 + 0.12 * beat);
+      }
+      const fg = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, W * 0.55);
+      fg.addColorStop(0, `rgba(139,92,246,${0.12 + 0.12 * beat})`); fg.addColorStop(1, 'rgba(139,92,246,0)');
+      ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+      if (running && !reduce) requestAnimationFrame(frame);
+    };
+    new ResizeObserver(() => { size(); if (reduce) frame(3000); }).observe(cv);
+    new IntersectionObserver(es => es.forEach(e => { const was = running; running = e.isIntersecting; if (running && !was && !reduce) requestAnimationFrame(frame); })).observe(cv);
+    size(); requestAnimationFrame(frame);
+  }
+
+  // OpenStreetMap erst nach Klick
+  const osm = $('osm');
+  if (osm) osm.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.title = 'OpenStreetMap: Ebensee am Traunsee und Umgebung'; f.loading = 'lazy';
+    f.src = 'https://www.openstreetmap.org/export/embed.html?bbox=13.35%2C47.62%2C14.2%2C48.05&layer=mapnik&marker=47.8086%2C13.7700';
+    $('map').replaceChildren(f);
+    osm.textContent = 'Größere Karte öffnen';
+    osm.onclick = () => { location.href = 'https://www.openstreetmap.org/?mlat=47.8086&mlon=13.7700#map=11/47.81/13.77'; };
+  }, { once: true });
+
+  // Lichtschein auf Karten
+  document.querySelectorAll('.tile, .pkc, .teaser a').forEach(t => t.addEventListener('pointermove', e => {
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  // Einblenden
+  const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => rv.observe(el));
+
+  // Kontaktformular -> office@ (über FormSubmit)
+  const f = $('f');
+  if (f) {
+    const sel = $('t');
+    sel.innerHTML = ['Bitte wählen', ...occ, 'Etwas anderes'].map(o => `<option>${o}</option>`).join('');
+    const q = new URLSearchParams(location.search);
+    if (q.get('art') && occ.includes(q.get('art'))) sel.value = q.get('art');
+    if (q.get('paket')) $('m').value = 'Interesse am Paket „' + q.get('paket').slice(0, 40) + '“. ';
+    const ENDPOINT = 'https://formsubmit.co/ajax/9a01ccdd92ead2db4255de3d1ce95d18';
+    const ok = $('ok'), btn = $('sendbtn'), val = id => $(id).value.trim();
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      ok.classList.add('on');
+      const nm = val('n'), c = val('c');
+      if (!nm || !c) { ok.textContent = 'Bitte gebt zumindest Name und E-Mail oder Telefon an.'; return; }
+      if (val('hp')) return;
+      const data = { Name: nm, Kontakt: c, Art: val('t'), Datum: val('d'), Ort: val('o'), Gaeste: val('g'), Nachricht: val('m'),
+        _subject: 'Neue Anfrage über die Website: ' + nm, _template: 'table', _captcha: 'false' };
+      if (c.includes('@')) { data.email = c; data._replyto = c; }
+      btn.disabled = true; btn.textContent = 'Wird gesendet …'; ok.textContent = '';
+      try {
+        const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.success === 'false' || j.success === false) throw new Error('fail');
+        ok.textContent = 'Danke, ' + nm + '! Eure Anfrage ist bei uns angekommen. Wir melden uns innerhalb von 24 Stunden.';
+        f.reset();
+      } catch (err) {
+        ok.textContent = 'Das hat leider nicht geklappt. Bitte ruft uns kurz an (0664 1025354) oder schreibt an office@eventvision-schallwerk.at.';
+      } finally { btn.disabled = false; btn.textContent = 'Anfrage senden'; }
+    });
+  }
+}
