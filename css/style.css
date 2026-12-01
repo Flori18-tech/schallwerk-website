@@ -449,6 +449,16 @@ main{animation:pagein .6s cubic-bezier(.2,.7,.2,1) both}
 .foot .brandcol p{max-width:34ch;margin:0}
 .foot .bottom{max-width:1240px;margin:40px auto 0;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px}
 @media(prefers-reduced-motion:reduce){main{animation:none}.ctaband::before{animation:none}}
+
+/* Menü am Handy: Vollbild, deckend */
+.menu-open nav,.menu-open #nav{animation:none!important;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important}
+.menu-open .wa{visibility:hidden!important;animation:none!important}
+@media(max-width:900px){
+ .links{height:100vh;height:100dvh;background:radial-gradient(ellipse 90% 45% at 50% 0%,rgba(139,92,246,.32),transparent 70%),#060509;z-index:1;overflow-y:auto}
+ .links a{color:#fff}
+ .links a[aria-current=page]{background:rgba(139,92,246,.22)}
+ .brand{position:relative;z-index:2}
+}
 /* ---------- Handy: kompakter und cleaner ---------- */
 @media(max-width:700px){
  .band{padding-top:60px;padding-bottom:60px}
