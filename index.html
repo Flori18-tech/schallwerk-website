@@ -17,6 +17,7 @@
 <meta property="og:title" content="Schallwerk Eventvision">
 <meta property="og:description" content="Light · Sound · Stage · Visuals – Events im Salzkammergut und in Oberösterreich.">
 <meta property="og:image" content="https://eventvision-schallwerk.at/img/og-badge.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie früh sollten wir euch buchen?", "acceptedAnswer": {"@type": "Answer", "text": "So früh wie möglich – beliebte Termine sind schnell weg. Für Hochzeiten empfehlen wir 3 bis 6 Monate vorher, für Partys und Faschingsfeste reichen oft 4 bis 8 Wochen. Fragt einfach an, auch kurzfristig."}}, {"@type": "Question", "name": "Was braucht ihr an der Location?", "acceptedAnswer": {"@type": "Answer", "text": "Einen Platz für DJ-Pult und Boxen (ca. 3 × 2 m), Stromanschluss in der Nähe und eine Zufahrt zum Ausladen. Bei großen Events klären wir vorab, ob ein Starkstromanschluss da ist – das übernimmt unser Elektriker."}}, {"@type": "Question", "name": "Wie lange dauern Auf- und Abbau?", "acceptedAnswer": {"@type": "Answer", "text": "Für eine Party oder Hochzeit rechnen wir mit 2 bis 3 Stunden Aufbau, bei großen Events mit Truss und viel Licht mit 4 Stunden. Alles steht und ist getestet, bevor die ersten Gäste kommen. Der Abbau dauert etwa 1 bis 2 Stunden."}}, {"@type": "Question", "name": "Bringt ihr die Musik mit? Können wir Wünsche sagen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, wir bringen die Musik mit. Vorher besprechen wir eure Wunschsongs und No-Gos. Am Abend können eure Gäste über unseren QR-Code ganz einfach Musikwünsche schicken."}}, {"@type": "Question", "name": "Was kostet ein Event bei euch?", "acceptedAnswer": {"@type": "Answer", "text": "Das hängt von Gästezahl, Location und Technik ab. Als Richtwert: Party ab 790 €, Hochzeit ab 1.490 €, große Events ab 2.800 €. Nach einem kurzen Gespräch bekommt ihr ein klares Angebot ohne versteckte Kosten."}}, {"@type": "Question", "name": "Fallen AKM-Gebühren an?", "acceptedAnswer": {"@type": "Answer", "text": "Bei privaten Feiern wie Hochzeiten oder Geburtstagen meist nicht. Bei öffentlichen Veranstaltungen meldet der Veranstalter die Musik bei der AKM an – wir sagen euch gern, was ihr dafür braucht."}}, {"@type": "Question", "name": "Macht ihr auch Events im Freien?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Wichtig sind ein Stromanschluss und ein Regenschutz für die Technik, zum Beispiel ein Zelt oder Pavillon. Das klären wir bei der Besichtigung."}}, {"@type": "Question", "name": "Wie weit fahrt ihr?", "acceptedAnswer": {"@type": "Answer", "text": "Im ganzen Salzkammergut ist die Anfahrt im Preis inklusive. Wir kommen auch nach Wels, Linz und in den Rest von Oberösterreich – die Anfahrt besprechen wir dann im Angebot."}}]}</script>
 <link rel="preload" href="fonts/exo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /*
@@ -140,6 +141,16 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .wa svg{width:28px;height:28px}
 @media(max-width:600px){.wa span{display:none}.wa{padding:0;width:58px;justify-content:center}}
 
+/* FAQ */
+.faq{display:grid;gap:10px;max-width:880px}
+.faq details{background:linear-gradient(160deg,var(--bg3),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.faq details[open]{border-color:rgba(139,92,246,.6)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;font-family:"Exo 2",sans-serif;font-weight:700;font-size:18px;min-height:56px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(139,92,246,.18);color:var(--v2);font:800 22px Manrope,sans-serif;transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 22px 20px;color:#cfc9de;max-width:70ch}
+
 /* Statement */
 .statement{background:radial-gradient(ellipse 50% 70% at 85% 40%,rgba(139,92,246,.18),transparent 70%),var(--bg2);border-block:1px solid var(--line);overflow:hidden}
 .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
@@ -251,6 +262,7 @@ footer a{color:#d9d4e8}
       <a href="#ablauf">Ablauf</a>
       <a href="#region">Region</a>
       <a href="#team">Über uns</a>
+      <a href="#faq">FAQ</a>
       <a class="cta" href="#kontakt">Anfragen</a>
     </div>
   </div>
@@ -427,6 +439,24 @@ footer a{color:#d9d4e8}
         <a class="btn main" href="https://www.instagram.com/eventvision_schallwerk/" rel="noopener">Auf Instagram folgen <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="band" id="faq" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <span class="kicker reveal">FAQ</span>
+    <h2 class="reveal">Häufige <em>Fragen</em></h2>
+    <p class="lead reveal">Die Antworten auf das, was uns am öftesten gefragt wird. Eure Frage ist nicht dabei? Schreibt uns einfach.</p>
+    <div class="faq">
+      <details class="reveal"><summary>Wie früh sollten wir euch buchen?</summary><p>So früh wie möglich – beliebte Termine sind schnell weg. Für Hochzeiten empfehlen wir 3 bis 6 Monate vorher, für Partys und Faschingsfeste reichen oft 4 bis 8 Wochen. Fragt einfach an, auch kurzfristig.</p></details>
+      <details class="reveal"><summary>Was braucht ihr an der Location?</summary><p>Einen Platz für DJ-Pult und Boxen (ca. 3 × 2 m), Stromanschluss in der Nähe und eine Zufahrt zum Ausladen. Bei großen Events klären wir vorab, ob ein Starkstromanschluss da ist – das übernimmt unser Elektriker.</p></details>
+      <details class="reveal"><summary>Wie lange dauern Auf- und Abbau?</summary><p>Für eine Party oder Hochzeit rechnen wir mit 2 bis 3 Stunden Aufbau, bei großen Events mit Truss und viel Licht mit 4 Stunden. Alles steht und ist getestet, bevor die ersten Gäste kommen. Der Abbau dauert etwa 1 bis 2 Stunden.</p></details>
+      <details class="reveal"><summary>Bringt ihr die Musik mit? Können wir Wünsche sagen?</summary><p>Ja, wir bringen die Musik mit. Vorher besprechen wir eure Wunschsongs und No-Gos. Am Abend können eure Gäste über unseren QR-Code ganz einfach Musikwünsche schicken.</p></details>
+      <details class="reveal"><summary>Was kostet ein Event bei euch?</summary><p>Das hängt von Gästezahl, Location und Technik ab. Als Richtwert: Party ab 790 €, Hochzeit ab 1.490 €, große Events ab 2.800 €. Nach einem kurzen Gespräch bekommt ihr ein klares Angebot ohne versteckte Kosten.</p></details>
+      <details class="reveal"><summary>Fallen AKM-Gebühren an?</summary><p>Bei privaten Feiern wie Hochzeiten oder Geburtstagen meist nicht. Bei öffentlichen Veranstaltungen meldet der Veranstalter die Musik bei der AKM an – wir sagen euch gern, was ihr dafür braucht.</p></details>
+      <details class="reveal"><summary>Macht ihr auch Events im Freien?</summary><p>Ja. Wichtig sind ein Stromanschluss und ein Regenschutz für die Technik, zum Beispiel ein Zelt oder Pavillon. Das klären wir bei der Besichtigung.</p></details>
+      <details class="reveal"><summary>Wie weit fahrt ihr?</summary><p>Im ganzen Salzkammergut ist die Anfahrt im Preis inklusive. Wir kommen auch nach Wels, Linz und in den Rest von Oberösterreich – die Anfahrt besprechen wir dann im Angebot.</p></details>
+      </div>
   </div>
 </section>
 
