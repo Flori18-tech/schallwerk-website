@@ -163,7 +163,11 @@
         ok.textContent = 'Danke, ' + nm + '! Eure Anfrage ist bei uns angekommen. Wir melden uns innerhalb von 24 Stunden.';
         f.reset();
       } catch (err) {
-        ok.textContent = 'Das hat leider nicht geklappt. Bitte ruft uns kurz an (0664 1025354) oder schreibt an office@eventvision-schallwerk.at.';
+        // Notfall: Anfrage fertig ausgefüllt per WhatsApp oder E-Mail weiterschicken – geht immer
+        const txt = ['Neue Anfrage über die Website', 'Name: ' + nm, 'Kontakt: ' + c, 'Art: ' + data.Art, 'Datum: ' + data.Datum, 'Ort: ' + data.Ort, 'Gäste: ' + data.Gaeste, 'Nachricht: ' + data.Nachricht].filter(l => !/: (Bitte wählen)?$/.test(l)).join('\n');
+        ok.innerHTML = 'Der Versand hat gerade nicht geklappt – mit einem Klick geht es trotzdem:'
+          + '<span class="alt"><a class="btn main" target="_blank" rel="noopener" href="https://wa.me/436641025354?text=' + encodeURIComponent(txt) + '">Per WhatsApp senden</a>'
+          + '<a class="btn" href="mailto:office@eventvision-schallwerk.at?subject=' + encodeURIComponent('Anfrage: ' + nm) + '&body=' + encodeURIComponent(txt) + '">Per E-Mail senden</a></span>';
       } finally { btn.disabled = false; btn.textContent = 'Anfrage senden'; }
     });
   }

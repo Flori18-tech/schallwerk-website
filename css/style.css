@@ -336,6 +336,7 @@ footer a{color:#d9d4e8}
 .wa:hover{box-shadow:0 0 0 6px rgba(37,211,102,.2),0 12px 40px rgba(37,211,102,.5)}
 .mono{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .person:hover .mono{transform:rotate(-8deg) scale(1.08)}
+#ok .alt{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#ok .alt .btn{min-height:46px;padding:0 20px;font-size:15px;text-decoration:none;color:#fff}#ok .alt .btn.main{background:#25d366;border-color:#25d366;color:#05220f;box-shadow:0 8px 30px rgba(37,211,102,.4)}
 /* ---------- Intro beim Öffnen ---------- */
 html.stage{--d:.15s}
 html.introplay{--d:1.55s}
