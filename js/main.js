@@ -17,6 +17,9 @@
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
     document.body.classList.toggle('menu-open', open);
   });
+  const closeMenu = () => { if (!links || !links.classList.contains('open')) return; links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); };
+  if (links) links.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
   // Laufband
   if ($('ticker')) { const tk = occ.map(o => `<span>${o}</span>`).join(''); $('ticker').innerHTML = tk + tk; }

@@ -219,6 +219,15 @@ footer a{color:#d9d4e8}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
+/* ---------- Rechtliches ---------- */
+.legal{max-width:780px;margin:0 auto}
+.legal h2{font-size:22px;margin:40px 0 12px;color:var(--v2)}
+.legal p,.legal li{color:#cfc9de}.legal b{color:#fff}
+.legal a{color:var(--v2);overflow-wrap:anywhere}
+.legal .box{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:0 0 14px}
+.legal .box p{margin:4px 0}
+.subhero.small{min-height:0;padding-bottom:56px}
+.subhero h1{overflow-wrap:break-word;hyphens:auto}
 /* ---------- Mehrseitig ---------- */
 main{animation:pagein .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes pagein{from{opacity:0;transform:translateY(10px)}}
