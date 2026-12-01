@@ -271,25 +271,19 @@ footer a{color:#d9d4e8}
 @media(prefers-reduced-motion:reduce){.steps>.tl{transform:none}.steps>div:not(.on) b,.steps>div:not(.on) p{opacity:1}}
 /* ---------- Intro beim Öffnen ---------- */
 html.stage{--d:.15s}
-html.introplay{--d:2.05s}
+html.introplay{--d:1.55s}
 .intro{display:none}
-html.introplay .intro{display:grid;place-items:center;position:fixed;inset:0;z-index:100;pointer-events:none;animation:introGone .01s linear 2.9s forwards}
-html.introplay .intro::before,html.introplay .intro::after{content:"";position:absolute;left:0;right:0;height:50.5%;background:#030206;z-index:0;animation:.85s cubic-bezier(.75,0,.2,1) 1.85s forwards}
-html.introplay .intro::before{top:0;animation-name:introUp;box-shadow:0 1px 0 rgba(139,92,246,.0)}
-html.introplay .intro::after{bottom:0;animation-name:introDown}
-.intro .ic{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:26px;animation:introOut .45s ease-in 1.55s forwards}
-.intro img{width:min(190px,44vw);border-radius:50%;opacity:0;filter:blur(14px);transform:scale(.8);animation:introLogo .9s cubic-bezier(.2,.7,.2,1) .15s forwards;box-shadow:0 0 0 rgba(139,92,246,0)}
-.intro .ln{width:min(260px,60vw);height:2px;background:rgba(139,92,246,.15);border-radius:2px;overflow:hidden}
-.intro .ln i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--v),#fff,var(--v));box-shadow:0 0 14px var(--v);transform:scaleX(0);transform-origin:left;animation:introLine 1.05s cubic-bezier(.6,0,.2,1) .45s forwards}
-.intro .tx{font-family:"Exo 2",sans-serif;font-weight:700;font-size:12px;letter-spacing:.5em;color:var(--v2);opacity:0;animation:introTx .8s ease .7s forwards;padding-left:.5em}
-@keyframes introLogo{to{opacity:1;filter:blur(0);transform:scale(1);box-shadow:0 0 70px rgba(139,92,246,.7)}}
-@keyframes introLine{to{transform:scaleX(1)}}
-@keyframes introTx{to{opacity:1;letter-spacing:.32em}}
-@keyframes introOut{to{opacity:0;transform:scale(1.15);filter:blur(6px)}}
+html.introplay .hero .intro{display:block;position:absolute;inset:0;z-index:4;pointer-events:none;animation:introGone .01s linear 2.6s forwards}
+html.introplay .hero .intro::before,html.introplay .hero .intro::after{content:"";position:absolute;left:0;right:0;height:50.5%;background:#030206;animation:1s cubic-bezier(.75,0,.2,1) 1.35s forwards}
+html.introplay .hero .intro::before{top:0;animation-name:introUp}
+html.introplay .hero .intro::after{bottom:0;animation-name:introDown}
+html.introplay .hero .in{position:relative;z-index:5}
 @keyframes introUp{to{transform:translateY(-101%)}}
 @keyframes introDown{to{transform:translateY(101%)}}
 @keyframes introGone{to{visibility:hidden}}
-html.skip .intro{display:none!important}
+@keyframes stLogo{0%{opacity:0;transform:scale(.92);filter:blur(18px) brightness(2)}55%{opacity:1;filter:blur(0) brightness(1.4)}100%{opacity:1;transform:none;filter:none}}
+html.introplay.stage .hero .badge{animation:stLogo 1.3s cubic-bezier(.2,.7,.2,1) .15s both}
+html.skip .hero .intro{display:none!important}
 /* Startseite baut sich auf */
 @keyframes stIn{from{opacity:0;transform:translateY(46px);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
 @keyframes stBadge{from{opacity:0;transform:scale(.55) rotate(-8deg);filter:blur(16px)}60%{opacity:1}to{opacity:1;transform:none;filter:none}}
