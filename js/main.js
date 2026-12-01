@@ -17,9 +17,10 @@
     steps.forEach(st => {
       const r = st.getBoundingClientRect(), kids = [...st.children].filter(c => c.tagName === 'DIV'), n = kids.length;
       const vh = innerHeight, atEnd = scrollY + vh >= document.documentElement.scrollHeight - 4;
-      let raw = innerWidth > 860
-        ? (vh * 0.95 - (r.top + r.height / 2)) / (vh * 0.8)   // waagrecht: über fast eine Bildschirmhöhe verteilt
-        : (vh * 0.85 - r.top) / (r.height + vh * 0.35);       // senkrecht
+      const pin = innerWidth > 860 && st.closest('.pin');
+      let raw;
+      if (pin) { const pr = pin.getBoundingClientRect(); raw = (-pr.top + vh * 0.15) / (pr.height - vh) * 1.05; } // Abschnitt bleibt stehen, Linie wandert beim Scrollen
+      else raw = (vh * 0.9 - r.top) / (r.height + vh * 0.9);   // Handy: langsam über fast 2 Bildschirmhöhen
       if (atEnd && r.top < vh) raw = 1;
       if (reduce) raw = 1;
       // schrittweise: Linie springt nicht, sondern fährt langsam zum nächsten Schritt
@@ -30,7 +31,7 @@
       (st._t || []).forEach(clearTimeout); st._t = [];
       kids.forEach((k, i) => {
         if (i <= reached) {
-          if (!k.classList.contains('on')) st._t.push(setTimeout(() => k.classList.add('on'), up && i > 0 ? 1100 : 0));
+          if (!k.classList.contains('on')) st._t.push(setTimeout(() => k.classList.add('on'), up && i > 0 ? 1650 : 0));
         } else k.classList.remove('on');
       });
     });
