@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musikwunsch – Schallwerk Eventvision</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060509">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+@font-face{font-family:"Exo 2";src:url(fonts/exo-2-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:dark;--bg:#060509;--bg2:#0d0b14;--bg3:#15121f;--line:#262036;--ink:#f5f3fb;--mute:#a7a1b8;--v:#8b5cf6;--v2:#b49cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(139,92,246,.35),transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:460px;padding:32px 20px 48px;text-align:center}
+.logo{width:150px;height:150px;border-radius:50%;margin:0 auto 20px;display:block;box-shadow:0 0 50px rgba(139,92,246,.55)}
+h1{font-family:"Exo 2",sans-serif;font-weight:800;font-size:38px;line-height:1.05;margin:0 0 8px}
+h1 span{color:var(--v2)}
+.sub{color:var(--mute);margin:0 0 26px}
+form{display:grid;gap:14px;text-align:left;background:linear-gradient(160deg,var(--bg3),var(--bg2));border:1px solid var(--line);border-radius:24px;padding:22px}
+label{display:grid;gap:6px;font-size:14px;font-weight:700}
+input,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;width:100%}
+input:focus,textarea:focus{border-color:var(--v);outline:none;box-shadow:0 0 0 4px rgba(139,92,246,.2)}
+textarea{min-height:80px;resize:vertical}
+button{font:800 18px Manrope,sans-serif;min-height:58px;border:0;border-radius:999px;background:var(--v);color:#fff;cursor:pointer;box-shadow:0 10px 40px rgba(139,92,246,.5)}
+button:disabled{opacity:.6;cursor:wait}
+.opt{color:var(--mute);font-weight:400}
+.msg{display:none;border:1px solid var(--v);background:rgba(139,92,246,.12);border-radius:14px;padding:14px;font-weight:700;text-align:center}
+.msg.on{display:block}
+.eq{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:36px;margin:28px 0 10px}
+.eq i{width:7px;border-radius:3px 3px 0 0;background:linear-gradient(to top,#5b2fd6,#8b5cf6 40%,#fff);height:100%;transform-origin:bottom;animation:eq .9s ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.eq i{animation:none}}
+.foot{color:var(--mute);font-size:13px}
+.foot a{color:var(--v2)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="img/badge.webp" alt="Schallwerk Eventvision" width="900" height="900">
+  <h1>Dein <span>Musikwunsch</span></h1>
+  <p class="sub">Sag dem DJ, was du hören willst – er bekommt es sofort aufs Handy.</p>
+  <form id="f" novalidate>
+    <label>Song<input id="song" required autocomplete="off" placeholder="z. B. Mr. Brightside"></label>
+    <label>Interpret<input id="artist" autocomplete="off" placeholder="z. B. The Killers"></label>
+    <label><span>Dein Name <span class="opt">(optional)</span></span><input id="name" autocomplete="given-name"></label>
+    <label><span>Widmung <span class="opt">(optional)</span></span><textarea id="note" placeholder="Für das Brautpaar …"></textarea></label>
+    <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button id="send" type="submit">Wunsch abschicken</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+  <div class="eq" aria-hidden="true"><i style="animation-delay:-.1s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.4s"></i></div>
+  <p class="foot">Musik, Licht &amp; Technik von <a href="./">Schallwerk Eventvision</a><br>Wünsche werden per E-Mail an den DJ geschickt · <a href="datenschutz.html">Datenschutz</a></p>
+</main>
+<script>
+{
+  const ENDPOINT = 'https://formsubmit.co/ajax/9a01ccdd92ead2db4255de3d1ce95d18';
+  const f = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('send');
+  const v = id => document.getElementById(id).value.trim();
+  const event = new URLSearchParams(location.search).get('e') || '';
+  const getLast = () => { try { return Number(localStorage.getItem('sev-wish') || 0); } catch (e) { return 0; } };
+  const setLast = () => { try { localStorage.setItem('sev-wish', String(Date.now())); } catch (e) {} };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    msg.classList.add('on');
+    if (!v('song')) { msg.textContent = 'Bitte gib zumindest den Song ein.'; return; }
+    if (v('hp')) return;
+    const wait = 60 - Math.round((Date.now() - getLast()) / 1000);
+    if (wait > 0) { msg.textContent = 'Danke! Nächster Wunsch in ' + wait + ' Sekunden möglich.'; return; }
+    const title = v('song') + (v('artist') ? ' – ' + v('artist') : '');
+    const data = { Song: v('song'), Interpret: v('artist'), Von: v('name'), Widmung: v('note'), Event: event,
+      _subject: '🎵 Musikwunsch: ' + title, _template: 'table', _captcha: 'false' };
+    btn.disabled = true; btn.textContent = 'Wird gesendet …'; msg.textContent = '';
+    try {
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === 'false' || j.success === false) throw new Error('fail');
+      setLast();
+      msg.textContent = '🎶 Danke! „' + title + '“ ist beim DJ angekommen.';
+      f.reset();
+    } catch (err) {
+      msg.textContent = 'Hat nicht geklappt – sag deinen Wunsch einfach direkt beim DJ-Pult.';
+    } finally { btn.disabled = false; btn.textContent = 'Wunsch abschicken'; }
+  });
+}
+</script>
+</body>
+</html>

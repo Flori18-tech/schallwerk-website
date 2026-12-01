@@ -119,6 +119,27 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 @media(max-width:900px){.bento{grid-template-columns:1fr 1fr;grid-auto-rows:260px}.tile.tall{grid-row:span 1;grid-column:1/-1;height:340px}}
 @media(max-width:600px){.bento{grid-template-columns:minmax(0,1fr);grid-auto-rows:280px}.tile.tall{height:auto}.tile.wide{height:360px}.tile.wide .txt{top:auto;display:block}.tile.wide::before{background:linear-gradient(180deg,rgba(6,5,9,0) 20%,rgba(6,5,9,.95))}}
 
+/* Pakete */
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+@media(max-width:900px){.pk{grid-template-columns:minmax(0,1fr)}}
+.pkc{position:relative;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--bg3),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:28px}
+.pkc.top{border-color:var(--v);box-shadow:0 0 0 1px rgba(139,92,246,.35),0 30px 80px -30px rgba(139,92,246,.6)}
+.pkc .badge2{position:absolute;top:-13px;left:28px;background:var(--v);color:#fff;font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px}
+.pkc h3{font-size:24px;margin:0 0 4px}
+.pkc .for{color:var(--mute);font-size:14px;margin:0 0 18px}
+.price{font-family:"Exo 2",sans-serif;font-weight:800;font-size:44px;line-height:1;margin:0 0 4px;white-space:nowrap}
+.price small{font-size:18px;color:var(--mute);font-weight:700;margin-right:6px}
+.pkc ul{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:10px;flex:1}
+.pkc li{display:flex;gap:10px;font-size:15px;color:#d9d4e8}
+.pkc li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:rgba(139,92,246,.2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b49cff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+.pkc .btn{justify-content:center}
+.pknote{color:var(--mute);font-size:14px;margin-top:20px}
+/* WhatsApp */
+.wa{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:10px;background:#25d366;color:#05220f;font-weight:800;text-decoration:none;padding:0 18px 0 14px;height:56px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .2s}
+.wa:hover{transform:translateY(-2px)}
+.wa svg{width:28px;height:28px}
+@media(max-width:600px){.wa span{display:none}.wa{padding:0;width:58px;justify-content:center}}
+
 /* Statement */
 .statement{background:radial-gradient(ellipse 50% 70% at 85% 40%,rgba(139,92,246,.18),transparent 70%),var(--bg2);border-block:1px solid var(--line);overflow:hidden}
 .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
@@ -226,6 +247,7 @@ footer a{color:#d9d4e8}
     </a>
     <div class="links">
       <a href="#leistungen">Leistungen</a>
+      <a href="#pakete">Pakete</a>
       <a href="#ablauf">Ablauf</a>
       <a href="#region">Region</a>
       <a href="#team">Über uns</a>
@@ -267,6 +289,36 @@ footer a{color:#d9d4e8}
       <article class="tile reveal"><img src="img/fotos/buehne.webp" alt="Truss mit Scheinwerfern" width="900" height="675" loading="lazy"><div class="txt"><h3>Bühne &amp; Strom</h3><p>Bühnen- und Truss-Aufbau, sichere Stromversorgung vom Elektriker.</p></div></article>
       <article class="tile wide reveal"><img src="img/fotos/visuals.webp" alt="LED-Wände auf einer Bühne" width="900" height="675" loading="lazy"><div class="txt"><span class="tag">Light · Sound · Stage · Visuals</span><h3>Visuals</h3><p>Leinwand, Beamer und LED-Effekte für Präsentationen, Fotos oder Partystimmung – damit euer Event nicht nur gut klingt, sondern auch so aussieht.</p></div></article>
     </div>
+  </div>
+</section>
+
+<section class="band" id="pakete" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <span class="kicker reveal">Pakete</span>
+    <h2 class="reveal">Klare Preise, <em>keine Überraschungen.</em></h2>
+    <p class="lead reveal">Drei Pakete als Richtwert – das genaue Angebot bekommt ihr nach einem kurzen Gespräch, passend zu Location, Gästezahl und Wünschen.</p>
+    <div class="pk">
+      <div class="pkc reveal">
+        <h3>Party</h3><p class="for">Geburtstag, Gartenparty, Vereinsfeier · bis ca. 100 Gäste</p>
+        <p class="price"><small>ab</small>790 €</p>
+        <ul><li>DJ bis zu 5 Stunden</li><li>Soundanlage mit 2 Boxen</li><li>Partylicht mit Moving Heads</li><li>1 Funkmikrofon</li><li>Auf- und Abbau inklusive</li></ul>
+        <a class="btn" href="#kontakt" data-art="Geburtstage">Anfragen</a>
+      </div>
+      <div class="pkc top reveal">
+        <span class="badge2">Beliebt</span>
+        <h3>Hochzeit</h3><p class="for">Hochzeit, runder Geburtstag, Firmenfeier · bis ca. 200 Gäste</p>
+        <p class="price"><small>ab</small>1.490 €</p>
+        <ul><li>DJ den ganzen Abend, Musik nach euren Wünschen</li><li>Soundanlage mit Subwoofer</li><li>Licht-Show + Ambientelicht für den Saal</li><li>2 Funkmikrofone für Reden</li><li>Vorgespräch, Ablaufplanung, Auf- und Abbau</li></ul>
+        <a class="btn main" href="#kontakt" data-art="Hochzeiten">Anfragen</a>
+      </div>
+      <div class="pkc reveal">
+        <h3>Großes Event</h3><p class="for">Faschingsfest, Ball, Zeltfest · 300 Gäste und mehr</p>
+        <p class="price"><small>ab</small>2.800 €</p>
+        <ul><li>Komplette Planung und Betreuung</li><li>Große PA mit mehreren Subwoofern</li><li>Truss, Moving Heads, Hazer und Effekte</li><li>Stromversorgung vom Elektriker</li><li>DJ und Technik-Betreuung den ganzen Abend</li></ul>
+        <a class="btn" href="#kontakt" data-art="Zeltfeste">Anfragen</a>
+      </div>
+    </div>
+    <p class="pknote reveal">Richtpreise. Anfahrt im Salzkammergut inklusive, weiter entfernte Orte nach Absprache.</p>
   </div>
 </section>
 
@@ -420,6 +472,8 @@ footer a{color:#d9d4e8}
   </div>
 </footer>
 
+<a class="wa" href="https://wa.me/436641025354?text=Hallo%20Schallwerk%2C%20ich%20h%C3%A4tte%20eine%20Anfrage%20f%C3%BCr%20ein%20Event%3A%20" rel="noopener" aria-label="Per WhatsApp schreiben"><svg viewBox="0 0 24 24" fill="none" stroke="#05220f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2.1-2.1l.8-1-1-2z" fill="#05220f" stroke="none"/></svg><span>WhatsApp</span></a>
+
 <script>
 {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -431,6 +485,11 @@ footer a{color:#d9d4e8}
   const towns = ['Ebensee','Gmunden','Bad Ischl','Altmünster','Traunkirchen','Vöcklabruck','Attersee','St. Wolfgang','Wels','Linz'];
   document.getElementById('towns').innerHTML = towns.map((t,i) => `<span${i ? '' : ' class="home"'}>${t}</span>`).join('');
   document.getElementById('t').innerHTML = ['Bitte wählen', ...occ, 'Etwas anderes'].map(o => `<option>${o}</option>`).join('');
+  document.querySelectorAll('[data-art]').forEach(a => a.addEventListener('click', () => {
+    const sel = document.getElementById('t'), m = document.getElementById('m');
+    sel.value = a.dataset.art;
+    if (!m.value) m.value = 'Interesse am Paket „' + a.closest('.pkc').querySelector('h3').textContent + '“. ';
+  }));
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   // Equalizer wie im Logo
