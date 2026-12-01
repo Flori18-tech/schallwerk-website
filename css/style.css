@@ -254,12 +254,12 @@ footer a{color:#d9d4e8}
 /* ---------- VU-Meter, Zeitstrahl, Kürzel, Video ---------- */
 .hero .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;transform:scale(1.04);filter:brightness(.8) saturate(1.1)}
 @media(prefers-reduced-motion:reduce){.hero .vid{display:none}}
-.steps>.tl{position:absolute;top:27px;left:28px;right:28px;height:2px;background:linear-gradient(90deg,#fff,var(--v2),var(--v));transform-origin:left;transform:scaleX(var(--p,0));box-shadow:0 0 12px var(--v),0 0 2px #fff;z-index:0;pointer-events:none}
-.steps>.tl::after{content:"";position:absolute;right:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 18px 4px var(--v);opacity:calc(var(--p,0)*4)}
-.steps>div i{transition:background .5s,box-shadow .5s,transform .5s cubic-bezier(.3,1.6,.5,1),border-color .5s;z-index:1}
+.steps>.tl{position:absolute;top:27px;left:28px;right:28px;height:2px;background:linear-gradient(90deg,#fff,var(--v2),var(--v));transform-origin:left;transform:scaleX(var(--p,0));box-shadow:0 0 12px var(--v),0 0 2px #fff;z-index:0;pointer-events:none;transition:transform 1.2s cubic-bezier(.65,0,.35,1)}
+.steps>.tl::after{content:"";position:absolute;right:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 18px 4px var(--v);opacity:0}
+.steps>div i{transition:background .6s,box-shadow .6s,transform .6s cubic-bezier(.3,1.6,.5,1),border-color .6s;z-index:1}
 .steps>div:not(.on) i{border-color:rgba(139,92,246,.35);box-shadow:none;color:var(--mute)}
 .steps>div.on i{background:var(--v);transform:scale(1.12);box-shadow:0 0 0 6px rgba(139,92,246,.2),0 0 36px rgba(139,92,246,.8)}
-.steps>div b,.steps>div p{transition:opacity .5s,transform .5s}
+.steps>div b,.steps>div p{transition:opacity .8s,transform .8s}
 .steps>div:not(.on) b,.steps>div:not(.on) p{opacity:.45}
 .steps::before{background:rgba(139,92,246,.18)!important}
 @media(max-width:860px){.steps>.tl{top:28px;bottom:28px;left:27px;right:auto;width:2px;height:auto;background:linear-gradient(#fff,var(--v2),var(--v));transform-origin:top;transform:scaleY(var(--p,0))}.steps>.tl::after{right:-5px;top:auto;bottom:-6px}}

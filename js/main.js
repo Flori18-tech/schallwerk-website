@@ -15,17 +15,27 @@
   };
   function timeline() {
     steps.forEach(st => {
-      const r = st.getBoundingClientRect(), kids = [...st.children].filter(c => c.tagName === 'DIV');
+      const r = st.getBoundingClientRect(), kids = [...st.children].filter(c => c.tagName === 'DIV'), n = kids.length;
       const vh = innerHeight, atEnd = scrollY + vh >= document.documentElement.scrollHeight - 4;
       let raw = innerWidth > 860
-        ? (vh * 0.92 - (r.top + r.height / 2)) / (vh * 0.5)   // waagrecht: füllt sich über eine halbe Bildschirmhöhe Scrollen
-        : (vh * 0.8 - r.top) / (r.height + vh * 0.05);        // senkrecht: folgt dem Scrollen durch die Schritte
+        ? (vh * 0.95 - (r.top + r.height / 2)) / (vh * 0.8)   // waagrecht: über fast eine Bildschirmhöhe verteilt
+        : (vh * 0.85 - r.top) / (r.height + vh * 0.35);       // senkrecht
       if (atEnd && r.top < vh) raw = 1;
-      const p = reduce ? 1 : Math.min(1, Math.max(0, raw));
-      st.style.setProperty('--p', p.toFixed(3));
-      kids.forEach((k, i) => k.classList.toggle('on', p >= (kids.length > 1 ? i / (kids.length - 1) : 0) * 0.98 + 0.001));
+      if (reduce) raw = 1;
+      // schrittweise: Linie springt nicht, sondern fährt langsam zum nächsten Schritt
+      const reached = raw <= 0 ? -1 : Math.min(n - 1, Math.floor(raw * (n - 1) + 0.0001));
+      if (st._reached === reached) return;
+      const up = reached > (st._reached ?? -1); st._reached = reached;
+      st.style.setProperty('--p', reached <= 0 ? (reached === 0 ? 0 : 0) : (reached / (n - 1)).toFixed(3));
+      (st._t || []).forEach(clearTimeout); st._t = [];
+      kids.forEach((k, i) => {
+        if (i <= reached) {
+          if (!k.classList.contains('on')) st._t.push(setTimeout(() => k.classList.add('on'), up && i > 0 ? 1100 : 0));
+        } else k.classList.remove('on');
+      });
     });
   }
+
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   // Intro überspringen per Klick/Taste
   if (document.documentElement.classList.contains('introplay')) {
