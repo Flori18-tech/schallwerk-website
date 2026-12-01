@@ -246,3 +246,30 @@
     c.addEventListener('pointerleave', () => { c.style.transform = ''; });
   });
 })();
+
+// Seitenübergang: violetter Lichtvorhang beim Wechsel zwischen den Seiten
+(() => {
+  const html = document.documentElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { html.classList.remove('pt-enter'); return; }
+  if (html.classList.contains('pt-enter')) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      html.classList.add('pt-out');
+      setTimeout(() => html.classList.remove('pt-enter', 'pt-out'), 800);
+    }));
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== '_self') return;
+    if (a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin) return;
+    if (u.pathname === location.pathname && u.search === location.search) return; // gleiche Seite / Anker
+    if (!/(\.html|\/)$/.test(u.pathname)) return;
+    e.preventDefault();
+    try { sessionStorage.setItem('sevPT', '1'); } catch (_) {}
+    html.classList.add('pt-leave');
+    setTimeout(() => { location.href = u.href; }, 520);
+  });
+  addEventListener('pageshow', ev => { if (ev.persisted) html.classList.remove('pt-leave', 'pt-enter', 'pt-out'); });
+})();
