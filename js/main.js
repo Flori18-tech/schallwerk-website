@@ -222,3 +222,23 @@
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true });
   addEventListener('resize', run); run();
 })();
+
+// Hover-Effekte: Lichtschein folgt der Maus, magnetische Buttons, leichte Neigung
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.ctaband, .person, .hcard, details, form#f, .facts>div, .gtrack figure, .steps>div, .km, .box').forEach(el => {
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    const sp = document.createElement('span'); sp.className = 'spot'; sp.setAttribute('aria-hidden', 'true');
+    el.appendChild(sp); el.classList.add('has-spot');
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); sp.style.setProperty('--mx', (e.clientX - r.left) + 'px'); sp.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+  });
+  document.querySelectorAll('.btn, .links .cta, .wa').forEach(b => {
+    b.classList.add('mag');
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; b.style.transform = `translate(${(x * 0.22).toFixed(1)}px,${(y * 0.3).toFixed(1)}px)`; });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+  document.querySelectorAll('.ctaband, .person').forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(1400px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`; });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  });
+})();

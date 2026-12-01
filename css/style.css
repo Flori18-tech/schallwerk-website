@@ -303,6 +303,39 @@ footer a{color:#d9d4e8}
 .hbar{width:min(300px,50vw);height:3px;border-radius:3px;background:rgba(139,92,246,.18);margin:0 auto;overflow:hidden}
 .hbar i{display:block;height:100%;background:linear-gradient(90deg,var(--v),#fff);transform-origin:left;transform:scaleX(var(--hp,0))}
 @media(prefers-reduced-motion:reduce){.scrub,.zoom,.hs{height:auto}.pinsec .stick{position:relative;height:auto;padding:80px 0}.scrub .w{opacity:1}.zoom .media{position:relative;height:60vh;clip-path:none}.zoom .cap{opacity:1;transform:none;margin-top:-40vh}.htrack{overflow-x:auto;width:auto}}
+/* ---------- Hover-Effekte (nur mit Maus) ---------- */
+.spot{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .35s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(167,139,250,.38),rgba(139,92,246,.08) 45%,transparent 65%);z-index:3;mix-blend-mode:screen}
+.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(196,181,253,.9),transparent 65%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.has-spot:hover>.spot{opacity:1}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);z-index:-1;transition:none;opacity:0}
+.btn:hover::after{animation:shine .8s ease forwards;opacity:1}
+@keyframes shine{to{left:130%}}
+.btn svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.btn:hover svg{transform:translateX(5px)}
+.btn.main:hover{box-shadow:0 14px 50px rgba(139,92,246,.75),0 0 0 4px rgba(139,92,246,.2)}
+.mag{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover) and (min-width:901px){
+ .links a:not(.cta){position:relative}
+ .links a:not(.cta)::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--v),#fff);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+ .links a:not(.cta):hover::after{transform:scaleX(1);transform-origin:left}
+ .links a[aria-current=page]::after{display:none}
+}
+.foot ul a{display:inline-block;transition:transform .25s,color .25s}
+.foot ul a:hover{transform:translateX(5px)}
+.hcard:hover img{transform:scale(1)}
+.hcard{transition:border-color .35s,box-shadow .35s}
+.hcard:hover{border-color:rgba(139,92,246,.7);box-shadow:0 30px 80px -30px rgba(139,92,246,.6)}
+.person,.facts>div,details{transition:border-color .35s,transform .35s,box-shadow .35s}
+.person:hover,details:hover{border-color:rgba(139,92,246,.6);box-shadow:0 20px 60px -30px rgba(139,92,246,.6)}
+.facts>div:hover{transform:translateX(6px)}
+.ctaband{transition:transform .3s ease-out}
+.ctaband h2 em{transition:text-shadow .4s}
+.ctaband:hover h2 em{text-shadow:0 0 40px rgba(139,92,246,.8)}
+.wa{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.wa:hover{box-shadow:0 0 0 6px rgba(37,211,102,.2),0 12px 40px rgba(37,211,102,.5)}
+.mono{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.person:hover .mono{transform:rotate(-8deg) scale(1.08)}
 /* ---------- Intro beim Öffnen ---------- */
 html.stage{--d:.15s}
 html.introplay{--d:1.55s}
