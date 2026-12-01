@@ -189,3 +189,36 @@
     el.addEventListener('pointerleave', () => { el.style.transform = ''; });
   });
 })();
+
+// Apple-Style: Abschnitte bleiben stehen, Inhalt läuft mit dem Scrollen
+(() => {
+  const secs = [...document.querySelectorAll('[data-pin]')];
+  if (!secs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const clamp = v => Math.min(1, Math.max(0, v));
+  secs.forEach(s => { if (s.dataset.pin === 'scrub') s._w = [...s.querySelectorAll('.w')]; if (s.dataset.pin === 'hs') { s._t = s.querySelector('.htrack'); s._b = s.querySelector('.hbar'); } });
+  let tick = false;
+  const run = () => {
+    tick = false;
+    const vh = innerHeight;
+    secs.forEach(s => {
+      const r = s.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > vh * 2) return;
+      const p = clamp(-r.top / (r.height - vh));
+      const kind = s.dataset.pin;
+      if (kind === 'scrub') {
+        const n = s._w.length, lit = Math.round(clamp(p * 1.25 - 0.05) * n);
+        s._w.forEach((w, i) => { w.classList.toggle('lit', i < lit); w.classList.toggle('hot', i < lit && i >= lit - 3 && lit < n); });
+      } else if (kind === 'zoom') {
+        const z = clamp(p / 0.6), e = 1 - Math.pow(1 - z, 3), t = clamp((p - 0.5) / 0.3);
+        s.style.setProperty('--zy', (22 * (1 - e)).toFixed(2)); s.style.setProperty('--zx', ((innerWidth < 700 ? 8 : 26) * (1 - e)).toFixed(2));
+        s.style.setProperty('--zr', (32 * (1 - e)).toFixed(1)); s.style.setProperty('--z', e.toFixed(3)); s.style.setProperty('--t', t.toFixed(3));
+      } else if (kind === 'hs') {
+        const max = s._t.scrollWidth - innerWidth, q = clamp((p - 0.05) / 0.9);
+        s._t.style.transform = `translate3d(${(-max * q).toFixed(1)}px,0,0)`;
+        s._b.style.setProperty('--hp', q.toFixed(3));
+      }
+    });
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true });
+  addEventListener('resize', run); run();
+})();
