@@ -449,3 +449,44 @@ main{animation:pagein .6s cubic-bezier(.2,.7,.2,1) both}
 .foot .brandcol p{max-width:34ch;margin:0}
 .foot .bottom{max-width:1240px;margin:40px auto 0;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px}
 @media(prefers-reduced-motion:reduce){main{animation:none}.ctaband::before{animation:none}}
+/* ---------- Handy: kompakter und cleaner ---------- */
+@media(max-width:700px){
+ .band{padding-top:60px;padding-bottom:60px}
+ .band.first{padding-top:44px}
+ h2{text-wrap:balance}
+ .lead{font-size:16px}
+ .teaser{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 calc(-1 * max(5vw,16px));padding:4px max(5vw,16px) 8px;scrollbar-width:none;perspective:none}
+ .teaser::-webkit-scrollbar{display:none}
+ .teaser a{flex:0 0 80%;min-height:340px;scroll-snap-align:center;padding:22px}
+ .teaser h3{font-size:26px}
+ .zoom{height:170vh}.scrub{height:175vh}.hs{height:320vh}
+ .pinsec .stick{padding-top:62px;box-sizing:border-box}
+ .hs .stick{gap:18px}
+ .hcard{width:82vw;height:min(56svh,440px);border-radius:22px}
+ .hcard .txt{padding:22px}
+ .hend{width:78vw;padding-left:4px}
+ .scrub .big{font-size:clamp(28px,8.4vw,40px)}
+ .zoom .cap h2{font-size:clamp(44px,14vw,64px)}
+ .gal .wrap{margin-bottom:22px}
+ .gtrack figure{height:180px;border-radius:16px}
+ .ctaband{border-radius:24px;padding:36px 22px}
+ .ctaband p{font-size:16px}
+ .ctaband .btns{flex-direction:column;align-items:stretch}
+ .ctaband .btns .btn{align-self:stretch}
+ .subhero{min-height:0;padding:118px max(5vw,16px) 64px}
+ .subhero .eq{height:36px}
+ .subhero p{font-size:16px}
+ .foot{padding-top:44px;font-size:14px}
+ .foot .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 18px}
+ .foot .brandcol{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+ .foot .brandcol img.b{width:56px;margin:0;flex:none}
+ .foot .brandcol p{font-size:13.5px}
+ .foot ul{gap:9px}
+ .foot h4{margin-bottom:10px}
+ .foot .grid>div:last-child{grid-column:1/-1}
+ .foot .grid>div:last-child ul{display:flex;gap:18px}
+ .foot .bottom{margin-top:28px;flex-direction:column;align-items:flex-start;gap:12px}
+ .sev img{height:46px}
+ .hero .in{padding-bottom:96px}
+ .wa{right:14px;bottom:14px}
+}
