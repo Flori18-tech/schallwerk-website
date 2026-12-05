@@ -730,3 +730,10 @@ main{animation:pagein .6s cubic-bezier(.2,.7,.2,1) both}
   .cx-card .cx-wa{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.cx-lc .st i{animation:none!important}.cx-card.bump .cx-price{animation:none}}
+/* Auswahl aus dem Preisrechner auf der Kontaktseite */
+.cxin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:16px 18px;border-radius:18px;border:1px solid rgba(139,92,246,.55);background:linear-gradient(160deg,rgba(139,92,246,.2),rgba(139,92,246,.04))}
+.cxin .k{font-weight:800;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--v2)}
+.cxin .p{font:800 24px "Exo 2",sans-serif;white-space:nowrap;grid-row:1/3;grid-column:2;align-self:center}
+.cxin p{margin:0;font-size:14px;color:#d9d4e8;grid-column:1}
+.cxin a{grid-column:1;font-size:13px;font-weight:700;color:var(--v2)}
+@media(max-width:560px){.cxin{grid-template-columns:minmax(0,1fr)}.cxin .p{grid-row:auto;grid-column:1}}

@@ -145,7 +145,20 @@
     if (q.get('art') && occ.includes(q.get('art'))) sel.value = q.get('art');
     if (q.get('paket')) $('m').value = 'Interesse am Paket „' + q.get('paket').slice(0, 40) + '“. ';
     if (q.get('gaeste') && /^\d{1,4}$/.test(q.get('gaeste'))) $('g').value = q.get('gaeste');
-    if (q.get('konfig')) $('m').value = q.get('konfig').slice(0, 600) + '\n\n';
+    // Auswahl aus dem Preisrechner: als Box über dem Formular zeigen und eigens mitschicken
+    const konfig = (q.get('konfig') || '').slice(0, 700);
+    if (konfig) {
+      const box = document.createElement('div');
+      box.className = 'cxin';
+      const preis = (konfig.match(/Richtpreis ca\. ([\d.]+ €)/) || [])[1];
+      box.innerHTML = '<span class="k">Eure Auswahl aus dem Preisrechner</span>' + (preis ? '<b class="p">ca. ' + preis + '</b>' : '') +
+        '<p></p><a href="pakete.html#rechner">Auswahl ändern</a>';
+      box.querySelector('p').textContent = konfig.replace(/^Preisrechner: /, '').replace(/ Richtpreis ca\. [\d.]+ €\.$/, '');
+      f.prepend(box);
+      $('m').placeholder = 'Noch Wünsche? Z. B. Location, Musikrichtung, besondere Programmpunkte …';
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => $('n').focus({ preventScroll: true }), 900);
+      setTimeout(() => f.scrollIntoView({ behavior: 'smooth', block: 'start' }), 700);
+    }
     const ENDPOINT = 'https://formsubmit.co/ajax/9a01ccdd92ead2db4255de3d1ce95d18';
     const ok = $('ok'), btn = $('sendbtn'), val = id => $(id).value.trim();
     f.addEventListener('submit', async e => {
@@ -155,7 +168,8 @@
       if (!nm || !c) { ok.textContent = 'Bitte gebt zumindest Name und E-Mail oder Telefon an.'; return; }
       if (val('hp')) return;
       const data = { Name: nm, Kontakt: c, Art: val('t'), Datum: val('d'), Ort: val('o'), Gaeste: val('g'), Nachricht: val('m'),
-        _subject: 'Neue Anfrage über die Website: ' + nm, _template: 'table', _captcha: 'false' };
+        _subject: (konfig ? 'Neue Anfrage (Preisrechner' + ((konfig.match(/Richtpreis ca\. ([\d.]+ €)/) || [])[1] ? ', ca. ' + konfig.match(/Richtpreis ca\. ([\d.]+ €)/)[1] : '') + '): ' : 'Neue Anfrage über die Website: ') + nm, _template: 'table', _captcha: 'false' };
+      if (konfig) data.Preisrechner = konfig;
       if (c.includes('@')) { data.email = c; data._replyto = c; }
       btn.disabled = true; btn.textContent = 'Wird gesendet …'; ok.textContent = '';
       try {
@@ -166,7 +180,7 @@
         f.reset();
       } catch (err) {
         // Notfall: Anfrage fertig ausgefüllt per WhatsApp oder E-Mail weiterschicken – geht immer
-        const txt = ['Neue Anfrage über die Website', 'Name: ' + nm, 'Kontakt: ' + c, 'Art: ' + data.Art, 'Datum: ' + data.Datum, 'Ort: ' + data.Ort, 'Gäste: ' + data.Gaeste, 'Nachricht: ' + data.Nachricht].filter(l => !/: (Bitte wählen)?$/.test(l)).join('\n');
+        const txt = ['Neue Anfrage über die Website', 'Name: ' + nm, 'Kontakt: ' + c, 'Art: ' + data.Art, 'Datum: ' + data.Datum, 'Ort: ' + data.Ort, 'Gäste: ' + data.Gaeste, 'Nachricht: ' + data.Nachricht, 'Preisrechner: ' + (data.Preisrechner || '')].filter(l => !/: (Bitte wählen)?$/.test(l)).join('\n');
         ok.innerHTML = 'Der Versand hat gerade nicht geklappt – mit einem Klick geht es trotzdem:'
           + '<span class="alt"><a class="btn main" target="_blank" rel="noopener" href="https://wa.me/436641025354?text=' + encodeURIComponent(txt) + '">Per WhatsApp senden</a>'
           + '<a class="btn" href="mailto:office@eventvision-schallwerk.at?subject=' + encodeURIComponent('Anfrage: ' + nm) + '&body=' + encodeURIComponent(txt) + '">Per E-Mail senden</a></span>';
