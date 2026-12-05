@@ -172,10 +172,20 @@
       if (konfig) data.Preisrechner = konfig;
       if (c.includes('@')) { data.email = c; data._replyto = c; }
       btn.disabled = true; btn.textContent = 'Wird gesendet …'; ok.textContent = '';
+      // Zusätzlich in den Admin-Bereich (SEV Büro) speichern – darf nur einfügen, nichts lesen
+      const toInt = v => { const n = parseInt(String(v || '').replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : null; };
+      const row = { name: nm.slice(0, 120), kontakt: c.slice(0, 160), art: data.Art && data.Art !== 'Bitte wählen' ? data.Art.slice(0, 60) : null,
+        datum: /^\d{4}-\d{2}-\d{2}$/.test(data.Datum) ? data.Datum : null, ort: data.Ort ? data.Ort.slice(0, 160) : null,
+        gaeste: toInt(data.Gaeste), nachricht: data.Nachricht ? data.Nachricht.slice(0, 3000) : null,
+        preisrechner: konfig ? konfig.slice(0, 1200) : null, richtpreis: konfig ? toInt((konfig.match(/Richtpreis ca\. ([\d.]+) €/) || [])[1]) : null };
+      if (row.gaeste !== null && row.gaeste > 20000) row.gaeste = null;
+      const dbSave = fetch('https://azzeusqbuhzpskrubybx.supabase.co/rest/v1/anfragen', { method: 'POST',
+        headers: { 'apikey': 'sb_publishable_3twP7nF_m4Ch9u-FlVONwA_Q8RCW_AE', 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify(row) }).then(r => r.ok).catch(() => false);
       try {
         const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || j.success === 'false' || j.success === false) throw new Error('fail');
+        if ((!r.ok || j.success === 'false' || j.success === false) && !(await dbSave)) throw new Error('fail');
         ok.textContent = 'Danke, ' + nm + '! Eure Anfrage ist bei uns angekommen. Wir melden uns innerhalb von 24 Stunden.';
         f.reset();
       } catch (err) {
