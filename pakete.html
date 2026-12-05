@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{if(sessionStorage.getItem("sevPT")){document.documentElement.classList.add("pt-enter");sessionStorage.removeItem("sevPT")}}catch(e){}</script>
-<title>Pakete & Preise | Schallwerk Eventvision</title>
-<meta name="description" content="Klare Pakete mit Richtpreisen: Party ab 790 €, Hochzeit ab 1.490 €, große Events ab 2.800 €. DJ, Sound und Licht im Salzkammergut.">
+<title>Preisrechner – was kostet DJ, Sound & Licht? | Schallwerk Eventvision</title>
+<meta name="description" content="Rechnet euch in einer Minute aus, was DJ, Sound und Licht für eure Hochzeit, Party, Firmenfeier oder euer Zeltfest kosten – live, transparent, ohne versteckte Kosten.">
 <link rel="canonical" href="https://eventvision-schallwerk.at/pakete.html">
 <meta name="theme-color" content="#060509">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/favicon.png">
-<meta property="og:title" content="Pakete & Preise | Schallwerk Eventvision">
-<meta property="og:description" content="Klare Pakete mit Richtpreisen: Party ab 790 €, Hochzeit ab 1.490 €, große Events ab 2.800 €. DJ, Sound und Licht im Salzkammergut.">
+<meta property="og:title" content="Preisrechner – was kostet DJ, Sound & Licht? | Schallwerk Eventvision">
+<meta property="og:description" content="Rechnet euch in einer Minute aus, was DJ, Sound und Licht für eure Hochzeit, Party, Firmenfeier oder euer Zeltfest kosten – live, transparent, ohne versteckte Kosten.">
 <meta property="og:image" content="https://eventvision-schallwerk.at/img/og-badge.png">
 <meta property="og:url" content="https://eventvision-schallwerk.at/pakete.html">
 <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "@id": "https://eventvision-schallwerk.at/#firma", "name": "Schallwerk Eventvision", "alternateName": "SEV", "url": "https://eventvision-schallwerk.at/", "logo": "https://eventvision-schallwerk.at/img/og-badge.png", "image": "https://eventvision-schallwerk.at/img/og-badge.png", "description": "Eventplanung, Veranstaltungstechnik (Sound, Licht, Bühne, Visuals) und DJ aus Ebensee am Traunsee – für Hochzeiten, Firmenfeiern, Bälle und Partys im Salzkammergut und in Oberösterreich.", "telephone": "+43 664 1025354", "email": "office@eventvision-schallwerk.at", "address": {"@type": "PostalAddress", "streetAddress": "Roitherstraße 56", "postalCode": "4802", "addressLocality": "Ebensee am Traunsee", "addressRegion": "Oberösterreich", "addressCountry": "AT"}, "geo": {"@type": "GeoCoordinates", "latitude": 47.8086, "longitude": 13.77}, "areaServed": [{"@type": "Place", "name": "Salzkammergut"}, {"@type": "Place", "name": "Ebensee"}, {"@type": "Place", "name": "Gmunden"}, {"@type": "Place", "name": "Bad Ischl"}, {"@type": "Place", "name": "Altmünster"}, {"@type": "Place", "name": "Traunkirchen"}, {"@type": "Place", "name": "Vöcklabruck"}, {"@type": "Place", "name": "Attersee"}, {"@type": "Place", "name": "St. Wolfgang"}, {"@type": "Place", "name": "Wels"}, {"@type": "Place", "name": "Linz"}, {"@type": "Place", "name": "Oberösterreich"}], "sameAs": ["https://www.instagram.com/eventvision_schallwerk/"], "knowsAbout": ["Eventplanung", "Veranstaltungstechnik", "Tontechnik", "Lichttechnik", "DJ", "Bühnenbau", "Hochzeit", "Firmenfeier", "Fasching"]}</script>
 
 <link rel="preload" href="fonts/exo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=202612011325">
+<link rel="stylesheet" href="css/style.css?v=202612052204">
 </head>
 <body>
 
@@ -34,7 +34,7 @@
     <div class="links" id="links">
       <a href="./">Start</a>
       <a href="leistungen.html">Leistungen</a>
-      <a href="pakete.html" aria-current="page">Pakete</a>
+      <a href="pakete.html" aria-current="page">Preise</a>
       <a href="ueber-uns.html">Über uns</a>
       <a href="faq.html">FAQ</a>
       <a class="cta" href="kontakt.html">Anfragen</a>
@@ -46,47 +46,123 @@
 <header class="subhero">
   <div class="ph" data-px><img src="img/fotos/k-pakete.webp" srcset="img/fotos/k-pakete-s.webp 1200w, img/fotos/k-pakete.webp 2400w" sizes="100vw" alt="" width="2400" height="1200" fetchpriority="high"></div>
   <div class="in">
-    <div class="crumb"><a href="./">Start</a><span>/</span><span>Pakete</span></div>
-    <h1>Klare Preise. <em>Große Wirkung.</em></h1>
-    <p>Drei Pakete als Richtwert – das genaue Angebot bekommt ihr nach einem kurzen Gespräch.</p>
+    <div class="crumb"><a href="./">Start</a><span>/</span><span>Preise</span></div>
+    <h1>Euer Preis. <em>In einer Minute.</em></h1>
+    <p>Anlass wählen, Gäste einstellen, Licht aussuchen – der Preis rechnet live mit.</p>
   </div>
   <div class="eq" aria-hidden="true"></div>
-</header><section class="pinsec scrub" data-pin="scrub">
+</header><section class="band first calc" id="rechner">
+  <div class="wrap">
+    <div class="cx-intro reveal">
+      <p class="lead">Sechs kurze Schritte – der Preis rechnet live mit. Danach schickt ihr uns eure Auswahl mit einem Klick und bekommt ein fixes Angebot.</p>
+    </div>
+    <form class="cx" id="cx" onsubmit="return false" novalidate>
+      <div class="cx-steps">
+
+        <fieldset class="cx-step reveal" data-step="1">
+          <legend><span class="no">01</span>Was feiert ihr?</legend>
+          <div class="cx-occ">
+            <label class="cx-tile"><input type="radio" name="anlass" value="hochzeit" checked><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="19" r="7"/><circle cx="20" cy="19" r="7"/><path d="M13 7l3-3 3 3-3 3z"/></svg></span><b>Hochzeit</b></label>
+            <label class="cx-tile"><input type="radio" name="anlass" value="geburtstag"><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="15" width="20" height="11" rx="2"/><path d="M6 20c3 2 5-2 7 0s5 2 7 0 4-2 6 0M16 15v-5"/><path d="M16 5c1.5 1.5 1.5 3 0 4-1.5-1-1.5-2.5 0-4z"/></svg></span><b>Geburtstag &amp; Party</b></label>
+            <label class="cx-tile"><input type="radio" name="anlass" value="firma"><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="10" width="22" height="15" rx="2"/><path d="M12 10V7h8v3M5 16h22"/></svg></span><b>Firmen- &amp; Weihnachtsfeier</b></label>
+            <label class="cx-tile"><input type="radio" name="anlass" value="ball"><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 23l2-12 5 6 3-9 3 9 5-6 2 12z"/><path d="M6 27h20"/></svg></span><b>Ball &amp; Maturaball</b></label>
+            <label class="cx-tile"><input type="radio" name="anlass" value="zelt"><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26L16 6l13 20zM16 6v20M12 26l4-8 4 8"/></svg></span><b>Zelt- &amp; Vereinsfest</b></label>
+            <label class="cx-tile"><input type="radio" name="anlass" value="fasching"><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12c4-3 8-3 12 0 4-3 8-3 12 0-1 7-5 10-8 10-2 0-3-2-4-3-1 1-2 3-4 3-3 0-7-3-8-10z"/><circle cx="10.5" cy="15" r="1.6"/><circle cx="21.5" cy="15" r="1.6"/></svg></span><b>Fasching &amp; Clubnacht</b></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="cx-step reveal" data-step="2">
+          <legend><span class="no">02</span>Wie viele Gäste?</legend>
+          <div class="cx-big"><output id="cx-g-out">120</output><span>Gäste</span></div>
+          <input class="cx-range" type="range" id="cx-g" name="gaeste" min="20" max="800" step="10" value="120" aria-label="Anzahl Gäste">
+          <div class="cx-scale"><span>20</span><span>200</span><span>400</span><span>800+</span></div>
+          <div class="cx-pa">
+            <div class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p><b id="cx-pa-name">PA mit Subwoofer</b><span id="cx-pa-txt">passend für bis zu 200 Gäste – wir wählen die Anlage nach Raum und Gästezahl.</span></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="cx-step reveal" data-step="3">
+          <legend><span class="no">03</span>Wann geht's los – und wie lang?</legend>
+          <p class="cx-sub">Musik ab</p>
+          <div class="cx-chips" id="cx-start">
+            <label><input type="radio" name="start" value="16"><span>16:00</span></label>
+            <label><input type="radio" name="start" value="17"><span>17:00</span></label>
+            <label><input type="radio" name="start" value="18" checked><span>18:00</span></label>
+            <label><input type="radio" name="start" value="19"><span>19:00</span></label>
+            <label><input type="radio" name="start" value="20"><span>20:00</span></label>
+            <label><input type="radio" name="start" value="21"><span>21:00</span></label>
+          </div>
+          <p class="cx-sub">Dauer</p>
+          <div class="cx-big"><output id="cx-h-out">8</output><span>Stunden</span><em id="cx-time">18:00 – 02:00 Uhr</em></div>
+          <input class="cx-range" type="range" id="cx-h" name="stunden" min="3" max="10" step="1" value="8" aria-label="Dauer in Stunden">
+          <div class="cx-scale"><span>3 h</span><span>5 h</span><span>8 h</span><span>10 h</span></div>
+          <p class="cx-hint">Auf- und Abbau zählen nicht dazu – wir sind früh genug da, dass um <b id="cx-ready">17:00</b> alles steht und getestet ist.</p>
+        </fieldset>
+
+        <fieldset class="cx-step reveal" data-step="4">
+          <legend><span class="no">04</span>Wie viel Licht?</legend>
+          <div class="cx-light">
+            <label class="cx-lc"><input type="radio" name="licht" value="1"><span class="st l1" aria-hidden="true"><i></i><i></i></span><b>Partylicht</b><small>Moving Heads und Effekte auf Stativen – die Tanzfläche leuchtet.</small><em data-lp="1"></em></label>
+            <label class="cx-lc"><input type="radio" name="licht" value="2" checked><span class="st l2" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Lichtshow + Ambiente</b><small>Mehr Moving Heads, dazu Uplights, die den ganzen Saal in eure Farbe tauchen.</small><em data-lp="2"></em></label>
+            <label class="cx-lc"><input type="radio" name="licht" value="3"><span class="st l3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Große Show</b><small>Truss, viele Moving Heads, Hazer für sichtbare Strahlen – Konzert-Gefühl.</small><em data-lp="3"></em></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="cx-step reveal" data-step="5">
+          <legend><span class="no">05</span>Wo feiert ihr?</legend>
+          <p class="cx-sub">Region</p>
+          <div class="cx-chips wide" id="cx-reg">
+            <label><input type="radio" name="region" value="skg" checked><span>Salzkammergut<small>Anfahrt inklusive</small></span></label>
+            <label><input type="radio" name="region" value="ooe"><span>Rest von OÖ<small>Wels, Linz, Steyr …</small></span></label>
+            <label><input type="radio" name="region" value="weit"><span>Weiter weg<small>Salzburg, Steiermark …</small></span></label>
+          </div>
+          <p class="cx-sub">Location</p>
+          <div class="cx-chips wide" id="cx-loc">
+            <label><input type="radio" name="location" value="innen" checked><span>Saal / drinnen<small>Gasthaus, Halle, Club</small></span></label>
+            <label><input type="radio" name="location" value="aussen"><span>Draußen / Zelt<small>Garten, Festzelt, Open Air</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="cx-step reveal" data-step="6">
+          <legend><span class="no">06</span>Noch was dazu?</legend>
+          <div class="cx-mic">
+            <div><b>Funkmikrofone</b><small id="cx-mic-txt">2 sind dabei – für Reden, Spiele und Ansagen.</small></div>
+            <div class="stepper"><button type="button" data-mic="-1" aria-label="Ein Mikrofon weniger">−</button><output id="cx-mic">2</output><button type="button" data-mic="1" aria-label="Ein Mikrofon mehr">+</button></div>
+          </div>
+          <div class="cx-extras" id="cx-extras"></div>
+        </fieldset>
+      </div>
+
+      <aside class="cx-sum" id="cx-sum" aria-live="polite">
+        <div class="cx-card">
+          <span class="cx-k">Euer Richtpreis</span>
+          <div class="cx-price"><span class="ca">ca.</span><span id="cx-p">1.490</span><span class="eur">€</span></div>
+          <p class="cx-range-txt" id="cx-rng">zwischen 1.420 € und 1.610 €</p>
+          <div class="cx-meta" id="cx-meta"></div>
+          <ul class="cx-lines" id="cx-lines"></ul>
+          <p class="cx-incl">Inklusive Auf- und Abbau, Soundcheck und Betreuung am Abend. Ohne versteckte Kosten.</p>
+          <a class="btn main cx-go" id="cx-go" href="kontakt.html">Fixes Angebot anfragen <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn cx-wa" id="cx-wa" href="https://wa.me/436641025354" rel="noopener">Auswahl per WhatsApp schicken</a>
+          <p class="cx-note">Unverbindlicher Richtwert. Das fixe Angebot bekommt ihr nach einem kurzen Gespräch – meist innerhalb von 24 Stunden.</p>
+        </div>
+      </aside>
+    </form>
+  </div>
+  <div class="cx-bar" id="cx-bar" aria-hidden="true">
+    <div><small>Euer Richtpreis</small><b>ca. <span id="cx-bp">1.490</span> €</b></div>
+    <a href="#cx-sum" class="btn main">Ansehen</a>
+  </div>
+</section>
+<section class="pinsec scrub" data-pin="scrub">
   <div class="stick"><div class="wrap">
     <span class="kicker">Unser Versprechen</span>
     <p class="big"><span class="w">Ein</span> <span class="w">Abend.</span> <span class="w">Ein</span> <span class="w">Team.</span> <span class="w">Ein</span> <span class="w">Preis,</span> <span class="w">der</span> <span class="w">hält,</span> <span class="w">was</span> <span class="w">er</span> <span class="w">verspricht</span> <span class="w">–</span> <span class="w">ohne</span> <span class="w">versteckte</span> <span class="w">Kosten</span> <span class="w">und</span> <span class="w">ohne</span> <span class="w">Überraschungen.</span> </p>
   </div></div>
-</section><section class="band first" id="pakete">
-  <div class="wrap">
-    <div class="pk">
-      <div class="pkc reveal">
-        <h3>Party</h3><p class="for">Geburtstag, Gartenparty, Vereinsfeier · bis ca. 100 Gäste</p>
-        <p class="price"><small>ab</small>790 €</p>
-        <ul><li>DJ bis zu 5 Stunden</li><li>Soundanlage mit 2 Boxen</li><li>Partylicht mit Moving Heads</li><li>1 Funkmikrofon</li><li>Auf- und Abbau inklusive</li></ul>
-        <a class="btn" href="kontakt.html?art=Geburtstage&amp;paket=Party">Anfragen</a>
-      </div>
-      <div class="pkc top reveal">
-        <span class="badge2">Beliebt</span>
-        <h3>Hochzeit</h3><p class="for">Hochzeit, runder Geburtstag, Firmenfeier · bis ca. 200 Gäste</p>
-        <p class="price"><small>ab</small>1.490 €</p>
-        <ul><li>DJ den ganzen Abend, Musik nach euren Wünschen</li><li>Soundanlage mit Subwoofer</li><li>Licht-Show + Ambientelicht für den Saal</li><li>2 Funkmikrofone für Reden</li><li>Vorgespräch, Ablaufplanung, Auf- und Abbau</li></ul>
-        <a class="btn main" href="kontakt.html?art=Hochzeiten&amp;paket=Hochzeit">Anfragen</a>
-      </div>
-      <div class="pkc reveal">
-        <h3>Großes Event</h3><p class="for">Faschingsfest, Ball, Zeltfest · 300 Gäste und mehr</p>
-        <p class="price"><small>ab</small>2.800 €</p>
-        <ul><li>Komplette Planung und Betreuung</li><li>Große PA mit mehreren Subwoofern</li><li>Truss, Moving Heads, Hazer und Effekte</li><li>Stromversorgung vom Elektriker</li><li>DJ und Technik-Betreuung den ganzen Abend</li></ul>
-        <a class="btn" href="kontakt.html?art=Zeltfeste&amp;paket=Gro%C3%9Fes%20Event">Anfragen</a>
-      </div>
-    </div>
-    <p class="pknote reveal">Richtpreise. Anfahrt im Salzkammergut inklusive, weiter entfernte Orte nach Absprache.</p>
-  </div>
-</section>
-
-<section class="band">
+</section><section class="band">
   <div class="ctaband reveal">
-    <h2>Nicht das richtige <em>Paket dabei?</em></h2>
-    <p>Wir stellen euch gern ein eigenes Paket zusammen – passend zu Location, Gästen und Budget.</p>
+    <h2>Lieber persönlich <em>besprechen?</em></h2>
+    <p>Ruft an oder schreibt uns – wir stellen euch alles passend zu Location, Gästen und Budget zusammen.</p>
     <div class="btns"><a class="btn main" href="kontakt.html">Jetzt anfragen <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="faq.html">Häufige Fragen</a></div>
   </div>
 </section>
@@ -98,7 +174,7 @@
       <img class="b" src="img/badge.webp" alt="" width="900" height="900" loading="lazy">
       <p>Planung, Sound, Licht &amp; DJ aus einer Hand – aus Ebensee am Traunsee für das Salzkammergut und ganz Oberösterreich.</p>
     </div>
-    <div><h4>Seiten</h4><ul><li><a href="./">Start</a></li><li><a href="leistungen.html">Leistungen</a></li><li><a href="pakete.html">Pakete</a></li><li><a href="ueber-uns.html">Über uns</a></li><li><a href="faq.html">FAQ</a></li><li><a href="kontakt.html">Kontakt</a></li></ul></div>
+    <div><h4>Seiten</h4><ul><li><a href="./">Start</a></li><li><a href="leistungen.html">Leistungen</a></li><li><a href="pakete.html">Preisrechner</a></li><li><a href="ueber-uns.html">Über uns</a></li><li><a href="faq.html">FAQ</a></li><li><a href="kontakt.html">Kontakt</a></li></ul></div>
     <div><h4>Kontakt</h4><ul><li><a href="tel:+436641025354">0664 1025354 · Flo</a></li><li><a href="tel:+4367761973083">0677 61973083 · Chrisi</a></li><li><a href="mailto:office@eventvision-schallwerk.at">office@eventvision-schallwerk.at</a></li><li>4802 Ebensee am Traunsee</li></ul></div>
     <div><h4>Folgt uns</h4><ul><li><a href="https://www.instagram.com/eventvision_schallwerk/" rel="noopener">Instagram</a></li><li><a href="https://wa.me/436641025354" rel="noopener">WhatsApp</a></li></ul></div>
   </div>
@@ -106,6 +182,7 @@
 </footer>
 
 <a class="wa" href="https://wa.me/436641025354?text=Hallo%20Schallwerk%2C%20ich%20h%C3%A4tte%20eine%20Anfrage%20f%C3%BCr%20ein%20Event%3A%20" rel="noopener" aria-label="Per WhatsApp schreiben"><svg viewBox="0 0 24 24" fill="none" stroke="#05220f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2.1-2.1l.8-1-1-2z" fill="#05220f" stroke="none"/></svg><span>WhatsApp</span></a>
-<script src="js/main.js?v=202612011325" defer></script>
+<script src="js/main.js?v=202612052204" defer></script>
+<script src="js/calc.js?v=202612052204" defer></script>
 </body>
 </html>

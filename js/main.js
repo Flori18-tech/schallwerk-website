@@ -144,6 +144,8 @@
     const q = new URLSearchParams(location.search);
     if (q.get('art') && occ.includes(q.get('art'))) sel.value = q.get('art');
     if (q.get('paket')) $('m').value = 'Interesse am Paket „' + q.get('paket').slice(0, 40) + '“. ';
+    if (q.get('gaeste') && /^\d{1,4}$/.test(q.get('gaeste'))) $('g').value = q.get('gaeste');
+    if (q.get('konfig')) $('m').value = q.get('konfig').slice(0, 600) + '\n\n';
     const ENDPOINT = 'https://formsubmit.co/ajax/9a01ccdd92ead2db4255de3d1ce95d18';
     const ok = $('ok'), btn = $('sendbtn'), val = id => $(id).value.trim();
     f.addEventListener('submit', async e => {
