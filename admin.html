@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>SEV Büro</title>
 <link rel="icon" href="img/favicon.png">
-<link rel="stylesheet" href="css/admin.css?v=202612052345">
+<link rel="stylesheet" href="css/admin.css?v=202612060026">
 </head>
 <body>
 
@@ -36,7 +36,9 @@
     <img src="img/badge.webp" alt="" width="34" height="34">
     <b class="brand">SEV Büro</b>
     <nav id="tabs">
-      <button data-v="anfragen" class="on">Anfragen <i id="cnt-neu"></i></button>
+      <button data-v="dash" class="on">Übersicht</button>
+      <button data-v="anfragen">Anfragen <i id="cnt-neu"></i></button>
+      <button data-v="events">Events</button>
       <button data-v="angebote">Angebote</button>
       <button data-v="kalender">Kalender</button>
       <button data-v="einst">Einstellungen</button>
@@ -45,8 +47,36 @@
     <button class="b sm" id="logout">Abmelden</button>
   </header>
 
+  <!-- Übersicht -->
+  <section class="view" id="v-dash">
+    <div class="dash">
+      <div class="dtop">
+        <div><h1>Übersicht</h1><p class="hint" style="margin:0">Alle Zahlen aus euren echten Anfragen, Angeboten und Zahlungen.</p></div>
+        <div class="dper">
+          <div class="seg" id="d-mode"><button data-m="woche">Woche</button><button data-m="monat" class="on">Monat</button><button data-m="jahr">Jahr</button><button data-m="frei">Zeitraum</button></div>
+          <div class="dnav" id="d-nav"><button class="b sm" id="d-prev" aria-label="Vorheriger Zeitraum">‹</button><b id="d-per"></b><button class="b sm" id="d-next-p" aria-label="Nächster Zeitraum">›</button></div>
+          <div class="dcus" id="d-custom" hidden><input type="date" id="d-from"><span>bis</span><input type="date" id="d-to"></div>
+        </div>
+      </div>
+      <div class="box warnbox" id="d-upd" hidden><small>Datenbank-Update nötig</small>Für Event-Mappen und Dateien bitte einmal das Skript <b>schallwerk-update-1.sql</b> in Supabase → SQL Editor ausführen. Alles andere funktioniert bereits.</div>
+      <div class="qa">
+        <button class="b main" id="qa-anf">+ Anfrage erfassen</button><button class="b" id="qa-ang">+ Neues Angebot</button><button class="b" id="qa-live">Live-Modus nächstes Event</button><button class="b" id="qa-kal">Kalender</button>
+      </div>
+      <div class="kpis" id="d-kpis"></div>
+      <div class="dgrid">
+        <section class="pane"><h3>Umsatz <span class="leg2"><i class="s0"></i>Bestätigt <i class="s1"></i>Bezahlt</span></h3><div class="ch" id="d-ch1"></div></section>
+        <section class="pane"><h3>Buchungen <span class="leg2"><i class="s0"></i>Anfragen <i class="s1"></i>Zusagen</span></h3><div class="ch" id="d-ch2"></div></section>
+      </div>
+      <div class="dgrid three">
+        <section class="pane"><h3>Nächste Events</h3><div id="d-next" class="nxl"></div></section>
+        <section class="pane"><h3>Hinweise &amp; Warnungen</h3><div id="d-hin" class="hnl"></div></section>
+        <section class="pane"><h3>Anstehende Aufgaben</h3><div id="d-tasks" class="tkl"></div></section>
+      </div>
+    </div>
+  </section>
+
   <!-- Anfragen -->
-  <section class="view" id="v-anfragen">
+  <section class="view" id="v-anfragen" hidden>
     <div class="split">
       <div class="col list">
         <div class="lhd">
@@ -59,6 +89,19 @@
         <div id="alist" class="items"></div>
       </div>
       <div class="col detail" id="adetail"><div class="empty">Anfrage links auswählen.</div></div>
+    </div>
+  </section>
+
+  <!-- Events / Event-Mappen -->
+  <section class="view" id="v-events" hidden>
+    <div class="split">
+      <div class="col list">
+        <div class="lhd"><input id="eq" placeholder="Event suchen …"></div>
+        <div class="filt" id="efilt"><button data-f="kommend" class="on">Kommend</button><button data-f="vorbei">Vergangen</button><button data-f="ueber">Zahlung überfällig</button><button data-f="alle">Alle</button></div>
+        <div class="box warnbox" id="e-upd" hidden style="margin:10px 14px 0"><small>Datenbank-Update nötig</small>Bitte <b>schallwerk-update-1.sql</b> im Supabase SQL Editor ausführen.</div>
+        <div id="elist" class="items"></div>
+      </div>
+      <div class="col detail" id="edetail"><div class="empty">Event links auswählen.</div></div>
     </div>
   </section>
 
@@ -202,9 +245,26 @@
     <div class="ls" id="ls"></div>
   </div>
 </div>
+<div class="modal" id="modal-na"><form class="mdl" id="na-form">
+  <h2>Anfrage erfassen</h2><p class="hint">Für Anfragen per Telefon, WhatsApp oder persönlich.</p>
+  <label class="f">Name<input id="na-name" required maxlength="120"></label>
+  <label class="f">Telefon oder E-Mail<input id="na-kontakt" required maxlength="160"></label>
+  <div class="g2"><label class="f">Art<select id="na-art"></select></label><label class="f">Datum<input id="na-datum" type="date"></label></div>
+  <div class="g2"><label class="f">Ort<input id="na-ort" maxlength="160"></label><label class="f">Gäste<input id="na-gaeste" type="number" min="0" max="20000"></label></div>
+  <label class="f">Notiz / Wünsche<textarea id="na-nachricht" rows="3" maxlength="3000"></textarea></label>
+  <div class="acts"><button class="b main">Speichern</button><button class="b" type="button" data-x>Abbrechen</button></div></form></div>
+
+<div class="modal" id="modal-pdf"><div class="mdl">
+  <h2>Event-Mappe als PDF</h2><p class="hint">Bereiche auswählen. Im Druckfenster „Als PDF speichern“ wählen.</p>
+  <div id="pdf-sec" class="pdfsec"></div>
+  <label class="chk kver"><input type="checkbox" id="pdf-kunde">Kundenversion (ohne interne Notizen, Checkliste und Zahlungsdetails)</label>
+  <div class="acts"><button class="b main" id="pdf-go">PDF erstellen</button><button class="b" type="button" data-x>Abbrechen</button></div></div></div>
+
+<div class="live" id="live" aria-live="polite"></div>
+<div id="mprint"></div>
 <div class="toast" id="toast"></div>
 
-<script src="js/vendor/supabase.js?v=202612052345"></script>
-<script src="js/admin.js?v=202612052345"></script>
+<script src="js/vendor/supabase.js?v=202612060026"></script>
+<script src="js/admin.js?v=202612060026"></script>
 </body>
 </html>

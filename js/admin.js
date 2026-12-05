@@ -431,7 +431,7 @@ async function toRechnung(sameDoc) {
   }
   r.ang = src.typ === 'angebot' ? src.nr : r.ang;
   r.typ = 'rechnung'; r.nr = nr;
-  r.datum = today(); r.ziel = 14; r.bezahlt = calc(src).anz || ''; r.status = 'offen';
+  r.datum = today(); r.ziel = 14; { const mm = MAP_OK ? mapOfDoc(src) : null; r.bezahlt = (mm ? fin(mm).paid : calc(src).anz) || ''; if (mm) r.mappe_id = mm.id; } r.status = 'offen';
   r.bed = BED_R; r.schluss = SCHLUSS_R; r.intro = null; r.created = Date.now();
   doc = r; save(); showDoc();
   toast('Rechnung ' + r.nr + ' erstellt');
@@ -475,6 +475,9 @@ document.getElementById('form').addEventListener('change', e => {
   }
 });
 
+document.getElementById('form').addEventListener('change', e => {
+  if (e.target.dataset.k === 'status' && doc && isConfirmedDoc(doc) && MAP_OK) setTimeout(async () => { await flush(); await ensureMappen(); }, 900);
+});
 // Liste
 function renderList() {
   const q = $('q').value.toLowerCase();
@@ -505,7 +508,7 @@ $('q').addEventListener('input', renderList);
 addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').classList.remove('on'); });
 
 // ================= Ansichten =================
-let view = 'anfragen';
+let view = 'dash';
 function go(v) {
   view = v;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -513,6 +516,8 @@ function go(v) {
   if (v === 'angebote') { showDoc(); requestAnimationFrame(fit); }
   if (v === 'kalender') renderKal();
   if (v === 'einst') bindSettings();
+  if (v === 'dash') renderDash();
+  if (v === 'events') renderEvents();
   try { history.replaceState(null, '', '#' + v); } catch (e) {}
 }
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
@@ -548,8 +553,9 @@ $('a-reload').addEventListener('click', () => { loadAnf(); toast('Aktualisiert')
 $('alist').addEventListener('click', e => { const b = e.target.closest('.aq'); if (!b) return; curAnf = b.dataset.id; renderAnfList(); renderAnf(ANF.find(a => a.id === curAnf)); document.querySelector('.split').classList.add('show'); scrollTo(0, 0); });
 function clash(a) {
   if (!a.datum) return [];
-  return [...ANF.filter(x => x.id !== a.id && x.datum === a.datum && x.status === 'zusage').map(x => x.name),
-          ...DOCS.filter(d => d.event.datum === a.datum && d.anfrage_id !== a.id && ['angenommen', 'bezahlt'].includes(d.status)).map(d => d.kunde.name)];
+  return [...new Set([...ANF.filter(x => x.id !== a.id && x.datum === a.datum && x.status === 'zusage').map(x => x.name),
+          ...DOCS.filter(d => d.event.datum === a.datum && d.anfrage_id !== a.id && ['angenommen', 'bezahlt'].includes(d.status)).map(d => d.kunde.name),
+          ...MAP.filter(m => m.anfrage_id !== a.id && !m.daten.storniert && m.daten.kopf.datum === a.datum).map(m => m.daten.kopf.name)])];
 }
 function renderAnf(a) {
   if (!a) { $('adetail').innerHTML = '<div class="empty">Anfrage links auswählen.</div>'; return; }
@@ -564,7 +570,8 @@ function renderAnf(a) {
       ${a.richtpreis ? `<div style="text-align:right"><div class="hint" style="margin:0">Richtpreis</div><div class="big">ca. ${fmt(a.richtpreis).replace(',00', '')}</div></div>` : ''}</div>
     <div class="acts">
       ${docsA.length ? docsA.map(d => `<button class="b" data-doc="${d.id}">${d.typ === 'rechnung' ? 'Rechnung' : 'Angebot'} ${esc(d.nr)} öffnen</button>`).join('') : ''}
-      <button class="b main" id="a-ang">${docsA.length ? 'Neues Angebot' : 'Angebot erstellen'} →</button>
+      ${MAP.find(m => m.anfrage_id === a.id) ? '<button class="b main" id="a-map">Event-Mappe öffnen</button>' : ''}
+      <button class="b${MAP.find(m => m.anfrage_id === a.id) ? '' : ' main'}" id="a-ang">${docsA.length ? 'Neues Angebot' : 'Angebot erstellen'} →</button>
       ${mail ? `<a class="b" href="mailto:${esc(mail)}">E-Mail</a>` : ''}
       ${tel ? `<a class="b" href="tel:${esc(tel)}">Anrufen</a><a class="b" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
     </div>
@@ -591,6 +598,7 @@ function renderAnf(a) {
     const { error } = await sb.from('anfragen').update({ notiz: e.target.value }).eq('id', a.id);
     a.notiz = e.target.value; $('a-sv').textContent = error ? '⚠ ' + error.message : 'Notiz gespeichert ✓'; }, 700); };
   $('a-ang').onclick = () => angebotAus(a);
+  if ($('a-map')) $('a-map').onclick = () => openMappe(MAP.find(m => m.anfrage_id === a.id).id);
   $('adetail').querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => { await flush(); doc = DOCS.find(d => d.id === b.dataset.doc); go('angebote'); });
   $('a-del').onclick = async () => {
     if (!confirm(`Anfrage von ${a.name} wirklich löschen? Das kann nicht rückgängig gemacht werden.`)) return;
@@ -604,7 +612,9 @@ async function setAnfStatus(id, st) {
   if (error) { toast('Status nicht gespeichert: ' + error.message); return; }
   const a = ANF.find(x => x.id === id); if (a) a.status = st;
   $('cnt-neu').textContent = ANF.filter(x => x.status === 'neu').length || '';
-  renderAnfList(); if (curAnf === id && view === 'anfragen') renderAnf(a);
+  renderAnfList();
+  if (['zusage', 'erledigt'].includes(st) && MAP_OK && !MAP.some(m => m.anfrage_id === id)) await ensureMappen();
+  if (curAnf === id && view === 'anfragen') renderAnf(a);
 }
 async function angebotAus(a) {
   await flush();
@@ -623,14 +633,16 @@ async function angebotAus(a) {
 // ================= Kalender =================
 let kMon = new Date(); kMon.setDate(1);
 function events() {
-  const E = [];
-  const seen = new Set();
-  DOCS.forEach(d => { if (!d.event.datum || d.status === 'abgelehnt') return;
+  const E = [], seenA = new Set(), seenD = new Set();
+  MAP.forEach(m => { const k = m.daten.kopf; docsOf(m).forEach(d => seenD.add(d.id)); if (m.anfrage_id) seenA.add(m.anfrage_id);
+    if (!k.datum || m.daten.storniert) return;
+    E.push({ d: k.datum, c: 'z', t: (k.name || 'Event') + (k.beginn ? ' ' + k.beginn : ''), open: () => openMappe(m.id) }); });
+  DOCS.forEach(d => { if (seenD.has(d.id) || !d.event.datum || d.status === 'abgelehnt') return;
     const c = ['angenommen', 'bezahlt'].includes(d.status) ? 'z' : 'a';
-    if (d.anfrage_id) seen.add(d.anfrage_id);
+    if (d.anfrage_id) { if (seenA.has(d.anfrage_id) && c === 'a') return; seenA.add(d.anfrage_id); }
     E.push({ d: d.event.datum, c, t: (d.kunde.name || d.nr) + (c === 'a' ? ' (Angebot)' : ''), open: () => { doc = d; go('angebote'); } }); });
-  ANF.forEach(a => { if (!a.datum || seen.has(a.id) || ['absage', 'erledigt'].includes(a.status)) return;
-    E.push({ d: a.datum, c: a.status === 'zusage' ? 'z' : a.status === 'angebot' ? 'a' : 'n', t: a.name, open: () => { curAnf = a.id; go('anfragen'); renderAnfList(); renderAnf(a); document.querySelector('.split').classList.add('show'); } }); });
+  ANF.forEach(a => { if (!a.datum || seenA.has(a.id) || ['absage', 'erledigt'].includes(a.status)) return;
+    E.push({ d: a.datum, c: a.status === 'zusage' ? 'z' : a.status === 'angebot' ? 'a' : 'n', t: a.name, open: () => openAnf(a) }); });
   return E.sort((x, y) => x.d.localeCompare(y.d) || x.c.localeCompare(y.c));
 }
 let KEV = [];
@@ -666,8 +678,7 @@ $('v-einst').addEventListener('input', e => {
   const el = e.target; if (!el.dataset.s) return;
   S[el.dataset.s] = el.value; $('setst').textContent = 'Speichert …';
   clearTimeout(setT); setT = setTimeout(async () => {
-    const d = {}; Object.keys(DEF_S).filter(k => !['nextA', 'nextR'].includes(k)).forEach(k => { d[k] = S[k]; });
-    const { error } = await sb.from('einstellungen').update({ daten: d }).eq('id', 1);
+    const error = await saveSettings();
     $('setst').textContent = error ? '⚠ ' + error.message : 'Gespeichert ✓';
   }, 700);
 });
@@ -691,6 +702,961 @@ $('b-impf').addEventListener('change', async e => {
   } catch (err) { toast('Fehler: ' + (err.message || err)); }
   e.target.value = '';
 });
+
+
+// =====================================================================
+//  EVENT-MAPPEN, DASHBOARD, LIVE-MODUS
+// =====================================================================
+let MAP = [];             // alle Event-Mappen
+let FILES = [];           // Datei-Metadaten (ohne Inhalt)
+let MAP_OK = true;        // false = Datenbank-Update 1 fehlt noch
+let curMap = null, mTab = 'info', mfilt = 'kommend';
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const hm2min = s => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const min2hm = n => { n = ((Math.round(n) % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+const daysTo = s => s ? Math.round((pd(s) - pd(today())) / 864e5) : null;
+const plural = (n, a, b) => n === 1 ? a : b;
+const telHref = t => (t || '').replace(/[^\d+]/g, '');
+const euro0 = n => fmt(n).replace(',00 €', ' €');
+const IC = {
+  aufbau: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  technik: '<path d="M4 21V14M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  empfang: '<path d="M8 22h8M12 15v7M7 3h10l-1 7a4 4 0 0 1-8 0z"/>',
+  einzug: '<path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/>',
+  rede: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  essen: '<path d="M3 2v7a3 3 0 0 0 6 0V2M6 9v13M18 22V2c-2.5 1-4 3.5-4 7v4h4"/>',
+  tanz: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/>',
+  torte: '<path d="M3 21h18M5 21v-7h14v7M5 14c2 2 3-1 5 0s3 2 5 0 3-1 4 0M12 14V9M12 5c1.2 1.2 1.2 2.4 0 3.2-1.2-.8-1.2-2 0-3.2z"/>',
+  party: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  programm: '<path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/>',
+  pause: '<path d="M10 4H6v16h4zM18 4h-4v16h4z"/>',
+  abbau: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'
+};
+const TYP = { aufbau: 'Aufbau', technik: 'Technik / Soundcheck', empfang: 'Empfang', einzug: 'Einzug', rede: 'Rede / Ansage', essen: 'Essen', tanz: 'Tanz', torte: 'Torte', party: 'Party / Musik', programm: 'Programmpunkt', pause: 'Pause', abbau: 'Abbau' };
+const icon = (k, s = 18) => `<svg class="ico" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IC[k] || IC.programm}</svg>`;
+const KATS = ['Organisation', 'Technik', 'Musik', 'Transport', 'Aufbau', 'Nachbereitung'];
+const GENRES = ['Schlager', 'Austropop', 'Pop', 'Charts', '80er', '90er', '2000er', 'Rock', 'House', 'Techno', 'Hip-Hop', 'Latin', 'Volksmusik', 'Oldies', 'Après-Ski', 'Ballermann', 'Disco', 'R&B'];
+
+// ---------- Vorlagen ----------
+// Zeiten relativ zum Musikbeginn (Minuten). Dauer in Minuten.
+const ABL_VORL = {
+  hochzeit: { n: 'Hochzeit', items: [[-180, 120, 'Aufbau', 'aufbau'], [-60, 30, 'Soundcheck & Lichttest', 'technik'], [0, 60, 'Sektempfang', 'empfang', 'Lockere Hintergrundmusik'], [60, 5, 'Einzug Brautpaar', 'einzug', 'Einzugslied'], [65, 25, 'Begrüßung & Reden', 'rede', 'Mikrofon bereit, Musik leise'], [90, 90, 'Abendessen', 'essen', 'Dinner-Musik'], [180, 5, 'Eröffnungstanz', 'tanz', 'Eröffnungstanz-Song'], [185, 115, 'Party', 'party'], [300, 15, 'Hochzeitstorte', 'torte', 'Torten-Song'], [315, 15, 'Brautstraußwurf', 'programm'], [330, 150, 'Party', 'party'], [480, 90, 'Abbau', 'abbau']] },
+  geburtstag: { n: 'Geburtstag & Party', items: [[-120, 90, 'Aufbau', 'aufbau'], [-30, 20, 'Soundcheck', 'technik'], [0, 30, 'Einlass & Ankommen', 'empfang', 'Hintergrundmusik'], [30, 10, 'Begrüßung', 'rede'], [40, 60, 'Buffet', 'essen'], [100, 10, 'Torte & Ständchen', 'torte', 'Geburtstagslied'], [110, 190, 'Party', 'party'], [300, 60, 'Abbau', 'abbau']] },
+  firma: { n: 'Firmen- & Weihnachtsfeier', items: [[-150, 120, 'Aufbau', 'aufbau'], [-30, 20, 'Soundcheck & Mikrotest', 'technik'], [0, 30, 'Empfang', 'empfang'], [30, 15, 'Begrüßung Geschäftsführung', 'rede'], [45, 75, 'Essen', 'essen'], [120, 30, 'Ehrungen & Präsentation', 'programm', 'Beamer & Mikro'], [150, 150, 'Party', 'party'], [300, 60, 'Abbau', 'abbau']] },
+  ball: { n: 'Ball & Maturaball', items: [[-300, 240, 'Aufbau & Lichtprogrammierung', 'aufbau'], [-60, 45, 'Soundcheck', 'technik'], [0, 30, 'Einlass', 'empfang'], [30, 30, 'Eröffnung & Polonaise', 'tanz', 'Polonaise'], [60, 180, 'Tanz & Party', 'party'], [240, 20, 'Mitternachtseinlage', 'programm'], [260, 160, 'Party', 'party'], [420, 120, 'Abbau', 'abbau']] },
+  zelt: { n: 'Zelt- & Vereinsfest', items: [[-300, 240, 'Aufbau & Strom', 'aufbau'], [-60, 45, 'Soundcheck', 'technik'], [0, 60, 'Einlass', 'empfang'], [60, 15, 'Begrüßung Verein', 'rede'], [75, 285, 'Party', 'party'], [360, 120, 'Abbau', 'abbau']] },
+  fasching: { n: 'Fasching & Clubnacht', items: [[-240, 180, 'Aufbau & Lichtprogrammierung', 'aufbau'], [-60, 45, 'Soundcheck', 'technik'], [0, 60, 'Einlass', 'empfang'], [60, 20, 'Showeinlage / Prämierung', 'programm'], [80, 280, 'Party', 'party'], [360, 120, 'Abbau', 'abbau']] }
+};
+// Checkliste: [Kategorie, Aufgabe, Tage relativ zum Event, Priorität]
+const CHK_VORL = [
+  ['Organisation', 'Vorgespräch mit Kunden geführt', -60, 'normal'], ['Organisation', 'Ablaufplan mit Kunden abgestimmt', -14, 'hoch'],
+  ['Organisation', 'Location-Ansprechpartner kontaktiert', -21, 'normal'], ['Organisation', 'Anzahlung erhalten', -7, 'hoch'], ['Organisation', 'Restzahlung eingegangen', -7, 'hoch'],
+  ['Technik', 'Mietgeräte reserviert (falls nötig)', -14, 'normal'], ['Technik', 'Lichtshow vorprogrammiert', -3, 'normal'], ['Technik', 'Equipment geprüft & getestet', -2, 'hoch'],
+  ['Technik', 'Funkmikros & Akkus geladen', -1, 'hoch'], ['Technik', 'Backup: Laptop/USB mit Musik bereit', -1, 'hoch'],
+  ['Musik', 'Musikwünsche vom Kunden erhalten', -14, 'normal'], ['Musik', 'Songs für Programmpunkte besorgt', -3, 'hoch'], ['Musik', 'Playlists vorbereitet', -2, 'normal'],
+  ['Transport', 'Fahrzeug / Anhänger organisiert', -7, 'normal'], ['Transport', 'Zufahrt & Ladezone geklärt', -7, 'normal'], ['Transport', 'Alles eingeladen (Packliste)', 0, 'hoch'],
+  ['Aufbau', 'Strom geprüft (FI, Absicherung)', 0, 'hoch'], ['Aufbau', 'Kabel gesichert & abgeklebt', 0, 'hoch'], ['Aufbau', 'Soundcheck & Lichttest', 0, 'hoch'],
+  ['Nachbereitung', 'Equipment ausgeladen & geprüft', 1, 'normal'], ['Nachbereitung', 'Rechnung verschickt', 2, 'hoch'], ['Nachbereitung', 'Bewertung beim Kunden angefragt', 3, 'normal'], ['Nachbereitung', 'Fotos & Videos gesichert', 3, 'niedrig']
+];
+const vorlagen = () => (S.vorlagen = S.vorlagen || { ablauf: [], check: [] });
+
+// ---------- Zuordnung: welche Angebote/Rechnungen gehören zur Mappe ----------
+function docsOf(m) {
+  if (!m) return [];
+  const base = m.dokument_id ? DOCS.find(d => d.id === m.dokument_id) : null;
+  return DOCS.filter(d => d.mappe_id === m.id || (m.anfrage_id && d.anfrage_id === m.anfrage_id) || d.id === m.dokument_id || (base && d.ang && d.ang === base.nr));
+}
+const mapOfDoc = d => MAP.find(m => docsOf(m).includes(d));
+const anfOf = m => m && m.anfrage_id ? ANF.find(a => a.id === m.anfrage_id) : null;
+const isConfirmedDoc = d => d.typ === 'rechnung' || ['angenommen', 'bezahlt'].includes(d.status);
+
+// ---------- Finanzen einer Veranstaltung (eine Quelle der Wahrheit) ----------
+function fin(m) {
+  const ds = docsOf(m);
+  const by = (a, b) => (b.updated || 0) - (a.updated || 0);
+  const rech = ds.filter(d => d.typ === 'rechnung').sort(by)[0];
+  const ang = ds.filter(d => d.typ === 'angebot' && ['angenommen', 'bezahlt'].includes(d.status)).sort(by)[0] || ds.filter(d => d.typ === 'angebot' && d.status !== 'abgelehnt').sort(by)[0];
+  const basis = rech || ang || null;
+  const total = basis ? calc(basis).gross : 0;
+  const anzP = ang ? (+ang.anzahlung || 0) : (basis ? (+basis.anzahlung || 0) : 30);
+  const anz = r2(total * anzP / 100);
+  const zl = (m.daten.zahlungen || []);
+  let paid = r2(zl.reduce((t, z) => t + (+z.betrag || 0), 0));
+  const implicit = !zl.length && ds.some(d => d.status === 'bezahlt');
+  if (implicit) paid = total;
+  const offen = r2(Math.max(0, total - paid));
+  const kopf = m.daten.kopf || {};
+  const anzDue = m.daten.finanz?.anzFaellig || addDays(m.daten.zusage || (m.created_at || '').slice(0, 10) || today(), 7);
+  const restDue = rech ? addDays(rech.datum, rech.ziel || 0) : (kopf.datum ? addDays(kopf.datum, -7) : null);
+  const t = today();
+  const overAnz = total > 0 && anz > 0 && paid + 0.009 < anz && anzDue && anzDue < t;
+  const overRest = total > 0 && paid + 0.009 < total && restDue && restDue < t;
+  let status = 'kein Angebot', cls = 'neu';
+  if (basis) {
+    if (total > 0 && paid + 0.009 >= total) { status = 'bezahlt'; cls = 'erledigt'; }
+    else if (paid > 0 && paid + 0.009 >= anz) { status = 'Anzahlung erhalten'; cls = 'angebot'; }
+    else if (paid > 0) { status = 'teilweise bezahlt'; cls = 'angebot'; }
+    else { status = 'Anzahlung offen'; cls = 'neu'; }
+    if (overAnz || overRest) { status = 'überfällig'; cls = 'absage'; }
+  }
+  const overAmt = overRest ? offen : overAnz ? r2(anz - paid) : 0;
+  return { overAmt, ds, rech, ang, basis, total, anzP, anz, paid, offen, anzDue, restDue, overAnz, overRest, overdue: overAnz || overRest, status, cls, implicit };
+}
+
+// ---------- Fortschritt ----------
+function progress(m) {
+  const c = m.daten.check || [];
+  if (!c.length) return 0;
+  return Math.round(c.filter(x => x.done).length / c.length * 100);
+}
+
+// ---------- Mappe anlegen ----------
+function newMappeDaten(a, d) {
+  const ev = d ? d.event : {}, ku = d ? d.kunde : {};
+  const anlass = (d && d.event.anlass) || ART_FORM[a?.art] || 'sonst';
+  const kontakt = a?.kontakt || '';
+  const kopf = {
+    name: ku.name || a?.name || '', email: ku.email || (kontakt.includes('@') ? kontakt : ''), tel: ku.tel || (!kontakt.includes('@') ? kontakt : ''),
+    anlass, datum: ev.datum || a?.datum || '', beginn: ev.beginn || '', ende: ev.ende || '', ort: ev.ort || a?.ort || '', gaeste: ev.gaeste || (a?.gaeste ?? '')
+  };
+  const x = { kopf, notizen: a?.notiz || '', ablauf: [], location: { name: kopf.ort || '' }, check: [], kats: [],
+    musik: { genres: [], must: [], nogo: [], playlists: [], moderation: '', wuensche: a?.nachricht || '' },
+    zahlungen: [], finanz: {}, zusage: today(), live: { notizen: [], gespielt: [] } };
+  x.ablauf = tplAblauf(ABL_VORL[anlass] ? anlass : 'geburtstag', kopf.beginn || '18:00'); x.ablaufBasis = kopf.beginn || '18:00';
+  x.check = tplCheck(CHK_VORL);
+  return x;
+}
+function tplAblauf(key, beginn, custom) {
+  const B = hm2min(beginn) ?? 1080;
+  const items = custom ? custom.items : ABL_VORL[key].items;
+  return items.map(([o, dur, t, typ, song]) => ({ id: uid(), zeit: min2hm(B + o), dauer: dur, titel: t, typ: typ || 'programm', song: song && !custom ? '' : (song || ''), link: '', notiz: !custom && song ? song : '' }));
+}
+function tplCheck(list) { return list.map(([kat, text, off, prio]) => ({ id: uid(), kat, text, off, prio: prio || 'normal', faellig: null, done: false })); }
+// Fälligkeit aus Event-Datum ableiten (bleibt synchron, wenn das Datum sich ändert)
+const dueOf = (m, c) => c.faellig || (c.off !== undefined && c.off !== null && m.daten.kopf?.datum ? addDays(m.daten.kopf.datum, c.off) : null);
+
+async function ensureMappen() {
+  if (!MAP_OK) return;
+  const neu = [];
+  // 1) Zusagen aus Anfragen
+  ANF.filter(a => ['zusage', 'erledigt'].includes(a.status) || DOCS.some(d => d.anfrage_id === a.id && isConfirmedDoc(d)))
+    .forEach(a => { if (!MAP.some(m => m.anfrage_id === a.id)) {
+      const d = DOCS.filter(x => x.anfrage_id === a.id).sort((p, q) => (isConfirmedDoc(q) - isConfirmedDoc(p)) || (q.updated - p.updated))[0];
+      neu.push({ id: uid(), anfrage_id: a.id, dokument_id: null, daten: newMappeDaten(a, d) }); } });
+  // 2) Angenommene Angebote/Rechnungen ohne Anfrage
+  DOCS.filter(d => !d.anfrage_id && isConfirmedDoc(d)).forEach(d => {
+    if (MAP.some(m => docsOf(m).includes(d)) || neu.some(n => n.dokument_id === d.id)) return;
+    const root = d.typ === 'rechnung' && d.ang ? (DOCS.find(x => x.nr === d.ang) || d) : d;
+    if (MAP.some(m => m.dokument_id === root.id) || neu.some(n => n.dokument_id === root.id)) return;
+    neu.push({ id: uid(), anfrage_id: null, dokument_id: root.id, daten: newMappeDaten(null, root) });
+  });
+  if (!neu.length) return;
+  const rows = neu.map(n => ({ ...n, event_datum: n.daten.kopf.datum || null, titel: mTitle(n), updated_at: new Date().toISOString() }));
+  const { data, error } = await sb.from('mappen').upsert(rows, { onConflict: 'id', ignoreDuplicates: true }).select();
+  if (error) { toast('Event-Mappen konnten nicht angelegt werden: ' + error.message); return; }
+  (data || rows).forEach(r => { if (!MAP.some(m => m.id === r.id)) MAP.push(r); });
+  toast(neu.length + ' ' + plural(neu.length, 'Event-Mappe', 'Event-Mappen') + ' angelegt');
+}
+function mTitle(m) {
+  const k = m.daten.kopf || {}; const A = ANLASS[k.anlass] || ANLASS.sonst;
+  return (k.name || 'Ohne Namen') + ' – ' + A.n;
+}
+async function loadMappen() {
+  const [m, f] = await Promise.all([
+    sb.from('mappen').select('*').order('event_datum', { ascending: true }),
+    sb.from('dateien').select('id,created_at,mappe_id,name,typ,kategorie,groesse').order('created_at', { ascending: false })]);
+  if (m.error) { MAP_OK = false; MAP = []; FILES = []; return; }
+  MAP_OK = true; MAP = m.data || []; FILES = f.data || [];
+  MAP.forEach(x => { x.daten = Object.assign(newMappeShape(), x.daten || {}); });
+}
+function newMappeShape() { return { kopf: {}, notizen: '', ablauf: [], location: {}, check: [], kats: [], musik: { genres: [], must: [], nogo: [], playlists: [], moderation: '', wuensche: '' }, zahlungen: [], finanz: {}, live: { notizen: [], gespielt: [] } }; }
+
+// ---------- Speichern (verzögert, ohne Datenverlust) ----------
+const mTimers = {}, mDirty = new Set();
+function saveMappe(m, quiet) {
+  m.updated_at = new Date().toISOString();
+  mDirty.add(m.id); setMst('Speichert …');
+  clearTimeout(mTimers[m.id]); mTimers[m.id] = setTimeout(() => flushMappe(m), quiet ? 300 : 700);
+}
+async function flushMappe(m) {
+  if (!mDirty.has(m.id)) return;
+  mDirty.delete(m.id);
+  const row = { id: m.id, anfrage_id: m.anfrage_id || null, dokument_id: m.dokument_id || null, event_datum: m.daten.kopf.datum || null, titel: mTitle(m), daten: m.daten, updated_at: m.updated_at };
+  const { error } = await sb.from('mappen').upsert(row);
+  if (error) { mDirty.add(m.id); setMst('⚠ Nicht gespeichert'); toast('Event-Mappe nicht gespeichert: ' + error.message); return; }
+  setMst('Gespeichert ✓ ' + new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }));
+}
+const flushAllMappen = () => Promise.all(MAP.filter(m => mDirty.has(m.id)).map(flushMappe));
+const setMst = t => { const e = $('m-st'); if (e) e.textContent = t; };
+addEventListener('beforeunload', e => { if (mDirty.size) { flushAllMappen(); e.preventDefault(); e.returnValue = ''; } });
+async function saveDocRow(x) {
+  x.updated = Date.now();
+  const c = calc(x);
+  return sb.from('dokumente').upsert({ id: x.id, typ: x.typ, nr: x.nr, status: x.status, kunde_name: x.kunde.name || null, event_datum: x.event.datum || null, summe: c.gross, anfrage_id: x.anfrage_id || null, daten: x, updated_at: new Date().toISOString() });
+}
+
+// Kopfdaten → Anfrage und Dokumente übernehmen (keine widersprüchlichen Daten)
+let syncT;
+function syncKopf(m) {
+  clearTimeout(syncT); syncT = setTimeout(async () => {
+    const k = m.daten.kopf;
+    const a = anfOf(m);
+    if (a) {
+      const up = { name: (k.name || a.name).slice(0, 120), datum: k.datum || null, ort: k.ort || null, gaeste: k.gaeste === '' || k.gaeste == null ? null : Math.min(20000, Math.max(0, parseInt(k.gaeste, 10) || 0)) };
+      if (up.name !== a.name || up.datum !== a.datum || up.ort !== a.ort || up.gaeste !== a.gaeste) {
+        const { error } = await sb.from('anfragen').update(up).eq('id', a.id);
+        if (!error) Object.assign(a, up);
+      }
+    }
+    for (const d of docsOf(m)) {
+      const ch = d.event.datum !== k.datum || d.event.beginn !== k.beginn || d.event.ende !== k.ende || d.event.ort !== k.ort || String(d.event.gaeste ?? '') !== String(k.gaeste ?? '') || d.kunde.name !== k.name;
+      if (!ch) continue;
+      Object.assign(d.event, { datum: k.datum, beginn: k.beginn, ende: k.ende, ort: k.ort, gaeste: k.gaeste ?? '' });
+      d.kunde.name = k.name; if (k.email && !d.kunde.email) d.kunde.email = k.email; if (k.tel && !d.kunde.tel) d.kunde.tel = k.tel;
+      if (d === doc) { save(); } else await saveDocRow(d);
+    }
+  }, 900);
+}
+
+// =====================================================================
+//  DASHBOARD
+// =====================================================================
+let per = { mode: 'monat', off: 0, from: '', to: '' };
+function range(p = per) {
+  const t = new Date(); let a, b;
+  if (p.mode === 'woche') { a = new Date(t); a.setDate(t.getDate() - ((t.getDay() + 6) % 7) + p.off * 7); b = new Date(a); b.setDate(a.getDate() + 6); }
+  else if (p.mode === 'monat') { a = new Date(t.getFullYear(), t.getMonth() + p.off, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
+  else if (p.mode === 'jahr') { a = new Date(t.getFullYear() + p.off, 0, 1); b = new Date(a.getFullYear(), 11, 31); }
+  else { a = pd(p.from) || new Date(t.getFullYear(), t.getMonth(), 1); b = pd(p.to) || t; if (b < a) [a, b] = [b, a]; }
+  return { from: iso(a), to: iso(b) };
+}
+function prevRange(r) {
+  const a = pd(r.from), b = pd(r.to);
+  if (per.mode === 'monat') { const pa = new Date(a.getFullYear(), a.getMonth() - 1, 1); return { from: iso(pa), to: iso(new Date(pa.getFullYear(), pa.getMonth() + 1, 0)) }; }
+  if (per.mode === 'jahr') return { from: (a.getFullYear() - 1) + '-01-01', to: (a.getFullYear() - 1) + '-12-31' };
+  const len = Math.round((b - a) / 864e5) + 1;
+  return { from: addDays(r.from, -len), to: addDays(r.from, -1) };
+}
+const inR = (s, r) => !!s && s >= r.from && s <= r.to;
+const confirmedMaps = () => MAP.filter(m => !m.daten.storniert);
+function stats(r) {
+  const anf = ANF.filter(a => inR((a.created_at || '').slice(0, 10), r));
+  const won = anf.filter(a => ['zusage', 'erledigt'].includes(a.status) || MAP.some(m => m.anfrage_id === a.id)).length;
+  const ev = confirmedMaps().filter(m => inR(m.daten.kopf.datum, r));
+  const F = ev.map(fin);
+  const best = r2(F.reduce((t, f) => t + f.total, 0));
+  let bez = 0;
+  confirmedMaps().forEach(m => {
+    const f = fin(m);
+    if (f.implicit) { if (inR(m.daten.kopf.datum, r)) bez += f.total; }
+    else (m.daten.zahlungen || []).forEach(z => { if (inR(z.datum, r)) bez += +z.betrag || 0; });
+  });
+  const withVal = F.filter(f => f.total > 0);
+  return { anfragen: anf.length, won, quote: anf.length ? won / anf.length * 100 : null, events: ev.length, best, bez: r2(bez), avg: withVal.length ? best / withVal.length : null };
+}
+function delta(cur, prev, kind) {
+  if (cur === null || prev === null || prev === undefined) return '<span class="dl">–</span>';
+  if (kind === 'pp') { const d = cur - prev; return `<span class="dl ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : '•'} ${Math.abs(Math.round(d))} %-Pkt.</span>`; }
+  if (!prev) return cur ? '<span class="dl up">▲ neu</span>' : '<span class="dl">± 0</span>';
+  const d = (cur - prev) / prev * 100;
+  return `<span class="dl ${d > 0.5 ? 'up' : d < -0.5 ? 'dn' : ''}">${d > 0.5 ? '▲' : d < -0.5 ? '▼' : '•'} ${Math.abs(Math.round(d))} %</span>`;
+}
+function perLabel(r) {
+  if (per.mode === 'monat') return MON[pd(r.from).getMonth()] + ' ' + pd(r.from).getFullYear();
+  if (per.mode === 'jahr') return String(pd(r.from).getFullYear());
+  return dShort(r.from) + ' – ' + dShort(r.to);
+}
+// Buckets für Diagramme
+function buckets(r) {
+  const a = pd(r.from), b = pd(r.to), days = Math.round((b - a) / 864e5) + 1, out = [];
+  if (days <= 31) { for (let i = 0; i < days; i++) { const d = addDays(r.from, i); out.push({ from: d, to: d, l: String(pd(d).getDate()), t: dWd(d) }); } }
+  else if (days <= 190) { let s = r.from; while (s <= r.to) { const e = addDays(s, 6) > r.to ? r.to : addDays(s, 6); out.push({ from: s, to: e, l: dShort(s).slice(0, 5), t: dShort(s) + ' – ' + dShort(e) }); s = addDays(e, 1); } }
+  else { let d = new Date(a.getFullYear(), a.getMonth(), 1); while (iso(d) <= r.to) { const e = new Date(d.getFullYear(), d.getMonth() + 1, 0); out.push({ from: iso(d) < r.from ? r.from : iso(d), to: iso(e) > r.to ? r.to : iso(e), l: MON[d.getMonth()].slice(0, 3), t: MON[d.getMonth()] + ' ' + d.getFullYear() }); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); } }
+  return out;
+}
+function chart(id, B, series, money) {
+  const W = 640, H = 210, pl = 46, pb = 26, pt = 10, n = B.length, gw = (W - pl - 8) / n;
+  const max = Math.max(1, ...series.flatMap(s => s.v));
+  const nice = (() => { const p = Math.pow(10, Math.floor(Math.log10(max))); const m = max / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; })();
+  const y = v => H - pb - (v / nice) * (H - pb - pt);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = nice * i / 4, yy = y(v); g += `<line x1="${pl}" x2="${W - 4}" y1="${yy}" y2="${yy}" class="gl"/><text x="${pl - 6}" y="${yy + 4}" class="ax" text-anchor="end">${money ? (v >= 1000 ? fmtQ(r2(v / 1000)) + 'k' : Math.round(v)) : Math.round(v)}</text>`; }
+  const bw = Math.max(2, Math.min(26, gw / (series.length + 0.8)));
+  B.forEach((b, i) => {
+    const x0 = pl + i * gw + (gw - bw * series.length) / 2;
+    series.forEach((s, j) => { const v = s.v[i]; const yy = y(v); g += `<rect x="${x0 + j * bw}" y="${yy}" width="${bw - 2}" height="${Math.max(0, H - pb - yy)}" rx="3" class="br s${j}"/>`; });
+    if (n <= 16 || i % Math.ceil(n / 12) === 0) g += `<text x="${pl + i * gw + gw / 2}" y="${H - 8}" class="ax" text-anchor="middle">${esc(b.l)}</text>`;
+    g += `<rect x="${pl + i * gw}" y="${pt}" width="${gw}" height="${H - pb - pt}" class="hit" data-i="${i}"/>`;
+  });
+  $(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">${g}</svg><div class="tip" hidden></div>`;
+  const tip = $(id).querySelector('.tip');
+  $(id).querySelectorAll('.hit').forEach(h => {
+    const show = () => { const i = +h.dataset.i; tip.hidden = false;
+      tip.innerHTML = `<b>${esc(B[i].t)}</b>` + series.map((s, j) => `<span><i class="s${j}"></i>${s.n}: <b>${money ? euro0(s.v[i]) : s.v[i]}</b></span>`).join('');
+      const bx = h.getBoundingClientRect(), px = $(id).getBoundingClientRect();
+      tip.style.left = Math.min(px.width - 180, Math.max(0, bx.left - px.left + bx.width / 2 - 90)) + 'px';
+      $(id).querySelectorAll('.hit').forEach(o => o.classList.toggle('on', o === h)); };
+    h.addEventListener('pointerenter', show); h.addEventListener('click', show);
+  });
+  $(id).onpointerleave = (() => { tip.hidden = true; $(id).querySelectorAll('.hit').forEach(o => o.classList.remove('on')); });
+}
+function hinweise() {
+  const H = [], t = today(), up = confirmedMaps().filter(m => m.daten.kopf.datum && m.daten.kopf.datum >= t);
+  // Terminüberschneidungen
+  const byDate = {};
+  confirmedMaps().forEach(m => { const d = m.daten.kopf.datum; if (d && d >= t) (byDate[d] = byDate[d] || []).push(m); });
+  Object.entries(byDate).forEach(([d, L]) => { if (L.length > 1) H.push({ lv: 3, t: `Terminüberschneidung am ${dShort(d)}: ${L.map(m => m.daten.kopf.name || '?').join(' & ')}`, a: 'Prüfen', go: () => openMappe(L[0].id) }); });
+  ANF.filter(a => ['neu', 'angebot'].includes(a.status) && a.datum && byDate[a.datum]).forEach(a => H.push({ lv: 2, t: `Anfrage ${a.name} für ${dShort(a.datum)} – an dem Tag habt ihr schon eine Zusage`, a: 'Öffnen', go: () => openAnf(a) }));
+  // Neue Anfragen ohne Reaktion
+  ANF.filter(a => a.status === 'neu' && Date.now() - new Date(a.created_at) > 864e5).forEach(a => H.push({ lv: 2, t: `${a.name} wartet seit ${ago(a.created_at).replace('vor ', '')} auf ein Angebot`, a: 'Angebot', go: () => angebotAus(a) }));
+  // Angebote laufen ab
+  DOCS.filter(d => d.typ === 'angebot' && d.status === 'offen' && d.gueltig).forEach(d => { const n = daysTo(d.gueltig);
+    if (n !== null && n <= 3) H.push({ lv: n < 0 ? 2 : 1, t: `Angebot ${d.nr} (${d.kunde.name || '–'}) ${n < 0 ? 'ist abgelaufen' : n === 0 ? 'läuft heute ab' : 'läuft in ' + n + ' ' + plural(n, 'Tag', 'Tagen') + ' ab'} – nachfassen?`, a: 'Öffnen', go: () => { doc = d; go('angebote'); } }); });
+  // Zahlungen
+  confirmedMaps().forEach(m => { const f = fin(m);
+    if (f.overdue) H.push({ lv: 3, t: `Zahlung überfällig: ${m.daten.kopf.name} – ${euro0(f.overAmt)}${f.overRest ? '' : ' Anzahlung'} seit ${dShort(f.overRest ? f.restDue : f.anzDue)}`, a: 'Finanzen', go: () => openMappe(m.id, 'fin') });
+    const k = m.daten.kopf, n = daysTo(k.datum);
+    if (n !== null && n < 0 && n > -60 && !f.rech) H.push({ lv: 1, t: `${k.name}: Event vorbei, noch keine Rechnung`, a: 'Rechnung', go: () => rechnungFuer(m) });
+    if (!f.basis) H.push({ lv: 1, t: `${k.name}: Kein Angebot zugeordnet – Preis unbekannt`, a: 'Öffnen', go: () => openMappe(m.id, 'fin') });
+    const dd = f.ds.find(x => (x.event.datum && k.datum && x.event.datum !== k.datum) || (k.beginn && x.event.beginn && x.event.beginn !== k.beginn) || (k.ort && x.event.ort && x.event.ort !== k.ort));
+    if (dd) H.push({ lv: 2, t: `${k.name}: Datum/Uhrzeit/Ort in ${dd.typ === 'rechnung' ? 'Rechnung' : 'Angebot'} ${dd.nr} weicht von der Event-Mappe ab`, a: 'Angleichen', go: () => syncKopfNow(m) });
+  });
+  // Fehlende Infos für Events in den nächsten 60 Tagen
+  up.filter(m => daysTo(m.daten.kopf.datum) <= 60).forEach(m => { const k = m.daten.kopf, L = m.daten.location || {}, miss = [];
+    if (!k.beginn) miss.push('Uhrzeit'); if (!L.adresse) miss.push('Adresse'); if (!L.kontakt && !L.tel) miss.push('Location-Kontakt');
+    if (!L.strom) miss.push('Strom'); if (!k.tel) miss.push('Kunden-Telefon'); if (!(m.daten.ablauf || []).length) miss.push('Ablaufplan');
+    if (miss.length) H.push({ lv: daysTo(k.datum) <= 14 ? 2 : 1, t: `${k.name} (${dShort(k.datum)}): fehlt ${miss.join(', ')}`, a: 'Ergänzen', go: () => openMappe(m.id, miss.includes('Ablaufplan') && miss.length === 1 ? 'ablauf' : miss.some(x => ['Adresse', 'Location-Kontakt', 'Strom'].includes(x)) ? 'loc' : 'info') }); });
+  // Aufgaben
+  const tasks = [];
+  confirmedMaps().forEach(m => (m.daten.check || []).forEach(c => { if (c.done) return; const due = dueOf(m, c); if (!due) return; const n = daysTo(due); if (n <= 7 && n > -30) tasks.push({ m, c, due, n }); }));
+  tasks.sort((a, b) => a.due.localeCompare(b.due) || (a.c.prio === 'hoch' ? -1 : 1));
+  return { H: H.sort((a, b) => b.lv - a.lv), tasks };
+}
+async function syncKopfNow(m) { for (const d of docsOf(m)) { applyKopf(m, d); if (d === doc) save(); else await saveDocRow(d); } toast('Daten werden angeglichen …'); setTimeout(() => { if (view === 'dash') renderDash(); }, 1600); }
+function openAnf(a) { curAnf = a.id; go('anfragen'); renderAnfList(); renderAnf(a); document.querySelector('.split').classList.add('show'); }
+function cd(s, zeit) {
+  if (!s) return '';
+  const target = new Date(pd(s)); const mm = hm2min(zeit); if (mm !== null) target.setHours(Math.floor(mm / 60), mm % 60);
+  const diff = target - new Date();
+  if (diff < 0) return diff > -864e5 ? 'läuft / heute' : 'vorbei';
+  const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5);
+  return d > 0 ? `${d} ${plural(d, 'Tag', 'Tage')} ${h} Std.` : `${h} Std. ${Math.floor(diff % 36e5 / 6e4)} Min.`;
+}
+let dashTick;
+function renderDash() {
+  const r = range(), p = prevRange(r), s = stats(r), ps = stats(p);
+  $('d-per').textContent = perLabel(r);
+  $('d-custom').hidden = per.mode !== 'frei';
+  document.querySelectorAll('#d-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === per.mode));
+  $('d-nav').style.visibility = per.mode === 'frei' ? 'hidden' : '';
+  const offen = ANF.filter(a => ['neu', 'angebot'].includes(a.status));
+  const neuN = ANF.filter(a => a.status === 'neu').length;
+  const allF = confirmedMaps().map(m => ({ m, f: fin(m) }));
+  const ausst = r2(allF.reduce((t, x) => t + x.f.offen, 0));
+  const ueber = allF.filter(x => x.f.overdue);
+  const upc = confirmedMaps().filter(m => m.daten.kopf.datum >= today()).sort((a, b) => a.daten.kopf.datum.localeCompare(b.daten.kopf.datum));
+  const K = (lbl, val, sub, dl, act, cls = '') => `<button class="kpi ${cls}" ${act ? `data-act="${act}"` : 'disabled'}><small>${lbl}</small><b>${val}</b><span class="ks">${sub || ''}</span>${dl || ''}</button>`;
+  $('d-kpis').innerHTML = [
+    K('Offene Anfragen', offen.length, `${neuN} neu · ${s.anfragen} im Zeitraum`, delta(s.anfragen, ps.anfragen), 'anf'),
+    K('Bevorstehende Events', upc.length, `${s.events} im Zeitraum`, delta(s.events, ps.events), 'events'),
+    K('Bestätigter Umsatz', euro0(s.best), 'Events im Zeitraum', delta(s.best, ps.best)),
+    K('Bezahlt', euro0(s.bez), 'Zahlungseingang im Zeitraum', delta(s.bez, ps.bez)),
+    K('Ausstehend', euro0(ausst), (n => `${n} ${plural(n, 'Event', 'Events')} noch offen`)(allF.filter(x => x.f.offen > 0).length), '', 'events'),
+    K('Überfällig', ueber.length ? euro0(r2(ueber.reduce((t, x) => t + x.f.overAmt, 0))) : '0 €', ueber.length ? `${ueber.length} ${plural(ueber.length, 'Zahlung', 'Zahlungen')}` : 'alles im grünen Bereich', '', ueber.length ? 'ueber' : '', ueber.length ? 'warn' : 'ok'),
+    K('Ø Auftragswert', s.avg === null ? '–' : euro0(s.avg), 'pro Event im Zeitraum', delta(s.avg, ps.avg)),
+    K('Erfolgsquote', s.quote === null ? '–' : Math.round(s.quote) + ' %', `${s.won} von ${s.anfragen} Anfragen`, delta(s.quote, ps.quote, 'pp'))
+  ].join('');
+  const B = buckets(r);
+  const ev = confirmedMaps().map(m => ({ m, f: fin(m) }));
+  chart('d-ch1', B, [
+    { n: 'Bestätigt', v: B.map(b => r2(ev.filter(x => inR(x.m.daten.kopf.datum, b)).reduce((t, x) => t + x.f.total, 0))) },
+    { n: 'Bezahlt', v: B.map(b => r2(ev.reduce((t, x) => t + (x.f.implicit ? (inR(x.m.daten.kopf.datum, b) ? x.f.total : 0) : (x.m.daten.zahlungen || []).filter(z => inR(z.datum, b)).reduce((u, z) => u + (+z.betrag || 0), 0)), 0))) }], true);
+  chart('d-ch2', B, [
+    { n: 'Anfragen', v: B.map(b => ANF.filter(a => inR((a.created_at || '').slice(0, 10), b)).length) },
+    { n: 'Zusagen', v: B.map(b => MAP.filter(m => inR(m.daten.zusage || (m.created_at || '').slice(0, 10), b)).length) }], false);
+  // Nächste Events
+  $('d-next').innerHTML = upc.slice(0, 6).map(m => { const k = m.daten.kopf, f = fin(m), pr = progress(m);
+    return `<button class="nx" data-m="${m.id}"><span class="dt"><b>${pd(k.datum).getDate()}</b>${MON[pd(k.datum).getMonth()].slice(0, 3)}</span>
+      <span class="mid"><b>${esc(k.name || '–')}</b><small>${esc((ANLASS[k.anlass] || ANLASS.sonst).n)}${k.ort ? ' · ' + esc(k.ort) : ''}${k.beginn ? ' · ' + k.beginn : ''}</small>
+      <span class="bar"><i style="width:${pr}%"></i></span><small>Vorbereitung ${pr} % · <span class="st ${f.cls}">${f.status}</span></small></span>
+      <span class="cd" data-cd="${k.datum}|${k.beginn || ''}">${cd(k.datum, k.beginn)}</span></button>`; }).join('')
+    || `<div class="empty">${MAP_OK ? 'Keine bevorstehenden Events.' : ''}</div>`;
+  // Hinweise & Aufgaben
+  const { H, tasks } = hinweise();
+  $('d-hin').innerHTML = H.slice(0, 12).map((h, i) => `<div class="hn lv${h.lv}"><span>${esc(h.t)}</span><button class="b sm" data-h="${i}">${h.a}</button></div>`).join('') || '<div class="empty ok">✓ Keine offenen Hinweise</div>';
+  $('d-hin').onclick = e => { const b = e.target.closest('[data-h]'); if (b) H[+b.dataset.h].go(); };
+  $('d-tasks').innerHTML = tasks.slice(0, 10).map((x, i) => `<label class="tk ${x.n < 0 ? 'late' : ''}"><input type="checkbox" data-t="${i}"><span><b>${esc(x.c.text)}</b><small>${esc(x.m.daten.kopf.name)} · ${esc(x.c.kat)} · ${x.n < 0 ? 'überfällig seit ' + dShort(x.due) : x.n === 0 ? 'heute' : 'bis ' + dShort(x.due)}${x.c.prio === 'hoch' ? ' · <i class="pri">hoch</i>' : ''}</small></span></label>`).join('') || '<div class="empty ok">✓ Keine fälligen Aufgaben</div>';
+  $('d-tasks').onchange = e => { const i = e.target.dataset.t; if (i === undefined) return; const x = tasks[+i]; x.c.done = true; x.c.doneAt = today(); saveMappe(x.m); toast('Erledigt: ' + x.c.text); setTimeout(renderDash, 350); };
+  $('d-upd').hidden = MAP_OK;
+  clearInterval(dashTick); dashTick = setInterval(() => { if (view !== 'dash') return clearInterval(dashTick); document.querySelectorAll('[data-cd]').forEach(e => { const [d, z] = e.dataset.cd.split('|'); e.textContent = cd(d, z); }); }, 30000);
+}
+$('d-mode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; per.mode = b.dataset.m; per.off = 0;
+  if (per.mode === 'frei') { const r = range({ mode: 'monat', off: 0 }); per.from = $('d-from').value || r.from; per.to = $('d-to').value || r.to; $('d-from').value = per.from; $('d-to').value = per.to; }
+  renderDash(); });
+$('d-prev').onclick = () => { per.off--; renderDash(); };
+$('d-next-p').onclick = () => { per.off++; renderDash(); };
+['d-from', 'd-to'].forEach(id => $(id).addEventListener('change', () => { per.from = $('d-from').value; per.to = $('d-to').value; renderDash(); }));
+$('d-kpis').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'anf') go('anfragen'); if (a === 'events') { mfilt = 'kommend'; go('events'); } if (a === 'ueber') { mfilt = 'ueber'; go('events'); } });
+$('d-next').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) openMappe(b.dataset.m); });
+$('qa-anf').onclick = () => openNeuAnf();
+$('qa-ang').onclick = () => { go('angebote'); $('b-new').click(); };
+$('qa-live').onclick = () => { const m = confirmedMaps().filter(x => x.daten.kopf.datum >= today()).sort((a, b) => a.daten.kopf.datum.localeCompare(b.daten.kopf.datum))[0]; if (m) openLive(m); else toast('Kein bevorstehendes Event'); };
+$('qa-kal').onclick = () => go('kalender');
+
+// ---------- Anfrage manuell erfassen (z. B. nach Anruf) ----------
+function openNeuAnf() {
+  $('na-form').reset(); $('na-art').innerHTML = Object.keys(ART_FORM).map(o => `<option>${o}</option>`).join('');
+  $('modal-na').classList.add('on'); setTimeout(() => $('na-name').focus(), 50);
+}
+$('na-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const row = { name: $('na-name').value.trim(), kontakt: $('na-kontakt').value.trim(), art: $('na-art').value, datum: $('na-datum').value || null,
+    ort: $('na-ort').value.trim() || null, gaeste: $('na-gaeste').value ? Math.min(20000, Math.max(0, parseInt($('na-gaeste').value, 10))) : null, nachricht: $('na-nachricht').value.trim() || null };
+  if (!row.name || row.kontakt.length < 3) { toast('Name und Kontakt (mind. 3 Zeichen) eintragen'); return; }
+  const { data, error } = await sb.from('anfragen').insert(row).select().single();
+  if (error) { toast('Nicht gespeichert: ' + error.message); return; }
+  ANF.unshift(data); $('modal-na').classList.remove('on'); toast('Anfrage erfasst');
+  $('cnt-neu').textContent = ANF.filter(x => x.status === 'neu').length || ''; openAnf(data);
+});
+document.querySelectorAll('.modal').forEach(md => md.addEventListener('click', e => { if (e.target === md || e.target.closest('[data-x]')) md.classList.remove('on'); }));
+
+// =====================================================================
+//  EVENT-MAPPEN – LISTE & DETAIL
+// =====================================================================
+function renderEList() {
+  $('e-upd').hidden = MAP_OK;
+  document.querySelectorAll('#efilt button').forEach(b => b.classList.toggle('on', b.dataset.f === mfilt));
+  const q = $('eq').value.toLowerCase(), t = today();
+  const L = MAP.filter(m => {
+    const d = m.daten.kopf.datum || '';
+    if (mfilt === 'kommend' && ((d && d < t) || m.daten.storniert)) return false;
+    if (mfilt === 'vorbei' && (!d || d >= t)) return false;
+    if (mfilt === 'ueber' && !fin(m).overdue) return false;
+    return !q || [m.daten.kopf.name, m.daten.kopf.ort, m.daten.location?.name].join(' ').toLowerCase().includes(q);
+  }).sort((a, b) => (mfilt === 'vorbei' ? -1 : 1) * (a.daten.kopf.datum || '9').localeCompare(b.daten.kopf.datum || '9'));
+  const sc = $('elist').scrollTop;
+  $('elist').innerHTML = L.map(m => { const k = m.daten.kopf, f = fin(m), pr = progress(m), n = daysTo(k.datum);
+    return `<button class="aq${m.id === curMap ? ' cur' : ''}" data-m="${m.id}">
+      <div class="r1"><b>${esc(k.name || '–')}</b>${f.total ? `<span class="pr">${euro0(f.total)}</span>` : ''}</div>
+      <div class="m">${esc((ANLASS[k.anlass] || ANLASS.sonst).n)}${k.datum ? ' · ' + dWd(k.datum) : ' · Datum fehlt'}${k.ort ? ' · ' + esc(k.ort) : ''}</div>
+      <span class="bar"><i style="width:${pr}%"></i></span>
+      <div class="r3"><span class="st ${f.cls}">${f.status}</span><span>${m.daten.storniert ? 'storniert' : n === null ? '' : n < 0 ? 'vorbei' : n === 0 ? 'HEUTE' : 'in ' + n + ' ' + plural(n, 'Tag', 'Tagen')} · ${pr} %</span></div></button>`; }).join('')
+    || `<div class="empty">${MAP_OK ? (MAP.length ? 'Nichts in diesem Filter.' : 'Noch keine zugesagten Events. Sobald eine Anfrage auf „Zusage“ steht oder ein Angebot angenommen ist, entsteht hier automatisch die Event-Mappe.') : ''}</div>`;
+  $('elist').scrollTop = sc;
+}
+function renderEvents() { renderEList(); if (curMap && cm()) renderMappe(); else $('edetail').innerHTML = '<div class="empty">Event links auswählen.</div>'; }
+$('efilt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; mfilt = b.dataset.f; renderEvents(); });
+$('eq').addEventListener('input', renderEvents);
+$('elist').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; flushAllMappen(); curMap = b.dataset.m; mTab = 'info'; renderEvents(); $('v-events').querySelector('.split').classList.add('show'); scrollTo(0, 0); });
+function openMappe(id, tab) { curMap = id; mTab = tab || 'info'; go('events'); $('v-events').querySelector('.split').classList.add('show'); }
+const cm = () => MAP.find(m => m.id === curMap);
+
+const MT = [['info', 'Übersicht'], ['ablauf', 'Ablauf'], ['loc', 'Location'], ['check', 'Checkliste'], ['musik', 'Musik'], ['fin', 'Finanzen & Dokumente']];
+function renderMappe() {
+  const m = cm(); if (!m) { $('edetail').innerHTML = '<div class="empty">Event links auswählen.</div>'; return; }
+  $('edetail').innerHTML = `<button class="b sm back" id="e-back">‹ Zurück</button><div id="mhead"></div><nav class="mtabs" id="mtabs"></nav><div class="mbody" id="mbody"></div>`;
+  $('e-back').onclick = () => $('v-events').querySelector('.split').classList.remove('show');
+  $('mtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; mTab = b.dataset.t; renderMHead(); renderMBody(); };
+  renderMHead(); renderMBody();
+}
+function renderMHead() {
+  const m = cm(); if (!m || !$('mhead')) return;
+  const k = m.daten.kopf, f = fin(m), pr = progress(m), n = daysTo(k.datum);
+  $('mhead').innerHTML = `<div class="mh">
+      <div class="ring" style="--p:${pr}"><b>${pr}%</b><small>bereit</small></div>
+      <div class="mt"><h2>${esc(k.name || 'Ohne Namen')}</h2>
+        <div class="sub">${esc((ANLASS[k.anlass] || ANLASS.sonst).n)} · ${k.datum ? dWd(k.datum) : 'Datum fehlt'}${k.beginn ? ' · ' + k.beginn + (k.ende ? '–' + k.ende : '') + ' Uhr' : ''}${k.ort ? ' · ' + esc(k.ort) : ''}</div>
+        <div class="chips"><span class="st ${f.cls}">${f.status}</span>${n !== null ? `<span class="cdn">${n < 0 ? 'vorbei' : n === 0 ? 'HEUTE' : 'noch ' + cd(k.datum, k.beginn)}</span>` : ''}${m.daten.storniert ? '<span class="st absage">storniert</span>' : ''}<span class="hint" id="m-st" style="margin:0"></span></div></div>
+      <div class="mact"><button class="b main" id="m-live">${icon('party', 16)}Live-Modus</button><button class="b" id="m-pdf">${icon('programm', 16)}PDF</button></div>
+    </div>`;
+  $('mtabs').innerHTML = MT.map(([v, l]) => `<button data-t="${v}" class="${v === mTab ? 'on' : ''}">${l}${v === 'check' ? ` <i>${pr}%</i>` : ''}</button>`).join('');
+  $('m-live').onclick = () => openLive(m);
+  $('m-pdf').onclick = () => openPdf(m);
+}
+function renderMBody() {
+  const m = cm(); if (!m) return;
+  ({ info: mInfo, ablauf: mAblauf, loc: mLoc, check: mCheck, musik: mMusik, fin: mFin })[mTab](m);
+}
+function resetBody() { const o = $('mbody'); if (!o) return; const n = o.cloneNode(false); o.replaceWith(n); }
+// Allgemeine Feld-Bindung: data-mf="pfad.im.daten"
+function bindMF(root, m, after) {
+  root.querySelectorAll('[data-mf]').forEach(el => { const v = get(m.daten, el.dataset.mf); if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; });
+  root.addEventListener('input', e => { const el = e.target; if (!el.dataset.mf) return; set(m.daten, el.dataset.mf, el.type === 'checkbox' ? el.checked : el.value); saveMappe(m); if (after) after(el); });
+}
+
+// ---------- Übersicht ----------
+function mInfo(m) {
+  resetBody();
+  const k = m.daten.kopf, f = fin(m), a = anfOf(m);
+  $('mbody').innerHTML = `
+    <div class="grid2">
+      <section class="pane"><h3>Veranstaltung &amp; Kunde</h3>
+        <div class="g2"><label class="f">Kunde / Name<input data-mf="kopf.name"></label>
+          <label class="f">Anlass<select data-mf="kopf.anlass">${Object.entries(ANLASS).map(([v, x]) => `<option value="${v}">${x.n}</option>`).join('')}</select></label></div>
+        <div class="g2"><label class="f">Telefon<input data-mf="kopf.tel" type="tel"></label><label class="f">E-Mail<input data-mf="kopf.email" type="email"></label></div>
+        <div class="g3"><label class="f">Datum<input data-mf="kopf.datum" type="date"></label><label class="f">Musik ab<input data-mf="kopf.beginn" type="time"></label><label class="f">bis<input data-mf="kopf.ende" type="time"></label></div>
+        <div class="g2"><label class="f">Location / Ort<input data-mf="kopf.ort"></label><label class="f">Gäste<input data-mf="kopf.gaeste" type="number" min="0" inputmode="numeric"></label></div>
+        <p class="hint">Änderungen werden automatisch in Anfrage, Angebot und Rechnung übernommen.</p>
+        <div class="acts" style="margin:6px 0 0">${k.tel ? `<a class="b sm" href="tel:${esc(telHref(k.tel))}">Anrufen</a><a class="b sm" target="_blank" rel="noopener" href="https://wa.me/${telHref(k.tel).replace(/^\+/, '').replace(/^0/, '43')}">WhatsApp</a>` : ''}${k.email ? `<a class="b sm" href="mailto:${esc(k.email)}">E-Mail</a>` : ''}${a ? '<button class="b sm" id="m-anf">Zur Anfrage</button>' : ''}</div>
+      </section>
+      <section class="pane"><h3>Status</h3>
+        <div class="facts">
+          <div><small>Countdown</small><b>${k.datum ? cd(k.datum, k.beginn) : '–'}</b></div>
+          <div><small>Vorbereitung</small><b>${progress(m)} %</b><span class="hint">${(m.daten.check || []).filter(c => c.done).length} von ${(m.daten.check || []).length} Aufgaben</span></div>
+          <div><small>Gesamtpreis</small><b>${f.total ? euro0(f.total) : '–'}</b></div>
+          <div><small>Bezahlt / offen</small><b>${euro0(f.paid)} / ${euro0(f.offen)}</b><span class="hint"><span class="st ${f.cls}">${f.status}</span></span></div>
+          <div><small>Ablauf</small><b>${(m.daten.ablauf || []).length} Punkte</b></div>
+          <div><small>Musikwünsche</small><b>${(m.daten.musik.must || []).length} Must-Play · ${(m.daten.musik.nogo || []).length} No-Go</b></div>
+        </div>
+        <label class="f">Interne Notizen <span class="lock">nur intern</span><textarea data-mf="notizen" rows="6" placeholder="z. B. Brautvater hält Überraschungsrede, Location hat nur 1 Steckdose …"></textarea></label>
+        <label class="chk"><input type="checkbox" data-mf="storniert">Event storniert (zählt nicht mehr zum Umsatz)</label>
+      </section>
+    </div>`;
+  bindMF($('mbody'), m, el => { if (el.dataset.mf.startsWith('kopf.')) { syncKopf(m); hdrRefresh(); } if (el.dataset.mf === 'storniert') hdrRefresh(); });
+  if ($('m-anf')) $('m-anf').onclick = () => openAnf(anfOf(m));
+  // Beginn geändert → Ablauf mitverschieben?
+  const bg = $('mbody').querySelector('[data-mf="kopf.beginn"]'); let oldB = k.beginn;
+  bg.addEventListener('focus', () => { oldB = m.daten.kopf.beginn; });
+  bg.addEventListener('change', () => { const a = hm2min(oldB || m.daten.ablaufBasis), b = hm2min(m.daten.kopf.beginn); if (a === null || b === null || a === b || !(m.daten.ablauf || []).length) { oldB = m.daten.kopf.beginn; return; }
+    let d = b - a; if (d > 720) d -= 1440; if (d < -720) d += 1440;
+    if (confirm(`Musikbeginn um ${Math.abs(d)} Min. ${d > 0 ? 'nach hinten' : 'nach vorne'} verschoben. Ablaufplan genauso verschieben?`)) {
+      m.daten.ablauf.forEach(it => { const s2 = hm2min(it.zeit); if (s2 !== null) it.zeit = min2hm(s2 + d); }); toast('Ablaufplan verschoben'); }
+    m.daten.ablaufBasis = m.daten.kopf.beginn; saveMappe(m);
+    oldB = m.daten.kopf.beginn; });
+}
+let hdrT; function hdrRefresh() { clearTimeout(hdrT); hdrT = setTimeout(() => { if (view !== 'events') return; renderMHead(); renderEList(); }, 600); }
+
+// ---------- Ablaufplan ----------
+function ablaufCalc(m) {
+  const A = m.daten.ablauf || []; if (!A.length) return [];
+  const base = hm2min(A[0].zeit) ?? 0;
+  let prevEnd = null, lastStart = null;
+  return A.map(it => {
+    let s = hm2min(it.zeit); if (s === null) return { it, s: null };
+    if (s < base - 360) s += 1440;               // nach Mitternacht
+    const e = s + (+it.dauer || 0);
+    const r = { it, s, e, overlap: prevEnd !== null && s < prevEnd, order: lastStart !== null && s < lastStart };
+    prevEnd = Math.max(prevEnd ?? 0, e); lastStart = s; return r;
+  });
+}
+function mAblauf(m) {
+  resetBody();
+  const R = ablaufCalc(m), probs = R.filter(x => x.overlap).length, order = R.some(x => x.order);
+  const V = vorlagen();
+  $('mbody').innerHTML = `
+    <div class="tb">
+      <button class="b sm main" id="ab-add">+ Programmpunkt</button>
+      <select class="b sm" id="ab-tpl"><option value="">Vorlage einfügen …</option>${Object.entries(ABL_VORL).map(([k, v]) => `<option value="s:${k}">${v.n}</option>`).join('')}${V.ablauf.map((v, i) => `<option value="c:${i}">★ ${esc(v.n)}</option>`).join('')}</select>
+      <button class="b sm" id="ab-sort">Nach Uhrzeit sortieren</button>
+      <button class="b sm" id="ab-shift">Zeiten verschieben</button>
+      <button class="b sm" id="ab-save">Als Vorlage speichern</button>
+      ${V.ablauf.length ? '<button class="b sm" id="ab-delv">Vorlage löschen</button>' : ''}
+    </div>
+    ${probs || order ? `<div class="box warnbox"><small>Achtung</small>${probs ? `${probs} ${plural(probs, 'Programmpunkt überschneidet', 'Programmpunkte überschneiden')} sich zeitlich. ` : ''}${order ? 'Die Reihenfolge passt nicht zur Uhrzeit – „Nach Uhrzeit sortieren“ hilft.' : ''}</div>` : ''}
+    <ol class="tl" id="tl">${R.map(({ it, s, e, overlap }) => `
+      <li class="tli${overlap ? ' ov' : ''}" data-id="${it.id}">
+        <span class="hd" title="Ziehen zum Verschieben" aria-label="Ziehen">⋮⋮</span>
+        <span class="tic t-${it.typ}">${icon(it.typ, 18)}</span>
+        <div class="tlb">
+          <div class="r1"><input class="tz" type="time" data-f="zeit" value="${esc(it.zeit)}"><span class="te">${s !== null ? '– ' + min2hm(e) : ''}</span>
+            <input class="tt" data-f="titel" value="${esc(it.titel)}" placeholder="Programmpunkt">
+            <select data-f="typ" class="tsel">${Object.entries(TYP).map(([v, l]) => `<option value="${v}"${v === it.typ ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div class="r2"><label>Dauer<input type="number" min="0" step="5" data-f="dauer" value="${esc(it.dauer)}"> Min.</label>
+            <label class="grow">♪<input data-f="song" value="${esc(it.song || '')}" placeholder="Musiktitel (z. B. Ed Sheeran – Perfect)"></label>
+            <label class="grow">🔗<input data-f="link" value="${esc(it.link || '')}" placeholder="Spotify/YouTube-Link"></label></div>
+          <input class="tn" data-f="notiz" value="${esc(it.notiz || '')}" placeholder="Anmerkung (z. B. Mikro an Trauzeugen, Licht dimmen)">
+          ${overlap ? '<span class="ovt">überschneidet sich mit dem vorherigen Punkt</span>' : ''}
+        </div>
+        <button class="ic x" data-del="${it.id}" title="Löschen">✕</button>
+      </li>`).join('')}</ol>
+    ${R.length ? '' : '<div class="empty">Noch kein Ablauf. Füg eine Vorlage ein oder leg los mit „+ Programmpunkt“.</div>'}`;
+  const tl = $('tl');
+  tl.addEventListener('input', e => { const li = e.target.closest('.tli'), f = e.target.dataset.f; if (!li || !f) return;
+    const it = m.daten.ablauf.find(x => x.id === li.dataset.id); it[f] = f === 'dauer' ? Math.max(0, +e.target.value || 0) : e.target.value; saveMappe(m);
+    if (f === 'zeit' || f === 'dauer') { clearTimeout(tl._t); tl._t = setTimeout(() => keepFocus(() => mAblauf(m)), 900); }
+    if (f === 'typ') { li.querySelector('.tic').className = 'tic t-' + it.typ; li.querySelector('.tic').innerHTML = icon(it.typ, 18); } });
+  tl.addEventListener('change', e => { if (e.target.dataset.f === 'typ') { const li = e.target.closest('.tli'); const it = m.daten.ablauf.find(x => x.id === li.dataset.id); it.typ = e.target.value; saveMappe(m); li.querySelector('.tic').className = 'tic t-' + it.typ; li.querySelector('.tic').innerHTML = icon(it.typ, 18); } });
+  tl.addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (!d) return; const it = m.daten.ablauf.find(x => x.id === d.dataset.del);
+    if (!confirm(`„${it.titel || 'Programmpunkt'}“ löschen?`)) return; m.daten.ablauf = m.daten.ablauf.filter(x => x.id !== d.dataset.del); saveMappe(m); mAblauf(m); });
+  sortable(tl, ids => { m.daten.ablauf = ids.map(id => m.daten.ablauf.find(x => x.id === id)); saveMappe(m); mAblauf(m); });
+  $('ab-add').onclick = () => { const L = m.daten.ablauf, last = R[R.length - 1];
+    L.push({ id: uid(), zeit: last && last.s !== null ? min2hm(last.e) : (m.daten.kopf.beginn || '18:00'), dauer: 15, titel: '', typ: 'programm', song: '', link: '', notiz: '' });
+    saveMappe(m); mAblauf(m); const ins = $('tl').querySelectorAll('.tt'); ins[ins.length - 1].focus(); };
+  $('ab-sort').onclick = () => { const RR = ablaufCalc(m); m.daten.ablauf = RR.slice().sort((a, b) => (a.s ?? 1e9) - (b.s ?? 1e9)).map(x => x.it); saveMappe(m); mAblauf(m); toast('Nach Uhrzeit sortiert'); };
+  $('ab-shift').onclick = () => { const v = prompt('Alle Zeiten um wie viele Minuten verschieben? (z. B. 30 oder -15)', '30'); const n = parseInt(v, 10); if (!n) return;
+    m.daten.ablauf.forEach(it => { const s = hm2min(it.zeit); if (s !== null) it.zeit = min2hm(s + n); }); saveMappe(m); mAblauf(m); toast(`Zeiten um ${n} Min. verschoben`); };
+  $('ab-tpl').onchange = e => { const v = e.target.value; if (!v) return;
+    const items = v[0] === 's' ? tplAblauf(v.slice(2), m.daten.kopf.beginn || '18:00') : tplAblauf(null, m.daten.kopf.beginn || '18:00', V.ablauf[+v.slice(2)]);
+    if (m.daten.ablauf.length && confirm('Bestehenden Ablauf ERSETZEN? (Abbrechen = unten anhängen)')) m.daten.ablauf = items; else m.daten.ablauf.push(...items);
+    m.daten.ablaufBasis = m.daten.kopf.beginn || '18:00';
+    saveMappe(m); mAblauf(m); toast('Vorlage eingefügt'); };
+  $('ab-save').onclick = () => { if (!m.daten.ablauf.length) return toast('Ablauf ist leer'); const n = prompt('Name der Vorlage:', (ANLASS[m.daten.kopf.anlass] || ANLASS.sonst).n + ' (eigene)'); if (!n) return;
+    const B = hm2min(m.daten.kopf.beginn) ?? hm2min(m.daten.ablauf[0].zeit) ?? 0;
+    V.ablauf.push({ n, items: ablaufCalc(m).map(({ it, s }) => [(s ?? B) - B, +it.dauer || 0, it.titel, it.typ, it.song || '']) }); saveSettings(); mAblauf(m); toast('Vorlage gespeichert'); };
+  if ($('ab-delv')) $('ab-delv').onclick = () => { const n = prompt('Welche eigene Vorlage löschen? Nummer eingeben:\n' + V.ablauf.map((v, i) => (i + 1) + ') ' + v.n).join('\n')); const i = parseInt(n, 10) - 1; if (V.ablauf[i] && confirm(`Vorlage „${V.ablauf[i].n}“ löschen?`)) { V.ablauf.splice(i, 1); saveSettings(); mAblauf(m); } };
+}
+function keepFocus(fn) { const a = document.activeElement, li = a?.closest?.('[data-id]'), f = a?.dataset?.f; fn(); if (li && f) { const el = document.querySelector(`[data-id="${li.dataset.id}"] [data-f="${f}"]`); if (el) el.focus(); } }
+// Drag & Drop per Griff – funktioniert mit Maus und Finger
+function sortable(list, done) {
+  list.querySelectorAll('.hd').forEach(h => h.addEventListener('pointerdown', e => {
+    e.preventDefault(); const li = h.closest('li'); h.setPointerCapture(e.pointerId);
+    li.classList.add('drag'); list.classList.add('dragging'); let moved = false;
+    const mv = ev => {
+      const sibs = [...list.children].filter(x => x !== li);
+      const after = sibs.find(x => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+      if (after) { if (li.nextElementSibling !== after) { list.insertBefore(li, after); moved = true; } }
+      else if (list.lastElementChild !== li) { list.appendChild(li); moved = true; }
+    };
+    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+      li.classList.remove('drag'); list.classList.remove('dragging'); if (moved) done([...list.children].map(x => x.dataset.id)); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  }));
+}
+
+// ---------- Location & Logistik ----------
+function mLoc(m) {
+  resetBody();
+  const L = m.daten.location = m.daten.location || {};
+  const nav = L.adresse ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(L.adresse)}` : '';
+  $('mbody').innerHTML = `
+    <div class="grid2">
+      <section class="pane"><h3>Location</h3>
+        <label class="f">Name der Location<input data-mf="location.name" placeholder="z. B. Seehotel Schwan"></label>
+        <label class="f">Adresse<input data-mf="location.adresse" placeholder="Straße, PLZ Ort"></label>
+        <div class="acts" style="margin:0 0 10px">${nav ? `<a class="b sm main" target="_blank" rel="noopener" href="${esc(nav)}">Navigation starten</a>` : '<span class="hint">Adresse eintragen für Navigation</span>'}</div>
+        <h3>Ansprechpartner vor Ort</h3>
+        <label class="f">Name<input data-mf="location.kontakt"></label>
+        <div class="g2"><label class="f">Telefon<input data-mf="location.tel" type="tel"></label><label class="f">E-Mail<input data-mf="location.email" type="email"></label></div>
+        <div class="acts" style="margin:0">${L.tel ? `<a class="b sm" href="tel:${esc(telHref(L.tel))}">Anrufen</a>` : ''}${L.email ? `<a class="b sm" href="mailto:${esc(L.email)}">E-Mail</a>` : ''}</div>
+      </section>
+      <section class="pane"><h3>Logistik &amp; Technik</h3>
+        <div class="g2"><label class="f">Aufbau möglich ab<input data-mf="location.aufbauAb" type="time"></label><label class="f">Sperrstunde<input data-mf="location.sperrstunde" type="time"></label></div>
+        <label class="f">Zufahrt<input data-mf="location.zufahrt" placeholder="z. B. Hintereingang Seeseite, Schranke Code 1234"></label>
+        <div class="g2"><label class="f">Parken<input data-mf="location.parken"></label><label class="f">Ladezone<input data-mf="location.ladezone" placeholder="z. B. direkt vor Saaltür"></label></div>
+        <label class="f">Stromversorgung<select data-mf="location.strom"><option value="">– noch unklar –</option><option>Schuko 230 V (16 A)</option><option>Schuko 230 V, eigener Stromkreis</option><option>CEE 16 A (Starkstrom)</option><option>CEE 32 A (Starkstrom)</option><option>CEE 63 A (Starkstrom)</option><option>Aggregat / eigene Verteilung</option></select></label>
+        <div class="g2"><label class="f">Entfernung zur Bühne<input data-mf="location.stromWeg" placeholder="z. B. 15 m"></label><label class="f">Bühne / Fläche<input data-mf="location.buehne" placeholder="z. B. 4 × 3 m, Holzboden"></label></div>
+        <label class="f">Vorhandene Technik<input data-mf="location.technik" placeholder="z. B. Hausanlage, Beamer, Rauchmelder (Hazer?)"></label>
+        <label class="f">Besonderheiten<textarea data-mf="location.besonderheiten" rows="4" placeholder="z. B. Lautstärkebegrenzer 95 dB, Lift vorhanden, Nachbarn …"></textarea></label>
+      </section>
+    </div>`;
+  bindMF($('mbody'), m, el => { if (['location.adresse', 'location.tel', 'location.email'].includes(el.dataset.mf)) { clearTimeout(mLoc._t); mLoc._t = setTimeout(() => keepFocusMF(() => mLoc(m)), 1200); } });
+}
+function keepFocusMF(fn) { const a = document.activeElement?.dataset?.mf; const pos = document.activeElement?.selectionStart; fn(); if (a) { const el = $('mbody').querySelector(`[data-mf="${a}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } } }
+
+// ---------- Checkliste ----------
+let ckFilter = 'alle';
+function mCheck(m) {
+  resetBody();
+  const C = m.daten.check = m.daten.check || [];
+  const kats = [...new Set([...KATS, ...(m.daten.kats || []), ...C.map(c => c.kat)])];
+  const V = vorlagen(), pr = progress(m);
+  const items = c => { const due = dueOf(m, c), n = due ? daysTo(due) : null;
+    return `<li class="ck${c.done ? ' done' : ''}${!c.done && n !== null && n < 0 ? ' late' : ''}" data-id="${c.id}">
+      <label class="cb2"><input type="checkbox" data-c="done"${c.done ? ' checked' : ''}><span></span></label>
+      <input class="ct" data-c="text" value="${esc(c.text)}">
+      <select data-c="prio" class="pri-${c.prio}"><option value="hoch"${c.prio === 'hoch' ? ' selected' : ''}>hoch</option><option value="normal"${c.prio === 'normal' ? ' selected' : ''}>normal</option><option value="niedrig"${c.prio === 'niedrig' ? ' selected' : ''}>niedrig</option></select>
+      <input type="date" data-c="faellig" value="${due || ''}" title="fällig">
+      <button class="ic x" data-cdel title="Löschen">✕</button></li>`; };
+  const vis = kats.filter(k => ckFilter === 'alle' || ckFilter === k);
+  $('mbody').innerHTML = `
+    <div class="ckhd"><div class="pbar"><i style="width:${pr}%"></i></div><b>${pr} %</b><span class="hint" style="margin:0">${C.filter(c => c.done).length} von ${C.length} erledigt</span></div>
+    <div class="tb">
+      <select class="b sm" id="ck-f"><option value="alle">Alle Kategorien</option>${kats.map(k => `<option${k === ckFilter ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <button class="b sm" id="ck-kat">+ Kategorie</button>
+      <select class="b sm" id="ck-tpl"><option value="">Vorlage …</option><option value="s">Standard-Checkliste</option>${V.check.map((v, i) => `<option value="${i}">★ ${esc(v.n)}</option>`).join('')}</select>
+      <button class="b sm" id="ck-save">Als Vorlage speichern</button>
+      <label class="chk" style="margin:0"><input type="checkbox" id="ck-hide"${mCheck._hide ? ' checked' : ''}>Erledigte ausblenden</label>
+    </div>
+    ${vis.map(k => { const L = C.filter(c => c.kat === k && !(mCheck._hide && c.done)); const all = C.filter(c => c.kat === k); const p = all.length ? Math.round(all.filter(c => c.done).length / all.length * 100) : 0;
+      if (!all.length && !(m.daten.kats || []).includes(k) && !KATS.includes(k)) return '';
+      return `<section class="ckk" data-k="${esc(k)}"><h4>${esc(k)} <span>${all.filter(c => c.done).length}/${all.length}</span><i class="mini"><b style="width:${p}%"></b></i></h4>
+        <ul>${L.sort((a, b) => (a.done - b.done) || ((dueOf(m, a) || '9') > (dueOf(m, b) || '9') ? 1 : -1)).map(items).join('')}</ul>
+        <form class="ckadd" data-k="${esc(k)}"><input placeholder="+ Aufgabe hinzufügen …" maxlength="200"><button class="b sm">Hinzufügen</button></form></section>`; }).join('')}`;
+  const body = $('mbody');
+  body.addEventListener('change', e => { const li = e.target.closest('.ck'); const f = e.target.dataset.c; if (!li || !f) return;
+    const c = C.find(x => x.id === li.dataset.id);
+    if (f === 'done') { c.done = e.target.checked; c.doneAt = c.done ? today() : null; }
+    else if (f === 'faellig') { c.faellig = e.target.value || null; if (!c.faellig) c.off = null; }
+    else c[f] = e.target.value;
+    saveMappe(m); keepFocus(() => mCheck(m)); hdrRefresh(); });
+  body.addEventListener('input', e => { if (e.target.dataset.c === 'text') { const c = C.find(x => x.id === e.target.closest('.ck').dataset.id); c.text = e.target.value; saveMappe(m); } });
+  body.addEventListener('click', e => { const b = e.target.closest('[data-cdel]'); if (!b) return; const id = b.closest('.ck').dataset.id; m.daten.check = C.filter(x => x.id !== id); saveMappe(m); mCheck(m); });
+  body.querySelectorAll('.ckadd').forEach(fm => fm.addEventListener('submit', e => { e.preventDefault(); const v = fm.querySelector('input').value.trim(); if (!v) return;
+    C.push({ id: uid(), kat: fm.dataset.k, text: v, prio: 'normal', faellig: null, off: null, done: false }); saveMappe(m); mCheck(m);
+    const f2 = $('mbody').querySelector(`.ckadd[data-k="${CSS.escape(fm.dataset.k)}"] input`); if (f2) f2.focus(); }));
+  $('ck-f').onchange = e => { ckFilter = e.target.value; mCheck(m); };
+  $('ck-hide').onchange = e => { mCheck._hide = e.target.checked; mCheck(m); };
+  $('ck-kat').onclick = () => { const n = (prompt('Name der neuen Kategorie:') || '').trim(); if (!n) return; m.daten.kats = [...new Set([...(m.daten.kats || []), n])]; saveMappe(m); mCheck(m); };
+  $('ck-tpl').onchange = e => { const v = e.target.value; if (v === '') return;
+    const list = v === 's' ? tplCheck(CHK_VORL) : tplCheck(V.check[+v].items);
+    const have = new Set(C.map(c => c.kat + '|' + c.text)); const add = list.filter(c => !have.has(c.kat + '|' + c.text));
+    m.daten.check.push(...add); saveMappe(m); mCheck(m); toast(add.length + ' Aufgaben ergänzt (doppelte übersprungen)'); };
+  $('ck-save').onclick = () => { if (!C.length) return; const n = prompt('Name der Checklisten-Vorlage:', 'Meine Checkliste'); if (!n) return;
+    V.check.push({ n, items: C.map(c => { const due = dueOf(m, c); return [c.kat, c.text, due && m.daten.kopf.datum ? Math.round((pd(due) - pd(m.daten.kopf.datum)) / 864e5) : null, c.prio]; }) }); saveSettings(); mCheck(m); toast('Vorlage gespeichert'); };
+}
+
+// ---------- Musik & Wünsche ----------
+const linkIcon = u => /spotify\./i.test(u || '') ? '<span class="lk sp">Spotify</span>' : /youtu/i.test(u || '') ? '<span class="lk yt">YouTube</span>' : u ? '<span class="lk">Link</span>' : '';
+function mMusik(m) {
+  resetBody();
+  const M = m.daten.musik = Object.assign({ genres: [], must: [], nogo: [], playlists: [], moderation: '', wuensche: '' }, m.daten.musik || {});
+  const songs = (m.daten.ablauf || []).filter(x => x.song || ['einzug', 'tanz', 'torte'].includes(x.typ));
+  const list = (key, lbl, cls, ph) => `<section class="pane ${cls}"><h3>${lbl} <span class="hint" style="margin:0">${M[key].length}</span></h3>
+      <ul class="sl" data-l="${key}">${M[key].map(s => `<li data-id="${s.id}"><input data-s="titel" value="${esc(s.titel)}" placeholder="Interpret – Titel"><input data-s="link" value="${esc(s.link || '')}" placeholder="Link (optional)">${s.link ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">${linkIcon(s.link)}</a>` : ''}<button class="ic x" data-sdel title="Löschen">✕</button></li>`).join('')}</ul>
+      <form class="sadd" data-l="${key}"><input placeholder="${ph}" maxlength="200"><button class="b sm">+</button></form></section>`;
+  $('mbody').innerHTML = `
+    <section class="pane"><h3>Musikrichtungen</h3><div class="gen">${[...new Set([...GENRES, ...M.genres])].map(g => `<button class="gc${M.genres.includes(g) ? ' on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}<button class="gc add" id="g-add">+ eigene</button></div></section>
+    <div class="grid2">${list('must', '✅ Must-Play', 'must', 'Song, der unbedingt laufen muss')}${list('nogo', '⛔ No-Go', 'nogo', 'Song oder Genre, das nicht laufen soll')}</div>
+    <section class="pane"><h3>Besondere Songs im Ablauf</h3>
+      ${songs.length ? `<table class="stab">${songs.map(x => `<tr data-id="${x.id}"><td>${icon(x.typ, 16)} <b>${esc(x.titel || TYP[x.typ])}</b><small>${esc(x.zeit || '')}</small></td><td><input data-a="song" value="${esc(x.song || '')}" placeholder="Musiktitel"></td><td><input data-a="link" value="${esc(x.link || '')}" placeholder="Spotify/YouTube"></td><td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${linkIcon(x.link)}</a>` : ''}</td></tr>`).join('')}</table><p class="hint">Diese Songs stehen im Ablaufplan – hier und dort ist es dieselbe Angabe.</p>` : '<p class="hint">Im Ablauf gibt es noch keine Programmpunkte mit Song (Einzug, Eröffnungstanz, Torte …).</p>'}
+    </section>
+    <div class="grid2">
+      <section class="pane"><h3>Playlists</h3><ul class="sl" data-l="playlists">${M.playlists.map(s => `<li data-id="${s.id}"><input data-s="titel" value="${esc(s.titel)}" placeholder="Name"><input data-s="link" value="${esc(s.link || '')}" placeholder="Spotify/YouTube-Link">${s.link ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">${linkIcon(s.link)}</a>` : ''}<button class="ic x" data-sdel>✕</button></li>`).join('')}</ul>
+        <form class="sadd" data-l="playlists"><input placeholder="Playlist-Link vom Kunden einfügen" maxlength="300"><button class="b sm">+</button></form></section>
+      <section class="pane"><h3>Moderation &amp; Wünsche</h3>
+        <label class="f">Moderationswünsche<textarea data-mf="musik.moderation" rows="4" placeholder="z. B. wenig Ansagen, Namen: Anna & Thomas, Trauzeugen ankündigen …"></textarea></label>
+        <label class="f">Allgemeine Musikwünsche<textarea data-mf="musik.wuensche" rows="4" placeholder="z. B. bis 22 Uhr eher ruhig, danach Party; viel 90er"></textarea></label></section>
+    </div>`;
+  const body = $('mbody');
+  bindMF(body, m);
+  body.querySelectorAll('.gc[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g; M.genres = M.genres.includes(g) ? M.genres.filter(x => x !== g) : [...M.genres, g]; b.classList.toggle('on'); saveMappe(m); });
+  $('g-add').onclick = () => { const g = (prompt('Musikrichtung:') || '').trim(); if (g) { M.genres.push(g); saveMappe(m); mMusik(m); } };
+  body.querySelectorAll('.sadd').forEach(fm => fm.addEventListener('submit', e => { e.preventDefault(); const v = fm.querySelector('input').value.trim(); if (!v) return;
+    const isLink = /^https?:\/\//i.test(v); M[fm.dataset.l].push({ id: uid(), titel: isLink ? (fm.dataset.l === 'playlists' ? 'Playlist' : '') : v, link: isLink ? v : '' }); saveMappe(m); mMusik(m);
+    const f2 = $('mbody').querySelector(`.sadd[data-l="${fm.dataset.l}"] input`); if (f2) f2.focus(); }));
+  body.addEventListener('input', e => { const li = e.target.closest('.sl li'); if (li && e.target.dataset.s) { const L = M[li.closest('.sl').dataset.l]; L.find(x => x.id === li.dataset.id)[e.target.dataset.s] = e.target.value; saveMappe(m); }
+    const tr = e.target.closest('.stab tr'); if (tr && e.target.dataset.a) { const it = m.daten.ablauf.find(x => x.id === tr.dataset.id); it[e.target.dataset.a] = e.target.value; saveMappe(m); } });
+  body.addEventListener('click', e => { const b = e.target.closest('[data-sdel]'); if (!b) return; const li = b.closest('li'), key = li.closest('.sl').dataset.l; M[key] = M[key].filter(x => x.id !== li.dataset.id); saveMappe(m); mMusik(m); });
+}
+
+// ---------- Finanzen & Dokumente ----------
+function mFin(m) {
+  resetBody();
+  const f = fin(m), Z = m.daten.zahlungen = m.daten.zahlungen || [];
+  const fl = FILES.filter(x => x.mappe_id === m.id);
+  const kb = n => n > 1048576 ? fmtQ(r2(n / 1048576)) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  $('mbody').innerHTML = `
+    <div class="facts fin">
+      <div><small>Gesamtpreis</small><b>${f.total ? fmt(f.total) : '–'}</b><span class="hint">${f.basis ? (f.basis.typ === 'rechnung' ? 'laut Rechnung ' : 'laut Angebot ') + esc(f.basis.nr) : 'noch kein Angebot'}</span></div>
+      <div><small>Anzahlung ${fmtQ(f.anzP)} %</small><b>${fmt(f.anz)}</b><span class="hint">fällig bis <input type="date" id="f-anzdue" value="${f.anzDue || ''}" class="mini-in"></span></div>
+      <div><small>Bezahlt</small><b class="okc">${fmt(f.paid)}</b><span class="hint">${f.implicit ? 'Dokument als „bezahlt“ markiert' : Z.length + ' ' + plural(Z.length, 'Zahlung', 'Zahlungen')}</span></div>
+      <div class="${f.overdue ? 'bad' : ''}"><small>Restbetrag</small><b>${fmt(f.offen)}</b><span class="hint">${f.restDue ? 'fällig bis ' + dShort(f.restDue) : ''}${f.overdue ? ' · überfällig!' : ''}</span></div>
+    </div>
+    ${f.total ? `<div class="pbar big"><i style="width:${Math.min(100, f.paid / f.total * 100)}%"></i><span>${Math.round(Math.min(100, f.paid / f.total * 100))} % bezahlt</span></div>` : ''}
+    <div class="grid2">
+      <section class="pane"><h3>Zahlungseingänge</h3>
+        <table class="ztab">${Z.slice().sort((a, b) => (a.datum || '').localeCompare(b.datum || '')).map(z => `<tr><td>${dShort(z.datum)}</td><td>${esc(z.art)}${z.notiz ? `<small>${esc(z.notiz)}</small>` : ''}</td><td class="r"><b>${fmt(z.betrag)}</b></td><td><button class="ic x" data-zdel="${z.id}" title="Löschen">✕</button></td></tr>`).join('') || '<tr><td class="hint">Noch keine Zahlung erfasst.</td></tr>'}</table>
+        <form class="zadd" id="zadd">
+          <div class="g3"><label class="f">Datum<input type="date" id="z-d" value="${today()}" required></label>
+            <label class="f">Betrag (€)<input type="number" step="0.01" min="0.01" id="z-b" value="${f.paid + 0.009 < f.anz ? r2(f.anz - f.paid) : r2(f.offen) || ''}" required inputmode="decimal"></label>
+            <label class="f">Art<select id="z-a"><option>Anzahlung</option><option${f.paid + 0.009 >= f.anz ? ' selected' : ''}>Restzahlung</option><option>Teilzahlung</option><option>Barzahlung am Event</option></select></label></div>
+          <label class="f">Notiz (optional)<input id="z-n" placeholder="z. B. Überweisung, bar an Flo"></label>
+          <button class="b main sm">Zahlung erfassen</button></form>
+      </section>
+      <section class="pane"><h3>Angebote &amp; Rechnungen</h3>
+        <div class="dl2">${f.ds.map(d => `<button class="dli" data-doc="${d.id}"><b>${d.typ === 'rechnung' ? 'Rechnung' : 'Angebot'} ${esc(d.nr)}</b><span>${fmt(calc(d).gross)}</span><span class="st ${d.status === 'bezahlt' ? 'erledigt' : d.status === 'angenommen' ? 'zusage' : d.status === 'abgelehnt' ? 'absage' : 'angebot'}">${d.status}</span></button>`).join('') || '<p class="hint">Noch keine Dokumente zugeordnet.</p>'}</div>
+        <div class="acts">${!f.ang ? '<button class="b sm" id="f-ang">Angebot erstellen</button>' : ''}${f.ang && !f.rech ? '<button class="b sm main" id="f-rech">Rechnung erstellen</button>' : ''}
+          <select class="b sm" id="f-link"><option value="">Vorhandenes Dokument zuordnen …</option>${DOCS.filter(d => !f.ds.includes(d)).slice(0, 60).map(d => `<option value="${d.id}">${d.typ === 'rechnung' ? 'R' : 'A'} ${esc(d.nr)} – ${esc(d.kunde.name || '?')}</option>`).join('')}</select></div>
+        <h3 style="margin-top:18px">Dateien <span class="hint" style="margin:0">Verträge, Pläne, Fotos · max. 5 MB</span></h3>
+        <div class="files">${fl.map(x => `<div class="fi" data-f="${x.id}"><span class="fic">${(x.name.split('.').pop() || '').slice(0, 4).toUpperCase()}</span><span class="fn"><b>${esc(x.name)}</b><small>${esc(x.kategorie || 'Datei')} · ${kb(x.groesse)} · ${dShort((x.created_at || '').slice(0, 10))}</small></span><button class="b sm" data-fdl>Öffnen</button><button class="ic x" data-fdel title="Löschen">✕</button></div>`).join('') || '<p class="hint">Noch keine Dateien.</p>'}</div>
+        <div class="acts"><select class="b sm" id="f-kat"><option>Vertrag</option><option>Angebot (unterschrieben)</option><option>Rechnung</option><option>Plan / Skizze</option><option>Foto</option><option>Sonstiges</option></select>
+          <label class="b sm main" style="cursor:pointer">Datei hochladen<input type="file" id="f-up" hidden></label></div>
+      </section>
+    </div>`;
+  $('f-anzdue').onchange = e => { m.daten.finanz = Object.assign(m.daten.finanz || {}, { anzFaellig: e.target.value || null }); saveMappe(m); mFin(m); hdrRefresh(); };
+  $('zadd').onsubmit = async e => { e.preventDefault(); const b = r2(+$('z-b').value); if (!(b > 0)) return toast('Betrag eintragen');
+    Z.push({ id: uid(), datum: $('z-d').value || today(), betrag: b, art: $('z-a').value, notiz: $('z-n').value.trim() }); saveMappe(m, true);
+    await afterPayment(m); toast('Zahlung über ' + fmt(b) + ' erfasst'); mFin(m); hdrRefresh(); };
+  $('mbody').querySelectorAll('[data-zdel]').forEach(b => b.onclick = async () => { const z = Z.find(x => x.id === b.dataset.zdel); if (!confirm(`Zahlung über ${fmt(z.betrag)} vom ${dShort(z.datum)} löschen?`)) return;
+    m.daten.zahlungen = Z.filter(x => x.id !== z.id); saveMappe(m, true); await afterPayment(m); mFin(m); hdrRefresh(); });
+  $('mbody').querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => { await flush(); doc = DOCS.find(d => d.id === b.dataset.doc); go('angebote'); });
+  if ($('f-ang')) $('f-ang').onclick = () => angebotFuer(m);
+  if ($('f-rech')) $('f-rech').onclick = () => rechnungFuer(m);
+  $('f-link').onchange = async e => { const d = DOCS.find(x => x.id === e.target.value); if (!d) return; d.mappe_id = m.id; if (m.anfrage_id && !d.anfrage_id) d.anfrage_id = m.anfrage_id;
+    if (d.event.datum && m.daten.kopf.datum && d.event.datum !== m.daten.kopf.datum && !confirm(`${d.nr} hat ein anderes Datum (${dShort(d.event.datum)}). Trotzdem zuordnen und auf ${dShort(m.daten.kopf.datum)} angleichen?`)) { e.target.value = ''; return; }
+    applyKopf(m, d);
+    const { error } = await saveDocRow(d); if (error) return toast('Fehler: ' + error.message); toast(d.nr + ' zugeordnet'); mFin(m); hdrRefresh(); };
+  $('f-up').onchange = async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (file.size > 5242880) return toast('Datei zu groß (max. 5 MB)');
+    toast('Lädt hoch …');
+    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(file); });
+    const row = { mappe_id: m.id, name: file.name.slice(0, 200), typ: (file.type || 'application/octet-stream').slice(0, 120), kategorie: $('f-kat').value, groesse: file.size, inhalt: b64 };
+    const { data, error } = await sb.from('dateien').insert(row).select('id,created_at,mappe_id,name,typ,kategorie,groesse').single();
+    if (error) return toast('Upload fehlgeschlagen: ' + error.message);
+    FILES.unshift(data); toast('Datei gespeichert'); mFin(m); };
+  $('mbody').querySelectorAll('[data-fdl]').forEach(b => b.onclick = async () => { const id = b.closest('.fi').dataset.f; const meta = FILES.find(x => x.id === id);
+    const w = window.open('', '_blank'); const { data, error } = await sb.from('dateien').select('inhalt,typ,name').eq('id', id).single();
+    if (error) { if (w) w.close(); return toast('Fehler: ' + error.message); }
+    const bin = atob(data.inhalt), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], { type: data.typ || 'application/octet-stream' }));
+    if (w && /^(application\/pdf|image\/)/.test(data.typ || '')) w.location = url; else { if (w) w.close(); const a = document.createElement('a'); a.href = url; a.download = meta.name; a.click(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000); });
+  $('mbody').querySelectorAll('[data-fdel]').forEach(b => b.onclick = async () => { const id = b.closest('.fi').dataset.f; const meta = FILES.find(x => x.id === id);
+    if (!confirm(`Datei „${meta.name}“ endgültig löschen?`)) return; const { error } = await sb.from('dateien').delete().eq('id', id);
+    if (error) return toast('Fehler: ' + error.message); FILES = FILES.filter(x => x.id !== id); mFin(m); });
+}
+// Zahlungen → Dokumente synchron halten
+async function afterPayment(m) {
+  await flushMappe(m);
+  const f = fin(m);
+  for (const d of f.ds) {
+    let ch = false;
+    if (d.typ === 'rechnung' && d.status !== 'bezahlt' && r2(+d.bezahlt || 0) !== f.paid) { d.bezahlt = f.paid || ''; ch = true; }
+    if (f.total > 0 && f.paid + 0.009 >= f.total && ['angenommen', 'offen'].includes(d.status) && (d === f.rech || (d === f.ang && !f.rech))) { d.status = 'bezahlt'; ch = true; }
+    if (f.paid + 0.009 < f.total && d.status === 'bezahlt' && !f.implicit) { d.status = d.typ === 'rechnung' ? 'offen' : 'angenommen'; ch = true; }
+    if (ch) { if (d === doc) save(); else await saveDocRow(d); }
+  }
+  const a = anfOf(m);
+  if (a && f.total > 0 && f.paid + 0.009 >= f.total && daysTo(m.daten.kopf.datum) < 0 && a.status === 'zusage') await setAnfStatus(a.id, 'erledigt');
+}
+function applyKopf(m, d) {
+  const k = m.daten.kopf;
+  Object.assign(d.event, { anlass: ANLASS[k.anlass] ? k.anlass : d.event.anlass, datum: k.datum || d.event.datum, beginn: k.beginn || d.event.beginn, ende: k.ende || d.event.ende, ort: k.ort || d.event.ort, gaeste: k.gaeste ?? d.event.gaeste });
+  if (k.name) d.kunde.name = k.name; if (k.email && !d.kunde.email) d.kunde.email = k.email; if (k.tel && !d.kunde.tel) d.kunde.tel = k.tel;
+  d.intro = d.intro === undefined ? null : d.intro;
+}
+async function angebotFuer(m) {
+  const a = anfOf(m);
+  if (a) { await angebotAus(a); doc.mappe_id = m.id; applyKopf(m, doc); save(); bindForm(); render(); return; }
+  await flush(); let x; try { x = await newDoc(); } catch (e) { return toast('Fehler: ' + e.message); }
+  const k = m.daten.kopf; x.mappe_id = m.id; x.kunde.name = k.name; x.kunde.email = k.email || ''; x.kunde.tel = k.tel || '';
+  Object.assign(x.event, { anlass: ANLASS[k.anlass] ? k.anlass : 'sonst', datum: k.datum, beginn: k.beginn, ende: k.ende, ort: k.ort, gaeste: k.gaeste ?? '' });
+  doc = x; save(); go('angebote'); toast('Angebot ' + x.nr + ' angelegt');
+}
+async function rechnungFuer(m) {
+  const f = fin(m);
+  if (f.rech) { doc = f.rech; go('angebote'); return; }
+  if (!f.ang) return angebotFuer(m);
+  await flush(); doc = f.ang; await toRechnung(false); doc.mappe_id = m.id; doc.bezahlt = fin(m).paid || ''; save();
+}
+
+// =====================================================================
+//  LIVE-MODUS
+// =====================================================================
+let liveM = null, liveTick = null, liveTab = 'ablauf', probe = false, wake = null;
+function liveTimes(m) {
+  const k = m.daten.kopf; const day = probe ? today() : (k.datum || today());
+  return ablaufCalc(m).filter(x => x.s !== null).map(x => { const st = new Date(pd(day)); st.setMinutes(x.s); const en = new Date(pd(day)); en.setMinutes(x.e); return { ...x, st, en }; });
+}
+async function openLive(m) {
+  liveM = m; liveTab = 'ablauf'; probe = false;
+  $('live').classList.add('on'); document.body.classList.add('nolive');
+  try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; }
+  try { if (document.documentElement.requestFullscreen && matchMedia('(pointer:coarse)').matches) await document.documentElement.requestFullscreen(); } catch (e) {}
+  renderLive(); clearInterval(liveTick); liveTick = setInterval(renderLiveClock, 1000);
+}
+function closeLive() { $('live').classList.remove('on'); document.body.classList.remove('nolive'); clearInterval(liveTick); liveM = null; try { wake && wake.release(); } catch (e) {} wake = null; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} if (view === 'events') renderMappe(); }
+document.addEventListener('visibilitychange', async () => { if (liveM && !document.hidden && 'wakeLock' in navigator) { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
+const mmss = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; return (h ? h + ':' + String(mi).padStart(2, '0') : mi) + ':' + String(se).padStart(2, '0'); };
+function liveState() {
+  const T = liveTimes(liveM), now = new Date();
+  const cur = T.filter(x => x.st <= now && now < x.en).pop() || null;
+  const next = T.find(x => x.st > now) || null;
+  return { T, now, cur, next };
+}
+function renderLive() {
+  const m = liveM; if (!m) return; const k = m.daten.kopf, L = m.daten.location || {}, M = m.daten.musik || {};
+  const isDay = k.datum === today() || probe;
+  const gesp = new Set(m.daten.live?.gespielt || []);
+  $('live').innerHTML = `
+    <header class="lh"><button class="lx" id="lv-x" aria-label="Beenden">✕</button><div><b>${esc(k.name || '')}</b><small>${esc((ANLASS[k.anlass] || ANLASS.sonst).n)}${k.ort ? ' · ' + esc(k.ort) : ''}</small></div><span class="clk" id="lv-clk"></span></header>
+    ${!isDay ? `<div class="lwarn">Event am ${dWd(k.datum) || '–'} · noch ${cd(k.datum, k.beginn)}<button class="b sm" id="lv-probe">Probelauf mit heutigem Datum</button></div>` : probe ? '<div class="lwarn">Probelauf – Zeiten auf heute gesetzt <button class="b sm" id="lv-probe">Probelauf beenden</button></div>' : ''}
+    <section class="lnow" id="lv-now"></section>
+    <nav class="ltabs">${[['ablauf', 'Ablauf'], ['kontakte', 'Kontakte'], ['musik', 'Musik'], ['notizen', 'Notizen']].map(([v, l]) => `<button data-lt="${v}" class="${v === liveTab ? 'on' : ''}">${l}</button>`).join('')}</nav>
+    <section class="lbody">${liveTab === 'ablauf' ? `<ol class="lal" id="lv-al"></ol>`
+      : liveTab === 'kontakte' ? `<div class="lct">
+          ${k.tel ? `<a href="tel:${esc(telHref(k.tel))}"><small>Kunde</small><b>${esc(k.name)}</b><span>${esc(k.tel)}</span></a>` : ''}
+          ${L.tel ? `<a href="tel:${esc(telHref(L.tel))}"><small>Location</small><b>${esc(L.kontakt || L.name || 'Ansprechpartner')}</b><span>${esc(L.tel)}</span></a>` : ''}
+          ${S.tel ? `<a href="tel:${esc(telHref(S.tel))}"><small>Team</small><b>Flo</b><span>${esc(S.tel)}</span></a>` : ''}${S.tel2 ? `<a href="tel:${esc(telHref(S.tel2))}"><small>Team</small><b>Chrisi</b><span>${esc(S.tel2)}</span></a>` : ''}
+          ${L.adresse ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(L.adresse)}"><small>Navigation</small><b>${esc(L.name || 'Location')}</b><span>${esc(L.adresse)}</span></a>` : ''}
+          ${L.strom || L.sperrstunde ? `<div class="linf">${L.strom ? `<span>⚡ ${esc(L.strom)}${L.stromWeg ? ' · ' + esc(L.stromWeg) : ''}</span>` : ''}${L.sperrstunde ? `<span>🕐 Sperrstunde ${esc(L.sperrstunde)}</span>` : ''}${L.besonderheiten ? `<span>ℹ ${esc(L.besonderheiten)}</span>` : ''}</div>` : ''}</div>`
+      : liveTab === 'musik' ? `<div class="lmu">
+          ${(M.nogo || []).length ? `<div class="lng"><small>⛔ NICHT spielen</small>${M.nogo.map(s => `<b>${esc(s.titel || s.link)}</b>`).join('')}</div>` : ''}
+          <small class="lsh">✅ Must-Play – antippen, wenn gespielt</small>
+          ${(M.must || []).map(s => `<button class="lmp${gesp.has(s.id) ? ' done' : ''}" data-g="${s.id}"><span>${esc(s.titel || s.link)}</span><i>${gesp.has(s.id) ? '✓ gespielt' : ''}</i></button>`).join('') || '<p class="hint">Keine Must-Play-Songs.</p>'}
+          ${(m.daten.ablauf || []).filter(x => x.song).length ? `<small class="lsh">♪ Songs im Ablauf</small>${m.daten.ablauf.filter(x => x.song).map(x => `<div class="lsg"><span>${esc(x.zeit)} ${esc(x.titel)}</span><b>${esc(x.song)}</b></div>`).join('')}` : ''}
+          ${M.genres?.length ? `<p class="lgen">${M.genres.map(esc).join(' · ')}</p>` : ''}${M.moderation ? `<div class="linf"><span>🎤 ${esc(M.moderation)}</span></div>` : ''}</div>`
+      : `<form class="lnf" id="lv-nf"><input id="lv-ni" placeholder="Schnelle Notiz …" maxlength="300"><button class="b main">Speichern</button></form>
+         <ul class="lnl">${(m.daten.live?.notizen || []).slice().reverse().map(n => `<li><small>${esc(n.t)}</small>${esc(n.text)}</li>`).join('')}</ul>
+         ${m.daten.notizen ? `<div class="linf"><span>📝 ${esc(m.daten.notizen)}</span></div>` : ''}`}</section>`;
+  $('lv-x').onclick = closeLive;
+  if ($('lv-probe')) $('lv-probe').onclick = () => { probe = !probe; renderLive(); };
+  $('live').querySelector('.ltabs').onclick = e => { const b = e.target.closest('[data-lt]'); if (b) { liveTab = b.dataset.lt; renderLive(); } };
+  $('live').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const L2 = m.daten.live.gespielt = m.daten.live.gespielt || []; const i = L2.indexOf(b.dataset.g); if (i < 0) L2.push(b.dataset.g); else L2.splice(i, 1); saveMappe(m, true); renderLive(); });
+  if ($('lv-nf')) $('lv-nf').onsubmit = e => { e.preventDefault(); const v = $('lv-ni').value.trim(); if (!v) return; (m.daten.live.notizen = m.daten.live.notizen || []).push({ t: new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }), text: v }); saveMappe(m, true); renderLive(); setTimeout(() => $('lv-ni') && $('lv-ni').focus(), 30); };
+  renderLiveClock();
+}
+function renderLiveClock() {
+  if (!liveM) return;
+  const { T, now, cur, next } = liveState();
+  $('lv-clk').textContent = now.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const pct = cur ? Math.min(100, (now - cur.st) / (cur.en - cur.st) * 100) : 0;
+  $('lv-now').innerHTML = `
+    <div class="lcur">${cur ? `<small>JETZT · seit ${min2hm(cur.s)} · bis ${min2hm(cur.e)}</small><h2>${icon(cur.it.typ, 30)} ${esc(cur.it.titel || TYP[cur.it.typ])}</h2>${cur.it.song ? `<p class="lsong">♪ ${esc(cur.it.song)}</p>` : ''}${cur.it.notiz ? `<p class="lno">${esc(cur.it.notiz)}</p>` : ''}<div class="lpb"><i style="width:${pct}%"></i></div><span class="lrem">noch ${mmss(cur.en - now)}</span>`
+      : `<small>JETZT</small><h2>${T.length && now > T[T.length - 1].en ? 'Programm beendet 🎉' : 'Freie Zeit'}</h2>`}</div>
+    <div class="lnext">${next ? `<small>ALS NÄCHSTES · ${min2hm(next.s)}</small><h3>${icon(next.it.typ, 22)} ${esc(next.it.titel || TYP[next.it.typ])}</h3>${next.it.song ? `<p class="lsong">♪ ${esc(next.it.song)}</p>` : ''}<div class="lcd ${next.st - now < 300000 ? 'soon' : ''}">${mmss(next.st - now)}</div>` : '<small>ALS NÄCHSTES</small><h3>–</h3>'}</div>`;
+  const al = $('lv-al');
+  if (al) {
+    const sig = T.map(x => x.it.id + (x === cur ? 'c' : x.en < now ? 'p' : '')).join();
+    if (al.dataset.sig !== sig) { al.dataset.sig = sig;
+      al.innerHTML = T.map(x => `<li class="${x === cur ? 'cur' : x.en <= now ? 'past' : ''}"><span class="lt">${min2hm(x.s)}</span><span>${icon(x.it.typ, 18)} <b>${esc(x.it.titel || TYP[x.it.typ])}</b>${x.it.song ? `<small>♪ ${esc(x.it.song)}</small>` : ''}${x.it.notiz ? `<small>${esc(x.it.notiz)}</small>` : ''}</span><span class="ld">${x.it.dauer} Min.</span></li>`).join('') || '<li>Kein Ablaufplan.</li>';
+      const c = al.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && liveM) closeLive(); });
+
+// =====================================================================
+//  PDF-EXPORT DER EVENT-MAPPE
+// =====================================================================
+const PSEC = [['info', 'Allgemeine Informationen', 0], ['ablauf', 'Ablaufplan', 0], ['loc', 'Location & Logistik', 0], ['musik', 'Musik & Wünsche', 0], ['fin', 'Zahlungsübersicht', 0], ['check', 'Checkliste', 1], ['notiz', 'Interne Notizen', 1]];
+function openPdf(m) {
+  $('pdf-sec').innerHTML = PSEC.map(([v, l, intern]) => `<label class="chk"><input type="checkbox" value="${v}" data-int="${intern}" checked>${l}${intern ? ' <span class="lock">intern</span>' : ''}</label>`).join('');
+  $('pdf-kunde').checked = false; $('modal-pdf').classList.add('on'); $('modal-pdf').dataset.m = m.id;
+}
+$('pdf-kunde').addEventListener('change', e => { $('pdf-sec').querySelectorAll('input').forEach(i => { if (i.dataset.int === '1') { i.checked = !e.target.checked; i.disabled = e.target.checked; } }); });
+$('pdf-go').addEventListener('click', async () => {
+  const m = MAP.find(x => x.id === $('modal-pdf').dataset.m); if (!m) return;
+  const sec = new Set([...$('pdf-sec').querySelectorAll('input:checked')].map(i => i.value)); const kunde = $('pdf-kunde').checked;
+  if (kunde) { sec.delete('check'); sec.delete('notiz'); }
+  await flushMappe(m);
+  $('mprint').innerHTML = printMappe(m, sec, kunde);
+  $('modal-pdf').classList.remove('on');
+  const old = document.title; document.title = `Event-Mappe ${m.daten.kopf.name || ''} ${m.daten.kopf.datum || ''}${kunde ? ' (Kunde)' : ''}`.trim();
+  document.body.classList.add('pr-mappe');
+  const done = () => { document.body.classList.remove('pr-mappe'); document.title = old; removeEventListener('afterprint', done); };
+  addEventListener('afterprint', done); setTimeout(() => { window.print(); setTimeout(done, 1500); }, 80);
+});
+function printMappe(m, sec, kunde) {
+  const k = m.daten.kopf, L = m.daten.location || {}, M = m.daten.musik || {}, f = fin(m), A = ANLASS[k.anlass] || ANLASS.sonst;
+  const row = (l, v) => v ? `<tr><td>${l}</td><td>${esc(v)}</td></tr>` : '';
+  const R = ablaufCalc(m);
+  let h = `<div class="mp"><div class="pbar"></div><table class="mpg"><thead><tr><td><div class="sp1"></div></td></tr></thead><tfoot><tr><td><div class="sp2"></div></td></tr></tfoot><tbody><tr><td>
+    <header class="mph"><img src="img/wm-dark.webp" alt="Schallwerk Eventvision"><div><b>Event-Mappe${kunde ? '' : ' <span class="int">intern</span>'}</b><span>${esc(S.name)} · ${esc(S.tel)} · ${esc(S.email)}</span></div></header>
+    <h1>${esc(k.name || '')}</h1><p class="sub">${esc(A.n)} · ${k.datum ? dWd(k.datum) : ''}${k.beginn ? ' · ' + k.beginn + (k.ende ? ' – ' + k.ende : '') + ' Uhr' : ''}${k.ort ? ' · ' + esc(k.ort) : ''}</p>`;
+  if (sec.has('info')) h += `<section><h2>Allgemeine Informationen</h2><table class="kv">${row('Kunde', k.name)}${row('Telefon', k.tel)}${row('E-Mail', k.email)}${row('Anlass', A.n)}${row('Datum', dWd(k.datum))}${row('Uhrzeit', k.beginn ? k.beginn + (k.ende ? ' – ' + k.ende : '') + ' Uhr' : '')}${row('Location', k.ort)}${row('Gäste', k.gaeste ? 'ca. ' + k.gaeste : '')}${kunde ? '' : row('Vorbereitung', progress(m) + ' % erledigt')}</table></section>`;
+  if (sec.has('ablauf') && R.length) h += `<section><h2>Ablaufplan</h2><table class="ab"><thead><tr><th>Zeit</th><th>Programmpunkt</th><th>Musik</th><th>Anmerkung</th></tr></thead><tbody>${R.map(({ it, s, e }) => `<tr><td class="t">${s !== null ? min2hm(s) + '–' + min2hm(e) : ''}</td><td><b>${esc(it.titel || TYP[it.typ])}</b><small>${TYP[it.typ] || ''}</small></td><td>${esc(it.song || '')}</td><td>${esc(it.notiz || '')}</td></tr>`).join('')}</tbody></table></section>`;
+  if (sec.has('loc')) h += `<section><h2>Location &amp; Logistik</h2><table class="kv">${row('Location', L.name)}${row('Adresse', L.adresse)}${row('Ansprechpartner', [L.kontakt, L.tel, L.email].filter(Boolean).join(' · '))}${row('Aufbau ab', L.aufbauAb ? L.aufbauAb + ' Uhr' : '')}${row('Sperrstunde', L.sperrstunde ? L.sperrstunde + ' Uhr' : '')}${row('Zufahrt', L.zufahrt)}${row('Parken', L.parken)}${row('Ladezone', L.ladezone)}${row('Strom', [L.strom, L.stromWeg].filter(Boolean).join(' · '))}${row('Bühne / Fläche', L.buehne)}${row('Vorhandene Technik', L.technik)}${row('Besonderheiten', L.besonderheiten)}</table></section>`;
+  if (sec.has('musik')) h += `<section><h2>Musik &amp; Wünsche</h2>${M.genres?.length ? `<p><b>Musikrichtungen:</b> ${M.genres.map(esc).join(', ')}</p>` : ''}
+    <div class="two"><div><h3>Must-Play</h3><ul>${(M.must || []).map(s => `<li>${esc(s.titel || s.link)}</li>`).join('') || '<li>–</li>'}</ul></div><div><h3>No-Go</h3><ul>${(M.nogo || []).map(s => `<li>${esc(s.titel || s.link)}</li>`).join('') || '<li>–</li>'}</ul></div></div>
+    ${(M.playlists || []).length ? `<h3>Playlists</h3><ul>${M.playlists.map(s => `<li>${esc(s.titel)}: ${esc(s.link)}</li>`).join('')}</ul>` : ''}
+    ${M.moderation ? `<h3>Moderation</h3><p>${esc(M.moderation)}</p>` : ''}${M.wuensche ? `<h3>Allgemeine Wünsche</h3><p>${esc(M.wuensche)}</p>` : ''}</section>`;
+  if (sec.has('fin') && f.basis) h += `<section><h2>Zahlungsübersicht</h2><table class="kv">${row('Gesamtpreis', fmt(f.total))}${row('Anzahlung (' + fmtQ(f.anzP) + ' %)', fmt(f.anz) + (f.anzDue ? ' · fällig bis ' + dShort(f.anzDue) : ''))}${row('Bereits bezahlt', fmt(f.paid))}${row('Restbetrag', fmt(f.offen) + (f.restDue ? ' · fällig bis ' + dShort(f.restDue) : ''))}${S.iban ? row('Bankverbindung', S.name + ' · IBAN ' + S.iban) : ''}${kunde ? '' : (m.daten.zahlungen || []).map(z => row('Zahlung ' + dShort(z.datum), fmt(z.betrag) + ' · ' + z.art)).join('')}</table></section>`;
+  if (sec.has('check') && (m.daten.check || []).length) { const C = m.daten.check; const ks = [...new Set(C.map(c => c.kat))];
+    h += `<section><h2>Checkliste <small>${progress(m)} % erledigt</small></h2><div class="two">${ks.map(kk => `<div><h3>${esc(kk)}</h3><ul class="cl">${C.filter(c => c.kat === kk).map(c => `<li class="${c.done ? 'd' : ''}">${c.done ? '☑' : '☐'} ${esc(c.text)}${dueOf(m, c) ? ` <small>${dShort(dueOf(m, c))}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</div></section>`; }
+  if (sec.has('notiz') && (m.daten.notizen || (m.daten.live?.notizen || []).length)) h += `<section><h2>Interne Notizen</h2><p>${esc(m.daten.notizen || '').replace(/\n/g, '<br>')}</p>${(m.daten.live?.notizen || []).map(n => `<p><small>${esc(n.t)}</small> ${esc(n.text)}</p>`).join('')}</section>`;
+  h += `<footer>${esc(S.name)} · ${esc(S.strasse)}, ${esc(S.ort)} · ${esc(S.tel)} · ${esc(S.web)} · erstellt am ${dShort(today())}</footer></td></tr></tbody></table></div>`;
+  return h;
+}
+
+// ---------- Einstellungen inkl. Vorlagen speichern ----------
+async function saveSettings() {
+  const d = {}; Object.keys(DEF_S).filter(k => !['nextA', 'nextR'].includes(k)).forEach(k => { d[k] = S[k]; });
+  d.vorlagen = vorlagen();
+  const { error } = await sb.from('einstellungen').update({ daten: d }).eq('id', 1);
+  if (error) toast('Einstellungen nicht gespeichert: ' + error.message);
+  return error;
+}
 
 // ================= Login =================
 const lgErr = t => { $('lg-err').textContent = t || ''; };
@@ -717,7 +1683,7 @@ $('lg-set').addEventListener('click', async () => {
   if (error) { lgErr(error.message); return; }
   toast('Passwort gespeichert'); start();
 });
-$('logout').addEventListener('click', async () => { await flush(); await sb.auth.signOut(); location.reload(); });
+$('logout').addEventListener('click', async () => { await flush(); await flushAllMappen(); await sb.auth.signOut(); location.reload(); });
 
 let started = false, poll;
 async function start() {
@@ -735,10 +1701,12 @@ async function start() {
   $('cnt').textContent = '(' + DOCS.length + ')';
   doc = DOCS[0] || null;
   await loadAnf();
+  await loadMappen();
+  await ensureMappen();
   const h = (location.hash || '').slice(1);
-  go(['anfragen', 'angebote', 'kalender', 'einst'].includes(h) ? h : 'anfragen');
-  clearInterval(poll); poll = setInterval(() => { if (!document.hidden && view === 'anfragen') loadAnf(); }, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAnf(); });
+  go(['dash', 'anfragen', 'events', 'angebote', 'kalender', 'einst'].includes(h) ? h : 'dash');
+  clearInterval(poll); poll = setInterval(async () => { if (document.hidden || liveM) return; if (view === 'anfragen' || view === 'dash') { await loadAnf(); if (view === 'dash') renderDash(); } }, 60000);
+  document.addEventListener('visibilitychange', async () => { if (!document.hidden && !liveM) { await loadAnf(); if (view === 'dash') renderDash(); } });
 }
 sb.auth.onAuthStateChange((ev) => {
   // keine Supabase-Aufrufe direkt im Callback (Deadlock-Gefahr) – daher setTimeout
