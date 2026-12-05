@@ -166,7 +166,7 @@ function calc(x) {
   else { gross = after; net = after; tax = 0; }
   const anz = r2(gross * (+x.anzahlung || 0) / 100);
   const paid = r2(+x.bezahlt || 0);
-  return { sub, rab, after, net, tax, gross, anz, rest: r2(gross - anz), paid, open: r2(gross - paid) };
+  return { sub, rab, after, net, tax, gross, anz, rest: r2(gross - anz), paid, open: r2(Math.max(0, gross - paid)) };
 }
 
 // ================= Texte =================
@@ -248,6 +248,7 @@ function render() {
   <footer class="pf"><div><b>${esc(S.name)}</b> · ${esc(S.strasse)}, ${esc(S.ort)}</div><div>${esc(S.tel)} · ${esc(S.email)} · ${esc(S.web)}</div><div>${S.iban ? 'IBAN ' + esc(S.iban) : ''}${S.uid ? ' · UID ' + esc(S.uid) : ''}${S.gisa ? ' · GISA ' + esc(S.gisa) : ''}</div></footer>`;
   // Kopf der Vorschau + Zusammenfassungen links
   $('pvname').textContent = (R ? 'Rechnung ' : 'Angebot ') + x.nr + (k.name ? ' – ' + k.name : '');
+  if ($('ed-title')) $('ed-title').textContent = (R ? 'Rechnung ' : 'Angebot ') + x.nr + (k.name ? ' · ' + k.name : '');
   $('pvinfo').textContent = 'Gesamt ' + fmt(c.gross);
   $('s-kunde').textContent = k.name || '';
   $('s-event').textContent = [A.n, dShort(e.datum), e.gaeste ? e.gaeste + ' Gäste' : ''].filter(Boolean).join(' · ');
@@ -440,7 +441,7 @@ $('b-conv').addEventListener('click', () => doc && toRechnung(false));
 $('b-new').addEventListener('click', async () => {
   await flush();
   try { doc = await newDoc(); } catch (e) { toast('Fehler: ' + e.message); return; }
-  save(); $('imp').value = ''; $('imp-res').innerHTML = ''; showDoc(); toast('Neues Angebot ' + doc.nr);
+  save(); $('imp').value = ''; $('imp-res').innerHTML = ''; angMode = 'edit'; if (view !== 'angebote') go('angebote'); else showAng(); toast('Neues Angebot ' + doc.nr);
 });
 $('b-pdf').addEventListener('click', async () => {
   if (!doc) return;
@@ -464,8 +465,8 @@ $('b-deldoc').addEventListener('click', async () => {
   if (!confirm(`${doc.typ === 'rechnung' ? 'Rechnung' : 'Angebot'} ${doc.nr} wirklich löschen? Das kann nicht rückgängig gemacht werden.`)) return;
   const { error } = await sb.from('dokumente').delete().eq('id', doc.id);
   if (error) { toast('Löschen fehlgeschlagen: ' + error.message); return; }
-  DOCS = DOCS.filter(d => d.id !== doc.id); dirty = false; doc = DOCS[0] || null;
-  $('cnt').textContent = '(' + DOCS.length + ')'; showDoc(); toast('Gelöscht');
+  DOCS = DOCS.filter(d => d.id !== doc.id); dirty = false; doc = null;
+  angMode = 'list'; showAng(); toast('Gelöscht');
 });
 // Status des Angebots → Anfrage mitziehen
 document.getElementById('form').addEventListener('change', e => {
@@ -490,7 +491,41 @@ function renderList() {
         <button class="b sm" data-a="open">Öffnen</button><button class="b sm" data-a="dup">Kopie</button></div></div>`).join('')
     || '<div class="empty">Noch keine Angebote.</div>';
 }
-$('b-list').addEventListener('click', () => { renderList(); $('drawer').classList.add('on'); $('q').focus(); });
+$('b-list').addEventListener('click', async () => { await flush(); angMode = 'list'; showAng(); });
+function showAng() {
+  $('dlist').hidden = angMode !== 'list'; $('deditor').hidden = angMode === 'list';
+  if (angMode === 'list') renderDocList(); else { $('deditor').classList.remove('pvmode'); document.querySelectorAll('#edsw button').forEach(x => x.classList.toggle('on', x.dataset.w === 'ed')); showDoc(); requestAnimationFrame(fit); }
+}
+let dlf = 'alle';
+const DSTAT = { offen: 'offen', angenommen: 'angenommen', abgelehnt: 'abgelehnt', bezahlt: 'bezahlt' };
+const dcls = d => d.status === 'bezahlt' ? 'erledigt' : d.status === 'angenommen' ? 'zusage' : d.status === 'abgelehnt' ? 'absage' : d.typ === 'rechnung' ? 'neu' : 'angebot';
+function renderDocList() {
+  const q = $('dl-q').value.toLowerCase();
+  document.querySelectorAll('#dl-f button').forEach(b => b.classList.toggle('on', b.dataset.f === dlf));
+  const L = DOCS.filter(d => dlf === 'alle' || d.typ === dlf || d.status === dlf)
+    .filter(d => !q || [d.nr, d.kunde.name, d.kunde.firma, d.event.ort, (ANLASS[d.event.anlass] || {}).n].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  const sum = f => r2(DOCS.filter(f).reduce((t, d) => t + calc(d).gross, 0));
+  const oA = DOCS.filter(d => d.typ === 'angebot' && d.status === 'offen'), oR = DOCS.filter(d => d.typ === 'rechnung' && d.status !== 'bezahlt');
+  $('dl-sum').innerHTML = `<div><small>Offene Angebote</small><b>${oA.length}</b><span>${fmt(sum(d => d.typ === 'angebot' && d.status === 'offen')).replace(',00', '')}</span></div>
+    <div><small>Angenommen</small><b>${DOCS.filter(d => d.typ === 'angebot' && d.status === 'angenommen').length}</b><span>${fmt(sum(d => d.typ === 'angebot' && d.status === 'angenommen')).replace(',00', '')}</span></div>
+    <div class="${oR.length ? 'warn' : ''}"><small>Offene Rechnungen</small><b>${oR.length}</b><span>${fmt(r2(oR.reduce((t, d) => t + calc(d).open, 0))).replace(',00', '')} offen</span></div>
+    <div><small>Dokumente gesamt</small><b>${DOCS.length}</b><span>${DOCS.filter(d => d.typ === 'rechnung').length} Rechnungen</span></div>`;
+  $('dl-list').innerHTML = L.length ? `<div class="dth"><span>Nummer</span><span>Kunde</span><span>Event</span><span class="r">Betrag</span><span>Status</span></div>` + L.map(d => {
+    const mm = typeof mapOfDoc === 'function' && MAP_OK ? mapOfDoc(d) : null, n = d.typ === 'angebot' && d.status === 'offen' && d.gueltig ? daysTo(d.gueltig) : null;
+    return `<button class="dtr" data-id="${d.id}">
+      <span class="nr"><i class="ty ${d.typ}">${d.typ === 'rechnung' ? 'R' : 'A'}</i><b>${esc(d.nr)}</b><small>${dShort(d.datum)}</small></span>
+      <span class="ku"><b>${esc(d.kunde.name || 'ohne Namen')}</b><small>${esc((ANLASS[d.event.anlass] || ANLASS.sonst).n)}${mm ? ' · <em>Event-Mappe</em>' : ''}</small></span>
+      <span class="ev">${d.event.datum ? dWd(d.event.datum) : '–'}<small>${esc(d.event.ort || '')}</small></span>
+      <span class="r be"><b>${fmt(calc(d).gross)}</b>${d.typ === 'rechnung' && d.status !== 'bezahlt' && calc(d).paid ? `<small>offen ${fmt(calc(d).open)}</small>` : ''}</span>
+      <span class="stc"><span class="st ${dcls(d)}">${DSTAT[d.status] || d.status}</span>${n !== null && n <= 3 ? `<small class="${n < 0 ? 'bad' : 'wn'}">${n < 0 ? 'abgelaufen' : 'läuft ab'}</small>` : ''}</span></button>`; }).join('')
+    : `<div class="empty">${DOCS.length ? 'Nichts gefunden.' : 'Noch keine Angebote. Am einfachsten: bei einer Anfrage auf „Angebot erstellen“ tippen.'}</div>`;
+}
+$('dl-f').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; dlf = b.dataset.f; renderDocList(); });
+$('dl-q').addEventListener('input', renderDocList);
+$('dl-list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; doc = DOCS.find(d => d.id === b.dataset.id); angMode = 'edit'; showAng(); scrollTo(0, 0); });
+$('dl-new').addEventListener('click', () => $('b-new').click());
+$('edsw').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; document.querySelectorAll('#edsw button').forEach(x => x.classList.toggle('on', x === b)); $('deditor').classList.toggle('pvmode', b.dataset.w === 'pv'); scrollTo(0, 0); if (b.dataset.w === 'pv') requestAnimationFrame(fit); });
 $('drawer').addEventListener('click', async e => {
   if (e.target.closest('[data-close]')) { $('drawer').classList.remove('on'); return; }
   const it = e.target.closest('.it'); if (!it) return;
@@ -509,18 +544,22 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').classList
 
 // ================= Ansichten =================
 let view = 'dash';
-function go(v) {
+let angMode = 'list';
+function go(v, fromNav) {
+  if (v === 'angebote') angMode = fromNav || !doc ? 'list' : 'edit';
   view = v;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   document.querySelectorAll('.view').forEach(s => { s.hidden = s.id !== 'v-' + v; });
-  if (v === 'angebote') { showDoc(); requestAnimationFrame(fit); }
+  if (v === 'angebote') showAng();
+  if (v === 'anfragen' && curAnf) { const a = ANF.find(x => x.id === curAnf); if (a) renderAnf(a); }
+  scrollTo(0, 0);
   if (v === 'kalender') renderKal();
   if (v === 'einst') bindSettings();
   if (v === 'dash') renderDash();
   if (v === 'events') renderEvents();
   try { history.replaceState(null, '', '#' + v); } catch (e) {}
 }
-document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', async () => { if (view === 'angebote') await flush(); go(b.dataset.v, true); }));
 
 // ================= Anfragen =================
 const ART2AN = ART_FORM;
@@ -564,41 +603,45 @@ function renderAnf(a) {
   const docsA = DOCS.filter(d => d.anfrage_id === a.id);
   const cl = clash(a);
   const tage = a.datum ? Math.round((pd(a.datum) - pd(today())) / 864e5) : null;
+  const mp = MAP.find(m => m.anfrage_id === a.id);
   $('adetail').innerHTML = `
     <button class="b sm back" id="a-back">‹ Zurück</button>
-    <div class="dh"><div><h2>${esc(a.name)}</h2><div class="sub">Eingegangen ${new Date(a.created_at).toLocaleString('de-AT', { dateStyle: 'medium', timeStyle: 'short' })} · ${ago(a.created_at)}</div></div>
-      ${a.richtpreis ? `<div style="text-align:right"><div class="hint" style="margin:0">Richtpreis</div><div class="big">ca. ${fmt(a.richtpreis).replace(',00', '')}</div></div>` : ''}</div>
+    <div class="dh"><div><h2>${esc(a.name)}</h2><div class="sub">${esc(a.art || 'Anfrage')} · eingegangen ${new Date(a.created_at).toLocaleString('de-AT', { dateStyle: 'medium', timeStyle: 'short' })} (${ago(a.created_at)})</div></div>
+      ${a.richtpreis ? `<div class="rp"><small>Richtpreis</small><div class="big">ca. ${fmt(a.richtpreis).replace(',00', '')}</div></div>` : ''}</div>
     <div class="acts">
-      ${docsA.length ? docsA.map(d => `<button class="b" data-doc="${d.id}">${d.typ === 'rechnung' ? 'Rechnung' : 'Angebot'} ${esc(d.nr)} öffnen</button>`).join('') : ''}
-      ${MAP.find(m => m.anfrage_id === a.id) ? '<button class="b main" id="a-map">Event-Mappe öffnen</button>' : ''}
-      <button class="b${MAP.find(m => m.anfrage_id === a.id) ? '' : ' main'}" id="a-ang">${docsA.length ? 'Neues Angebot' : 'Angebot erstellen'} →</button>
-      ${mail ? `<a class="b" href="mailto:${esc(mail)}">E-Mail</a>` : ''}
+      ${mp ? '<button class="b main" id="a-map">Event-Mappe öffnen</button>' : ''}
+      ${docsA.map(d => `<button class="b" data-doc="${d.id}">${d.typ === 'rechnung' ? 'Rechnung' : 'Angebot'} ${esc(d.nr)}</button>`).join('')}
+      <button class="b${mp || docsA.length ? '' : ' main'}" id="a-ang">${docsA.length ? '+ Weiteres Angebot' : 'Angebot erstellen →'}</button>
       ${tel ? `<a class="b" href="tel:${esc(tel)}">Anrufen</a><a class="b" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+      ${mail ? `<a class="b" href="mailto:${esc(mail)}">E-Mail</a>` : ''}
     </div>
     ${cl.length ? `<div class="box warnbox"><small>Achtung – Termin schon vergeben</small>Am ${dLong(a.datum)} habt ihr schon eine Zusage: ${esc(cl.join(', '))}</div>` : ''}
-    <div class="facts">
-      <div><small>Kontakt</small><b>${esc(k)}</b></div>
-      <div><small>Anlass</small><b>${esc(a.art || '–')}</b></div>
-      <div><small>Datum</small><b>${a.datum ? dWd(a.datum) : '–'}</b>${tage !== null ? `<span class="hint">${tage < 0 ? 'schon vorbei' : tage === 0 ? 'heute' : 'in ' + tage + ' Tagen'}</span>` : ''}</div>
-      <div><small>Ort</small><b>${esc(a.ort || '–')}</b></div>
-      <div><small>Gäste</small><b>${a.gaeste ?? '–'}</b></div>
-    </div>
-    ${a.preisrechner ? `<div class="box"><small>Auswahl im Preisrechner</small>${esc(a.preisrechner.replace(/^Preisrechner: /, ''))}</div>` : ''}
-    ${a.nachricht ? `<div class="box" style="border-color:var(--line);background:var(--bg3)"><small>Nachricht</small>${esc(a.nachricht).replace(/\n/g, '<br>')}</div>` : ''}
-    <div class="g2">
-      <label class="f">Status<select id="a-st">${Object.entries(STAT).map(([v, n]) => `<option value="${v}"${v === a.status ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-      <span></span>
-    </div>
-    <label class="f">Eure Notizen (sieht nur ihr)<textarea id="a-notiz" rows="5" placeholder="z. B. angerufen am …, will noch Bodennebel, Location hat nur 1 Steckdose …">${esc(a.notiz || '')}</textarea></label>
-    <p class="hint" id="a-sv"></p>
-    <button class="b danger sm" id="a-del" style="margin-top:20px">Anfrage löschen</button>`;
+    <div class="agrid">
+      <div>
+        <div class="facts">
+          <div><small>Datum</small><b>${a.datum ? dWd(a.datum) : '–'}</b>${tage !== null ? `<span class="hint">${tage < 0 ? 'schon vorbei' : tage === 0 ? 'heute' : 'in ' + tage + ' Tagen'}</span>` : ''}</div>
+          <div><small>Ort</small><b>${esc(a.ort || '–')}</b></div>
+          <div><small>Gäste</small><b>${a.gaeste ?? '–'}</b></div>
+          <div><small>Kontakt</small><b class="brk">${esc(k)}</b></div>
+        </div>
+        ${a.preisrechner ? `<div class="box"><small>Auswahl im Preisrechner</small>${esc(a.preisrechner.replace(/^Preisrechner: /, ''))}</div>` : ''}
+        ${a.nachricht ? `<div class="box nb"><small>Nachricht</small>${esc(a.nachricht).replace(/\n/g, '<br>')}</div>` : ''}
+      </div>
+      <section class="pane">
+        <h3>Status</h3>
+        <div class="stsel" id="a-st">${Object.entries(STAT).map(([v, n]) => `<button data-s="${v}" class="st ${v}${v === a.status ? ' on' : ''}">${n}</button>`).join('')}</div>
+        <label class="f" style="margin-top:12px">Eure Notizen <span class="lock">nur intern</span><textarea id="a-notiz" rows="6" placeholder="z. B. angerufen am …, will noch Bodennebel, Location hat nur 1 Steckdose …">${esc(a.notiz || '')}</textarea></label>
+        <p class="hint" id="a-sv"></p>
+        <button class="b danger sm" id="a-del">Anfrage löschen</button>
+      </section>
+    </div>`;
   $('a-back').onclick = () => { document.querySelector('.split').classList.remove('show'); };
-  $('a-st').onchange = e => setAnfStatus(a.id, e.target.value);
+  $('a-st').onclick = e => { const b2 = e.target.closest('[data-s]'); if (b2 && b2.dataset.s !== a.status) setAnfStatus(a.id, b2.dataset.s); };
   let nt; $('a-notiz').oninput = e => { clearTimeout(nt); $('a-sv').textContent = 'Speichert …'; nt = setTimeout(async () => {
     const { error } = await sb.from('anfragen').update({ notiz: e.target.value }).eq('id', a.id);
     a.notiz = e.target.value; $('a-sv').textContent = error ? '⚠ ' + error.message : 'Notiz gespeichert ✓'; }, 700); };
   $('a-ang').onclick = () => angebotAus(a);
-  if ($('a-map')) $('a-map').onclick = () => openMappe(MAP.find(m => m.anfrage_id === a.id).id);
+  if ($('a-map')) $('a-map').onclick = () => openMappe(mp.id);
   $('adetail').querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => { await flush(); doc = DOCS.find(d => d.id === b.dataset.doc); go('angebote'); });
   $('a-del').onclick = async () => {
     if (!confirm(`Anfrage von ${a.name} wirklich löschen? Das kann nicht rückgängig gemacht werden.`)) return;
@@ -683,8 +726,9 @@ $('v-einst').addEventListener('input', e => {
   }, 700);
 });
 $('b-exp').addEventListener('click', async () => {
-  const [a, d, s] = await Promise.all([sb.from('anfragen').select('*'), sb.from('dokumente').select('*'), sb.from('einstellungen').select('*')]);
-  const blob = new Blob([JSON.stringify({ v: 2, exportiert: new Date().toISOString(), anfragen: a.data, dokumente: d.data, einstellungen: s.data }, null, 1)], { type: 'application/json' });
+  await flush(); if (typeof flushAllMappen === 'function') await flushAllMappen();
+  const [a, d, s, m] = await Promise.all([sb.from('anfragen').select('*'), sb.from('dokumente').select('*'), sb.from('einstellungen').select('*'), sb.from('mappen').select('*')]);
+  const blob = new Blob([JSON.stringify({ v: 3, exportiert: new Date().toISOString(), anfragen: a.data, dokumente: d.data, einstellungen: s.data, mappen: m.error ? [] : m.data }, null, 1)], { type: 'application/json' });
   const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = `SEV-Buero-Backup-${today()}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
   toast('Backup heruntergeladen');
 });
@@ -1078,7 +1122,7 @@ function renderDash() {
   $('d-next').innerHTML = upc.slice(0, 6).map(m => { const k = m.daten.kopf, f = fin(m), pr = progress(m);
     return `<button class="nx" data-m="${m.id}"><span class="dt"><b>${pd(k.datum).getDate()}</b>${MON[pd(k.datum).getMonth()].slice(0, 3)}</span>
       <span class="mid"><b>${esc(k.name || '–')}</b><small>${esc((ANLASS[k.anlass] || ANLASS.sonst).n)}${k.ort ? ' · ' + esc(k.ort) : ''}${k.beginn ? ' · ' + k.beginn : ''}</small>
-      <span class="bar"><i style="width:${pr}%"></i></span><small>Vorbereitung ${pr} % · <span class="st ${f.cls}">${f.status}</span></small></span>
+      <span class="pgb"><i style="width:${pr}%"></i></span><small>Vorbereitung ${pr} % · <span class="st ${f.cls}">${f.status}</span></small></span>
       <span class="cd" data-cd="${k.datum}|${k.beginn || ''}">${cd(k.datum, k.beginn)}</span></button>`; }).join('')
     || `<div class="empty">${MAP_OK ? 'Keine bevorstehenden Events.' : ''}</div>`;
   // Hinweise & Aufgaben
@@ -1140,7 +1184,7 @@ function renderEList() {
     return `<button class="aq${m.id === curMap ? ' cur' : ''}" data-m="${m.id}">
       <div class="r1"><b>${esc(k.name || '–')}</b>${f.total ? `<span class="pr">${euro0(f.total)}</span>` : ''}</div>
       <div class="m">${esc((ANLASS[k.anlass] || ANLASS.sonst).n)}${k.datum ? ' · ' + dWd(k.datum) : ' · Datum fehlt'}${k.ort ? ' · ' + esc(k.ort) : ''}</div>
-      <span class="bar"><i style="width:${pr}%"></i></span>
+      <span class="pgb"><i style="width:${pr}%"></i></span>
       <div class="r3"><span class="st ${f.cls}">${f.status}</span><span>${m.daten.storniert ? 'storniert' : n === null ? '' : n < 0 ? 'vorbei' : n === 0 ? 'HEUTE' : 'in ' + n + ' ' + plural(n, 'Tag', 'Tagen')} · ${pr} %</span></div></button>`; }).join('')
     || `<div class="empty">${MAP_OK ? (MAP.length ? 'Nichts in diesem Filter.' : 'Noch keine zugesagten Events. Sobald eine Anfrage auf „Zusage“ steht oder ein Angebot angenommen ist, entsteht hier automatisch die Event-Mappe.') : ''}</div>`;
   $('elist').scrollTop = sc;

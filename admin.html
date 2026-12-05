@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>SEV Büro</title>
 <link rel="icon" href="img/favicon.png">
-<link rel="stylesheet" href="css/admin.css?v=202612060026">
+<link rel="stylesheet" href="css/admin.css?v=202612060048">
 </head>
 <body>
 
@@ -36,12 +36,12 @@
     <img src="img/badge.webp" alt="" width="34" height="34">
     <b class="brand">SEV Büro</b>
     <nav id="tabs">
-      <button data-v="dash" class="on">Übersicht</button>
-      <button data-v="anfragen">Anfragen <i id="cnt-neu"></i></button>
-      <button data-v="events">Events</button>
-      <button data-v="angebote">Angebote</button>
-      <button data-v="kalender">Kalender</button>
-      <button data-v="einst">Einstellungen</button>
+      <button data-v="dash" class="on"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg><span>Übersicht</span></button>
+      <button data-v="anfragen"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/></svg><span>Anfragen</span><i id="cnt-neu"></i></button>
+      <button data-v="events"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Events</span></button>
+      <button data-v="angebote"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Angebote</span></button>
+      <button data-v="kalender"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
+      <button data-v="einst"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="tlg">Einstellungen</span><span class="tsm">Mehr</span></button>
     </nav>
     <span class="who" id="who"></span>
     <button class="b sm" id="logout">Abmelden</button>
@@ -107,31 +107,31 @@
 
   <!-- Angebote (Editor + Vorschau) -->
   <section class="view" id="v-angebote" hidden>
-    <div class="app">
+    <div class="dlist" id="dlist">
+      <div class="vh"><div><h1>Angebote &amp; Rechnungen</h1><p class="hint">Alle Dokumente auf einen Blick – antippen zum Bearbeiten.</p></div>
+        <button class="b main" id="dl-new">+ Neues Angebot</button></div>
+      <div class="dsum" id="dl-sum"></div><span id="cnt" hidden></span>
+      <div class="dlbar"><div class="seg" id="dl-f"><button data-f="alle" class="on">Alle</button><button data-f="angebot">Angebote</button><button data-f="rechnung">Rechnungen</button><button data-f="offen">Offen</button><button data-f="angenommen">Angenommen</button><button data-f="bezahlt">Bezahlt</button></div>
+        <input id="dl-q" placeholder="Suchen: Name, Nummer, Ort …"></div>
+      <div class="dtab" id="dl-list"></div>
+    </div>
+    <div class="app" id="deditor" hidden>
       <aside class="ed">
         <div class="top">
-          <h1>Angebote &amp; Rechnungen<small id="savest">–</small></h1>
+          <button class="b sm" id="b-list" title="Zur Liste">‹ Alle</button>
+          <h1><span id="ed-title">Angebot</span><small id="savest">–</small></h1>
           <div class="seg" id="typ"><button data-t="angebot">Angebot</button><button data-t="rechnung">Rechnung</button></div>
         </div>
+        <div class="seg edsw" id="edsw"><button data-w="ed" class="on">Bearbeiten</button><button data-w="pv">Vorschau</button></div>
         <div class="bar">
           <button class="b main" id="b-pdf"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/></svg>Als PDF speichern</button>
           <button class="b" id="b-new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu</button>
-          <button class="b" id="b-list"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Alle <span id="cnt"></span></button>
           <button class="b" id="b-mail"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg>Mail-Text</button>
           <button class="b" id="b-conv"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Zur Rechnung</button>
         </div>
         <div class="scroll" id="form">
           <div class="nodoc" id="nodoc">Noch kein Angebot offen. Bei <b>Anfragen</b> auf „Angebot erstellen“ tippen – oder oben auf <b>Neu</b>.</div>
           <div id="docform">
-          <details class="card imp">
-            <summary><span class="n">⇣</span>Text übernehmen<span class="s">Preisrechner-Zeile einfügen</span></summary>
-            <div class="cb">
-              <p class="hint">Anfrage-Mail oder die Zeile „Preisrechner: …“ einfügen – Kunde, Event und Positionen werden ausgefüllt.</p>
-              <label class="f"><textarea id="imp"></textarea></label>
-              <button class="b main" id="b-imp">Übernehmen</button>
-              <div class="res" id="imp-res"></div>
-            </div>
-          </details>
           <details class="card" open>
             <summary><span class="n">1</span>Kunde<span class="s" id="s-kunde"></span></summary>
             <div class="cb">
@@ -166,7 +166,7 @@
             </div>
           </details>
           <details class="card">
-            <summary><span class="n">4</span>Rabatt, Zahlung &amp; Steuer<span class="s" id="s-pay"></span></summary>
+            <summary><span class="n">4</span>Status, Zahlung &amp; Steuer<span class="s" id="s-pay"></span></summary>
             <div class="cb">
               <div class="g2"><label class="f">Rabatt<input data-k="rabatt.wert" type="number" min="0" step="1" inputmode="decimal"></label><label class="f">Art<select data-k="rabatt.art"><option value="%">Prozent (%)</option><option value="€">Betrag (€)</option></select></label></div>
               <label class="f">Rabatt-Bezeichnung<input data-k="rabatt.text" placeholder="z. B. Frühbucher-Rabatt"></label>
@@ -186,6 +186,15 @@
               <label class="f">Schluss <a href="#" class="reset" data-r="schluss">Standard</a><textarea data-k="schluss" rows="4"></textarea></label>
             </div>
           </details>
+          <details class="card imp">
+            <summary><span class="n">⇣</span>Aus Text importieren<span class="s">Mail oder Preisrechner-Zeile</span></summary>
+            <div class="cb">
+              <p class="hint">Anfrage-Mail oder die Zeile „Preisrechner: …“ einfügen – Kunde, Event und Positionen werden ausgefüllt.</p>
+              <label class="f"><textarea id="imp"></textarea></label>
+              <button class="b main" id="b-imp">Übernehmen</button>
+              <div class="res" id="imp-res"></div>
+            </div>
+          </details>
           <button class="b danger" id="b-deldoc" style="margin-top:4px">Dieses Dokument löschen</button>
           </div>
         </div>
@@ -200,6 +209,7 @@
   <!-- Kalender -->
   <section class="view" id="v-kalender" hidden>
     <div class="kal">
+      <div class="vh"><div><h1>Kalender</h1><p class="hint">Zusagen, Angebote und neue Anfragen nach Datum.</p></div></div>
       <div class="khd"><button class="b sm" id="k-prev">‹</button><h2 id="k-title"></h2><button class="b sm" id="k-next">›</button><button class="b sm" id="k-today">Heute</button>
         <span class="leg"><i class="z"></i>Zusage <i class="a"></i>Angebot <i class="n"></i>Neue Anfrage</span></div>
       <div class="kgrid" id="kgrid"></div>
@@ -211,29 +221,30 @@
   <!-- Einstellungen -->
   <section class="view" id="v-einst" hidden>
     <div class="einst">
-      <div class="card open-card"><div class="cb">
-        <h2>Eure Firmendaten</h2>
-        <p class="hint">Stehen auf jedem Angebot und jeder Rechnung. Gespeichert in eurer Datenbank – beide sehen dasselbe.</p>
-        <label class="f">Firmenname<input data-s="name"></label>
-        <label class="f">Inhaber (Zeile im Briefkopf)<input data-s="inhaber"></label>
-        <div class="g2"><label class="f">Straße<input data-s="strasse"></label><label class="f">PLZ Ort<input data-s="ort"></label></div>
-        <div class="g2"><label class="f">Telefon<input data-s="tel"></label><label class="f">Telefon 2<input data-s="tel2"></label></div>
-        <div class="g2"><label class="f">E-Mail<input data-s="email"></label><label class="f">Website<input data-s="web"></label></div>
-        <label class="f">Ansprechpartner (Unterschrift)<input data-s="ap"></label>
-        <label class="f">Bank<input data-s="bank"></label>
-        <div class="g2"><label class="f">IBAN<input data-s="iban"></label><label class="f">BIC<input data-s="bic"></label></div>
-        <div class="g2"><label class="f">UID-Nr. (falls vorhanden)<input data-s="uid"></label><label class="f">GISA-Zahl (falls vorhanden)<input data-s="gisa"></label></div>
-        <p class="hint" id="nrinfo"></p>
-        <p class="hint" id="setst"></p>
-      </div></div>
-      <div class="card open-card"><div class="cb">
-        <h2>Daten</h2>
-        <p class="hint">Backup aller Anfragen, Angebote und Einstellungen als Datei. Hier könnt ihr auch Angebote aus dem alten Offline-Tool (SEV-Angebote.html → Backup) übernehmen.</p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="b" id="b-exp">Backup herunterladen</button>
-          <label class="b" style="cursor:pointer">Offline-Backup übernehmen<input type="file" id="b-impf" accept=".json,application/json" hidden></label>
-        </div>
-      </div></div>
+      <div class="vh"><div><h1>Einstellungen</h1><p class="hint">Gilt für alle Angebote, Rechnungen und Event-Mappen. Wird automatisch gespeichert. <span id="setst"></span></p></div></div>
+      <div class="egrid">
+        <section class="pane"><h3>Firma &amp; Kontakt</h3>
+          <label class="f">Firmenname<input data-s="name"></label>
+          <label class="f">Inhaber (Zeile im Briefkopf)<input data-s="inhaber"></label>
+          <div class="g2"><label class="f">Straße<input data-s="strasse"></label><label class="f">PLZ Ort<input data-s="ort"></label></div>
+          <div class="g2"><label class="f">Telefon (Flo)<input data-s="tel"></label><label class="f">Telefon 2 (Chrisi)<input data-s="tel2"></label></div>
+          <div class="g2"><label class="f">E-Mail<input data-s="email"></label><label class="f">Website<input data-s="web"></label></div>
+          <label class="f">Ansprechpartner (Unterschrift)<input data-s="ap"></label>
+        </section>
+        <section class="pane"><h3>Bank &amp; Steuer</h3>
+          <p class="hint">Steht auf jeder Rechnung. Ohne IBAN lässt sich keine Rechnung drucken.</p>
+          <label class="f">Bank<input data-s="bank" placeholder="z. B. Raiffeisenbank Ebensee"></label>
+          <label class="f">IBAN<input data-s="iban" placeholder="AT.. .... .... .... ...."></label>
+          <label class="f">BIC<input data-s="bic"></label>
+          <div class="g2"><label class="f">UID-Nr. (falls vorhanden)<input data-s="uid"></label><label class="f">GISA-Zahl (falls vorhanden)<input data-s="gisa"></label></div>
+          <h3 style="margin-top:10px">Nummernkreise</h3><p class="hint" id="nrinfo"></p>
+        </section>
+        <section class="pane"><h3>Daten &amp; Sicherung</h3>
+          <p class="hint">Backup aller Anfragen, Angebote, Event-Mappen und Einstellungen als Datei. Angebote aus dem alten Offline-Tool (SEV-Angebote.html → Backup) könnt ihr hier übernehmen.</p>
+          <div class="acts" style="margin:0"><button class="b" id="b-exp">Backup herunterladen</button>
+            <label class="b" style="cursor:pointer">Offline-Backup übernehmen<input type="file" id="b-impf" accept=".json,application/json" hidden></label></div>
+        </section>
+      </div>
     </div>
   </section>
 </div>
@@ -264,7 +275,7 @@
 <div id="mprint"></div>
 <div class="toast" id="toast"></div>
 
-<script src="js/vendor/supabase.js?v=202612060026"></script>
-<script src="js/admin.js?v=202612060026"></script>
+<script src="js/vendor/supabase.js?v=202612060048"></script>
+<script src="js/admin.js?v=202612060048"></script>
 </body>
 </html>
