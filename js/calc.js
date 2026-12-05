@@ -2,7 +2,7 @@
    ----------------------------------------------------------------
    PREISE ANPASSEN: alles steht im Block "PREISE" direkt hier unten.
    Die Standard-Einstellungen sind so gewählt, dass die alten Pakete
-   genau herauskommen: Party 790 €, Hochzeit 1.490 €, Großes Event 2.800 €.
+   ergeben: Party 1.400 €, Hochzeit 2.620 €, Großes Event (300 Gäste, 8 h, Strom) 4.910 €.
 */
 (() => {
   const form = document.getElementById('cx');
@@ -10,24 +10,24 @@
 
   // ===================== PREISE =====================
   const PREISE = {
-    djBasis: 390,          // DJ inkl. der ersten 5 Stunden
+    djBasis: 690,          // DJ inkl. der ersten 5 Stunden
     djBasisStunden: 5,
-    djStunde: 70,          // jede weitere Stunde
+    djStunde: 120,          // jede weitere Stunde
     pa: [                  // Anlage nach Gästezahl
-      { bis: 100,  preis: 220,  name: 'Kompakte Anlage',  txt: 'zwei starke Boxen – perfekt bis ca. 100 Gäste.' },
-      { bis: 200,  preis: 380,  name: 'PA mit Subwoofer', txt: 'voller Bass für bis zu 200 Gäste.' },
-      { bis: 400,  preis: 750,  name: 'Große PA',         txt: 'mehrere Subwoofer, Druck bis in die letzte Reihe – bis 400 Gäste.' },
-      { bis: 1e9,  preis: 1100, name: 'Festival-PA',      txt: 'viel Leistung und Reserve für 400+ Gäste und große Zelte.' }
+      { bis: 100,  preis: 390,  name: 'Kompakte Anlage',  txt: 'zwei starke Boxen – perfekt bis ca. 100 Gäste.' },
+      { bis: 200,  preis: 670,  name: 'PA mit Subwoofer', txt: 'voller Bass für bis zu 200 Gäste.' },
+      { bis: 400,  preis: 1310, name: 'Große PA',         txt: 'mehrere Subwoofer, Druck bis in die letzte Reihe – bis 400 Gäste.' },
+      { bis: 1e9,  preis: 1930, name: 'Festival-PA',      txt: 'viel Leistung und Reserve für 400+ Gäste und große Zelte.' }
     ],
-    licht: { 1: 180, 2: 300, 3: 700 },
+    licht: { 1: 320, 2: 530, 3: 1230 },
     lichtName: { 1: 'Partylicht', 2: 'Lichtshow + Ambiente', 3: 'Große Lichtshow' },
-    planungKlein: 210,     // Vorgespräch & Ablaufplan
-    planungGross: 300,     // ab "grossAb" Gästen: komplette Planung & Betreuung
+    planungKlein: 370,     // Vorgespräch & Ablaufplan
+    planungGross: 530,     // ab "grossAb" Gästen: komplette Planung & Betreuung
     grossAb: 250,
-    techniker: 200,        // Technik-Betreuung vor Ort, automatisch ab "grossAb" Gästen
-    mikro: 40,             // jedes zusätzliche Funkmikro
-    outdoor: 120,          // Wetterschutz, Abdeckungen, mehr Reserve
-    anfahrt: { skg: 0, ooe: 90, weit: null }, // null = nach Absprache
+    techniker: 350,        // Technik-Betreuung vor Ort, automatisch ab "grossAb" Gästen
+    mikro: 70,             // jedes zusätzliche Funkmikro
+    outdoor: 210,          // Wetterschutz, Abdeckungen, mehr Reserve
+    anfahrt: { skg: 0, ooe: 160, weit: null }, // null = nach Absprache
     spanneUnten: 0.95,
     spanneOben: 1.08
   };
@@ -36,15 +36,15 @@
     { id: 'planung', name: s => s.g > PREISE.grossAb ? 'Komplette Planung & Betreuung' : 'Vorgespräch & Ablaufplan',
       txt: s => s.g > PREISE.grossAb ? 'Wir planen Technik, Strom, Zeiten und Abläufe mit euch und dem Veranstalter.' : 'Wir treffen uns, planen Einzug, Reden, Spiele und den ersten Tanz minutengenau.',
       preis: s => s.g > PREISE.grossAb ? PREISE.planungGross : PREISE.planungKlein },
-    { id: 'trauung', nur: ['hochzeit'], name: 'Trauung beschallen', txt: 'Eigene kleine Anlage bei der Zeremonie, Funkmikro für die Trauung und eure Einzugsmusik.', preis: 250 },
-    { id: 'empfang', nur: ['hochzeit', 'firma'], name: 'Sektempfang mit Musik', txt: 'Lockere Hintergrundmusik am Empfang oder beim Essen – getrennt vom Saal.', preis: 120 },
-    { id: 'bodennebel', nur: ['hochzeit', 'ball'], name: 'Bodennebel zum Eröffnungstanz', txt: 'Ihr tanzt auf Wolken – der Foto-Moment des Abends.', preis: 90 },
-    { id: 'uplights', name: 'Ambiente-Uplights', txt: 'Der ganze Saal leuchtet in eurer Farbe – Wände, Säulen, Deko.', preis: 120, inkl: s => s.l >= 2 },
-    { id: 'hazer', name: 'Hazer für sichtbare Strahlen', txt: 'Feiner Dunst, damit die Lichtstrahlen in der Luft stehen.', preis: 60, inkl: s => s.l >= 3 },
-    { id: 'strom', name: 'Stromversorgung vom Elektriker', txt: 'Chrisi ist Elektriker: eigene Stromverteilung, sauber abgesichert – wichtig bei Zelt und Open Air.', preis: 250,
+    { id: 'trauung', nur: ['hochzeit'], name: 'Trauung beschallen', txt: 'Eigene kleine Anlage bei der Zeremonie, Funkmikro für die Trauung und eure Einzugsmusik.', preis: 440 },
+    { id: 'empfang', nur: ['hochzeit', 'firma'], name: 'Sektempfang mit Musik', txt: 'Lockere Hintergrundmusik am Empfang oder beim Essen – getrennt vom Saal.', preis: 210 },
+    { id: 'bodennebel', nur: ['hochzeit', 'ball'], name: 'Bodennebel zum Eröffnungstanz', txt: 'Ihr tanzt auf Wolken – der Foto-Moment des Abends.', preis: 160 },
+    { id: 'uplights', name: 'Ambiente-Uplights', txt: 'Der ganze Saal leuchtet in eurer Farbe – Wände, Säulen, Deko.', preis: 210, inkl: s => s.l >= 2 },
+    { id: 'hazer', name: 'Hazer für sichtbare Strahlen', txt: 'Feiner Dunst, damit die Lichtstrahlen in der Luft stehen.', preis: 110, inkl: s => s.l >= 3 },
+    { id: 'strom', name: 'Stromversorgung vom Elektriker', txt: 'Chrisi ist Elektriker: eigene Stromverteilung, sauber abgesichert – wichtig bei Zelt und Open Air.', preis: 440,
       empf: s => s.loc === 'aussen' || s.g > PREISE.grossAb },
-    { id: 'beamer', nur: ['hochzeit', 'firma', 'ball'], name: 'Beamer & Leinwand', txt: 'Für Präsentationen, Fotoshows oder eure Geschichte in Bildern.', preis: 150 },
-    { id: 'live', name: 'Technik für Band oder Live-Act', txt: 'Mischpult, Monitore und ein Techniker, der den Live-Sound fährt.', preis: 250 }
+    { id: 'beamer', nur: ['hochzeit', 'firma', 'ball'], name: 'Beamer & Leinwand', txt: 'Für Präsentationen, Fotoshows oder eure Geschichte in Bildern.', preis: 260 },
+    { id: 'live', name: 'Technik für Band oder Live-Act', txt: 'Mischpult, Monitore und ein Techniker, der den Live-Sound fährt.', preis: 440 }
   ];
 
   const ANLASS = {
