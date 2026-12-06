@@ -1026,7 +1026,8 @@ function buckets(r) {
 function chart(id, B, series, money) {
   const W = 640, H = 210, pl = 46, pb = 26, pt = 10, n = B.length, gw = (W - pl - 8) / n;
   const max = Math.max(1, ...series.flatMap(s => s.v));
-  const nice = (() => { const p = Math.pow(10, Math.floor(Math.log10(max))); const m = max / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; })();
+  let nice = (() => { const p = Math.pow(10, Math.floor(Math.log10(max))); const m = max / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; })();
+  if (money) nice = Math.max(1000, nice); else nice = Math.max(4, Math.ceil(nice / 4) * 4); // saubere Achsen ohne doppelte Zahlen
   const y = v => H - pb - (v / nice) * (H - pb - pt);
   let g = '';
   for (let i = 0; i <= 4; i++) { const v = nice * i / 4, yy = y(v); g += `<line x1="${pl}" x2="${W - 4}" y1="${yy}" y2="${yy}" class="gl"/><text x="${pl - 6}" y="${yy + 4}" class="ax" text-anchor="end">${money ? (v >= 1000 ? fmtQ(r2(v / 1000)) + 'k' : Math.round(v)) : Math.round(v)}</text>`; }
