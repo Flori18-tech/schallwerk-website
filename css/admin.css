@@ -717,3 +717,4 @@ body.nolive{overflow:hidden}
 .crow input:focus{border-color:var(--v)}
 @media(max-width:900px){.tgrid{grid-template-columns:1fr}.crow{grid-template-columns:40px 1fr 28px}.crow input[data-c="tel"],.crow input[data-c="rollen"]{grid-column:2}.crow .ic{grid-row:1;grid-column:3}}
 @media(max-width:900px){.tcard .g3{grid-template-columns:1fr 1fr}.tcard .g3 label:first-child{grid-column:1/-1}}
+.mini-ed{border:0;background:none;color:var(--mute);font:700 11px Manrope;cursor:pointer;padding:0 0 0 6px;text-transform:none;letter-spacing:0}.mini-ed:hover{color:var(--v2)}

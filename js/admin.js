@@ -598,7 +598,7 @@ function clash(a) {
 }
 function renderAnf(a) {
   if (!a) { $('adetail').innerHTML = '<div class="empty">Anfrage links auswählen.</div>'; return; }
-  const k = a.kontakt || '', mail = k.includes('@') ? k : '', tel = mail ? '' : k.replace(/[^\d+]/g, '');
+  const k = a.kontakt || '', mail = isMail(k) ? k.trim() : '', tel = mail || k.replace(/\D/g, '').length < 6 ? '' : k.replace(/[^\d+]/g, '');
   const wa = tel ? 'https://wa.me/' + tel.replace(/^\+/, '').replace(/^0/, '43') : '';
   const docsA = DOCS.filter(d => d.anfrage_id === a.id);
   const cl = clash(a);
@@ -622,7 +622,7 @@ function renderAnf(a) {
           <div><small>Datum</small><b>${a.datum ? dWd(a.datum) : '–'}</b>${tage !== null ? `<span class="hint">${tage < 0 ? 'schon vorbei' : tage === 0 ? 'heute' : 'in ' + tage + ' Tagen'}</span>` : ''}</div>
           <div><small>Ort</small><b>${esc(a.ort || '–')}</b></div>
           <div><small>Gäste</small><b>${a.gaeste ?? '–'}</b></div>
-          <div><small>Kontakt</small><b class="brk">${esc(k)}</b></div>
+          <div><small>Kontakt <button class="mini-ed" id="a-kedit" title="Kontakt ändern">✎ ändern</button></small><b class="brk">${esc(k)}</b>${!mail && !tel ? '<span class="hint" style="color:var(--warn)">keine gültige E-Mail/Telefonnummer</span>' : ''}</div>
         </div>
         ${a.preisrechner ? `<div class="box"><small>Auswahl im Preisrechner</small>${esc(a.preisrechner.replace(/^Preisrechner: /, ''))}</div>` : ''}
         ${a.nachricht ? `<div class="box nb"><small>Nachricht</small>${esc(a.nachricht).replace(/\n/g, '<br>')}</div>` : ''}
@@ -632,17 +632,19 @@ function renderAnf(a) {
         <div class="stsel" id="a-st">${Object.entries(STAT).map(([v, n]) => `<button data-s="${v}" class="st ${v}${v === a.status ? ' on' : ''}">${n}</button>`).join('')}</div>
         <label class="f" style="margin-top:12px">Eure Notizen <span class="lock">nur intern</span><textarea id="a-notiz" rows="6" placeholder="z. B. angerufen am …, will noch Bodennebel, Location hat nur 1 Steckdose …">${esc(a.notiz || '')}</textarea></label>
         <p class="hint" id="a-sv"></p>
-        <div class="acts" style="margin:4px 0 0">${a.status !== 'absage' ? '<button class="b sm danger" id="a-abs">Absagen &amp; Kunde benachrichtigen</button>' : ''}<button class="b danger sm" id="a-del">Anfrage löschen</button></div>
+        <div class="acts" style="margin:4px 0 0"><button class="b sm danger" id="a-abs">${a.status === 'absage' ? 'Absage-Nachricht senden' : 'Absagen &amp; Kunde benachrichtigen'}</button><button class="b danger sm" id="a-del">Anfrage löschen</button></div>
       </section>
     </div>`;
   $('a-back').onclick = () => { document.querySelector('.split').classList.remove('show'); };
-  $('a-st').onclick = e => { const b2 = e.target.closest('[data-s]'); if (b2 && b2.dataset.s !== a.status) setAnfStatus(a.id, b2.dataset.s); };
+  $('a-st').onclick = e => { const b2 = e.target.closest('[data-s]'); if (!b2 || b2.dataset.s === a.status) return; if (b2.dataset.s === 'absage') return openAbsage(a); setAnfStatus(a.id, b2.dataset.s); };
   let nt; $('a-notiz').oninput = e => { clearTimeout(nt); $('a-sv').textContent = 'Speichert …'; nt = setTimeout(async () => {
     const { error } = await sb.from('anfragen').update({ notiz: e.target.value }).eq('id', a.id);
     a.notiz = e.target.value; $('a-sv').textContent = error ? '⚠ ' + error.message : 'Notiz gespeichert ✓'; }, 700); };
   $('a-ang').onclick = () => angebotAus(a);
   if ($('a-map')) $('a-map').onclick = () => openMappe(mp.id);
   if ($('a-abs')) $('a-abs').onclick = () => openAbsage(a);
+  $('a-kedit').onclick = async () => { const v = (prompt('E-Mail oder Telefonnummer:', a.kontakt || '') || '').trim(); if (!v || v === a.kontakt) return; if (v.length < 3) return toast('Zu kurz');
+    const { error } = await sb.from('anfragen').update({ kontakt: v.slice(0, 160) }).eq('id', a.id); if (error) return toast('Nicht gespeichert: ' + error.message); a.kontakt = v.slice(0, 160); renderAnf(a); renderAnfList(); toast('Kontakt geändert'); };
   $('adetail').querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => { await flush(); doc = DOCS.find(d => d.id === b.dataset.doc); go('angebote'); });
   $('a-del').onclick = async () => {
     if (!confirm(`Anfrage von ${a.name} wirklich löschen? Das kann nicht rückgängig gemacht werden.`)) return;
@@ -1845,8 +1847,9 @@ function openAbsage(a, grund) {
   $('abs-grund').value = grund || (clash(a).length ? 'termin' : 'termin');
   $('abs-betreff').value = a.datum ? `Eure Anfrage für den ${dShort(a.datum)}` : 'Eure Anfrage bei ' + S.name;
   $('abs-text').value = absText(a, $('abs-grund').value);
-  $('abs-an').textContent = `An: ${a.name} · ${k}` + (isMail(k) ? '' : ' (keine E-Mail – Absage per WhatsApp)');
-  $('abs-go').textContent = isMail(k) ? 'Absage per E-Mail senden' : 'Absage per WhatsApp öffnen';
+  const telOk = k.replace(/\D/g, '').length >= 6;
+  $('abs-an').textContent = `An: ${a.name} · ${k}` + (isMail(k) ? '' : telOk ? ' (keine E-Mail – Absage per WhatsApp)' : ' ⚠ keine gültige E-Mail oder Telefonnummer – bitte zuerst den Kontakt ändern');
+  $('abs-go').textContent = isMail(k) ? 'Absage per E-Mail senden' : telOk ? 'Absage per WhatsApp öffnen' : 'Ohne Nachricht absagen';
   $('abs-info').textContent = ''; $('abs-acts').hidden = false; $('abs-acts2').hidden = true; $('abs-del').checked = true;
   $('modal-abs').classList.add('on');
 }
@@ -1860,6 +1863,7 @@ function absFallback() {
 $('abs-go').onclick = async () => {
   const a = absA; if (!a) return; const k = (a.kontakt || '').trim();
   if (!$('abs-text').value.trim()) return toast('Bitte eine Nachricht schreiben');
+  if (!isMail(k) && k.replace(/\D/g, '').length < 6) { if (!confirm('Es gibt keine gültige E-Mail oder Telefonnummer. Trotzdem ohne Nachricht absagen?')) return; return absFinish(false); }
   if (!isMail(k)) { $('abs-info').textContent = 'WhatsApp öffnet sich mit der fertigen Nachricht. Abschicken, dann hier bestätigen.'; return absFallback(); }
   $('abs-go').disabled = true; $('abs-go').textContent = 'Wird gesendet …';
   let res = null, err = null;
