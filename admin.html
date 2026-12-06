@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>SEV Büro</title>
 <link rel="icon" href="img/favicon.png">
-<link rel="stylesheet" href="css/admin.css?v=202612060106">
+<link rel="stylesheet" href="css/admin.css?v=202612060113">
 </head>
 <body>
 
@@ -270,6 +270,23 @@
   <label class="f">Notiz / Wünsche<textarea id="na-nachricht" rows="3" maxlength="3000"></textarea></label>
   <div class="acts"><button class="b main">Speichern</button><button class="b" type="button" data-x>Abbrechen</button></div></form></div>
 
+<div class="modal" id="modal-abs"><div class="mdl">
+  <h2>Anfrage absagen</h2>
+  <p class="hint" id="abs-an"></p>
+  <label class="f">Grund<select id="abs-grund">
+    <option value="termin">Termin ist leider schon vergeben</option>
+    <option value="weit">Location zu weit entfernt</option>
+    <option value="leistung">Leistung bieten wir nicht an</option>
+    <option value="kurz">Zu kurzfristig</option>
+    <option value="sonst">Anderer Grund (Text selbst schreiben)</option></select></label>
+  <label class="f">Betreff<input id="abs-betreff" maxlength="200"></label>
+  <label class="f">Nachricht<textarea id="abs-text" rows="10" maxlength="5000"></textarea></label>
+  <label class="chk"><input type="checkbox" id="abs-del" checked>Anfrage danach löschen (inkl. nicht angenommener Angebote)</label>
+  <p class="hint" id="abs-info"></p>
+  <div class="acts" id="abs-acts"><button class="b main" id="abs-go">Absage senden</button><button class="b" type="button" data-x>Abbrechen</button></div>
+  <div class="acts" id="abs-acts2" hidden><button class="b main" id="abs-done">Ja, ist abgeschickt – jetzt löschen</button><button class="b" type="button" id="abs-again">Nochmal öffnen</button><button class="b" type="button" data-x>Später</button></div>
+</div></div>
+
 <div class="modal" id="modal-pdf"><div class="mdl">
   <h2>Event-Mappe als PDF</h2><p class="hint">Bereiche auswählen. Im Druckfenster „Als PDF speichern“ wählen.</p>
   <div id="pdf-sec" class="pdfsec"></div>
@@ -280,7 +297,7 @@
 <div id="mprint"></div>
 <div class="toast" id="toast"></div>
 
-<script src="js/vendor/supabase.js?v=202612060106"></script>
-<script src="js/admin.js?v=202612060106"></script>
+<script src="js/vendor/supabase.js?v=202612060113"></script>
+<script src="js/admin.js?v=202612060113"></script>
 </body>
 </html>

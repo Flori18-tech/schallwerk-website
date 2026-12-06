@@ -632,7 +632,7 @@ function renderAnf(a) {
         <div class="stsel" id="a-st">${Object.entries(STAT).map(([v, n]) => `<button data-s="${v}" class="st ${v}${v === a.status ? ' on' : ''}">${n}</button>`).join('')}</div>
         <label class="f" style="margin-top:12px">Eure Notizen <span class="lock">nur intern</span><textarea id="a-notiz" rows="6" placeholder="z. B. angerufen am …, will noch Bodennebel, Location hat nur 1 Steckdose …">${esc(a.notiz || '')}</textarea></label>
         <p class="hint" id="a-sv"></p>
-        <button class="b danger sm" id="a-del">Anfrage löschen</button>
+        <div class="acts" style="margin:4px 0 0">${a.status !== 'absage' ? '<button class="b sm danger" id="a-abs">Absagen &amp; Kunde benachrichtigen</button>' : ''}<button class="b danger sm" id="a-del">Anfrage löschen</button></div>
       </section>
     </div>`;
   $('a-back').onclick = () => { document.querySelector('.split').classList.remove('show'); };
@@ -642,6 +642,7 @@ function renderAnf(a) {
     a.notiz = e.target.value; $('a-sv').textContent = error ? '⚠ ' + error.message : 'Notiz gespeichert ✓'; }, 700); };
   $('a-ang').onclick = () => angebotAus(a);
   if ($('a-map')) $('a-map').onclick = () => openMappe(mp.id);
+  if ($('a-abs')) $('a-abs').onclick = () => openAbsage(a);
   $('adetail').querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => { await flush(); doc = DOCS.find(d => d.id === b.dataset.doc); go('angebote'); });
   $('a-del').onclick = async () => {
     if (!confirm(`Anfrage von ${a.name} wirklich löschen? Das kann nicht rückgängig gemacht werden.`)) return;
@@ -1056,7 +1057,7 @@ function hinweise() {
   const byDate = {};
   confirmedMaps().forEach(m => { const d = m.daten.kopf.datum; if (d && d >= t) (byDate[d] = byDate[d] || []).push(m); });
   Object.entries(byDate).forEach(([d, L]) => { if (L.length > 1) H.push({ lv: 3, t: `Terminüberschneidung am ${dShort(d)}: ${L.map(m => m.daten.kopf.name || '?').join(' & ')}`, a: 'Prüfen', go: () => openMappe(L[0].id) }); });
-  ANF.filter(a => ['neu', 'angebot'].includes(a.status) && a.datum && byDate[a.datum]).forEach(a => H.push({ lv: 2, t: `Anfrage ${a.name} für ${dShort(a.datum)} – an dem Tag habt ihr schon eine Zusage`, a: 'Öffnen', go: () => openAnf(a) }));
+  ANF.filter(a => ['neu', 'angebot'].includes(a.status) && a.datum && byDate[a.datum]).forEach(a => H.push({ lv: 2, t: `Anfrage ${a.name} für ${dShort(a.datum)} – an dem Tag habt ihr schon eine Zusage`, a: 'Absagen', go: () => openAbsage(a, 'termin') }));
   // Neue Anfragen ohne Reaktion
   ANF.filter(a => a.status === 'neu' && Date.now() - new Date(a.created_at) > 864e5).forEach(a => H.push({ lv: 2, t: `${a.name} wartet seit ${ago(a.created_at).replace('vor ', '')} auf ein Angebot`, a: 'Angebot', go: () => angebotAus(a) }));
   // Angebote laufen ab
@@ -1821,6 +1822,80 @@ function printMappe(m, sec, kunde) {
   if (sec.has('notiz') && (m.daten.notizen || (m.daten.live?.notizen || []).length)) h += `<section><h2>Interne Notizen</h2><p>${esc(m.daten.notizen || '').replace(/\n/g, '<br>')}</p>${(m.daten.live?.notizen || []).map(n => `<p><small>${esc(n.t)}</small> ${esc(n.text)}</p>`).join('')}</section>`;
   h += `<footer>${esc(S.name)} · ${esc(S.strasse)}, ${esc(S.ort)} · ${esc(S.tel)} · ${esc(S.web)} · erstellt am ${dShort(today())}</footer></td></tr></tbody></table></div>`;
   return h;
+}
+
+// ---------- Absage an Kunden ----------
+let absA = null;
+const isMail = k => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((k || '').trim());
+function absText(a, grund) {
+  const vn = vorname(a.name), an = ART_FORM[a.art] ? ANLASS[ART_FORM[a.art]].dat : 'eurem Event', wann = a.datum ? ` am ${dLong(a.datum)}` : '';
+  const firma = /\b(GmbH|KG|OG|AG|e\.?\s?V\.?|Verein|Feuerwehr|FF|Musikverein|Union|Club|Firma|Gemeinde|Schule|Landjugend)\b/i.test(a.name || '');
+  const hallo = firma ? `Hallo liebes Team von ${a.name},` : `Hallo ${vn || ''},`.replace(' ,', ',');
+  const kern = {
+    termin: `vielen Dank für eure Anfrage zu ${an}${wann}! Leider sind wir an diesem Tag bereits für eine andere Veranstaltung gebucht und können euch deshalb nicht zusagen.\n\nWir hätten euren Abend sehr gern begleitet. Falls sich euer Termin noch ändert, meldet euch jederzeit gerne wieder.`,
+    weit: `vielen Dank für eure Anfrage zu ${an}${wann}! Leider liegt ${a.ort || 'die Location'} für uns zu weit entfernt, deshalb können wir euch für diesen Termin nicht zusagen.\n\nWir wünschen euch, dass ihr ein tolles Team in eurer Nähe findet.`,
+    leistung: `vielen Dank für eure Anfrage zu ${an}${wann}! Leider bieten wir genau diese Leistung nicht an und können euch deshalb nicht weiterhelfen.\n\nWenn ihr in Zukunft DJ, Sound oder Licht braucht, sind wir gern für euch da.`,
+    kurz: `vielen Dank für eure Anfrage zu ${an}${wann}! Leider ist der Termin für uns zu kurzfristig, um eure Feier so vorzubereiten, wie sie es verdient – deshalb müssen wir diesmal absagen.\n\nFür eure nächste Feier sind wir gern wieder für euch da.`,
+    sonst: `vielen Dank für eure Anfrage zu ${an}${wann}! Leider können wir euch diesmal nicht zusagen.`
+  }[grund] || '';
+  return `${hallo}\n\n${kern}\n\nAlles Gute und liebe Grüße\n${S.ap}\n${S.name}\n${S.tel}${S.web ? '\n' + S.web : ''}`;
+}
+function openAbsage(a, grund) {
+  absA = a; const k = (a.kontakt || '').trim();
+  $('abs-grund').value = grund || (clash(a).length ? 'termin' : 'termin');
+  $('abs-betreff').value = a.datum ? `Eure Anfrage für den ${dShort(a.datum)}` : 'Eure Anfrage bei ' + S.name;
+  $('abs-text').value = absText(a, $('abs-grund').value);
+  $('abs-an').textContent = `An: ${a.name} · ${k}` + (isMail(k) ? '' : ' (keine E-Mail – Absage per WhatsApp)');
+  $('abs-go').textContent = isMail(k) ? 'Absage per E-Mail senden' : 'Absage per WhatsApp öffnen';
+  $('abs-info').textContent = ''; $('abs-acts').hidden = false; $('abs-acts2').hidden = true; $('abs-del').checked = true;
+  $('modal-abs').classList.add('on');
+}
+$('abs-grund').onchange = () => { if (absA) $('abs-text').value = absText(absA, $('abs-grund').value); };
+function absFallback() {
+  const a = absA, k = (a.kontakt || '').trim(), t = $('abs-text').value;
+  if (isMail(k)) location.href = `mailto:${encodeURIComponent(k)}?subject=${encodeURIComponent($('abs-betreff').value)}&body=${encodeURIComponent(t)}`;
+  else window.open(`https://wa.me/${k.replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^0/, '43')}?text=${encodeURIComponent(t)}`, '_blank');
+  $('abs-acts').hidden = true; $('abs-acts2').hidden = false;
+}
+$('abs-go').onclick = async () => {
+  const a = absA; if (!a) return; const k = (a.kontakt || '').trim();
+  if (!$('abs-text').value.trim()) return toast('Bitte eine Nachricht schreiben');
+  if (!isMail(k)) { $('abs-info').textContent = 'WhatsApp öffnet sich mit der fertigen Nachricht. Abschicken, dann hier bestätigen.'; return absFallback(); }
+  $('abs-go').disabled = true; $('abs-go').textContent = 'Wird gesendet …';
+  let res = null, err = null;
+  try { res = await sb.functions.invoke('absage-mail', { body: { anfrage_id: a.id, betreff: $('abs-betreff').value, text: $('abs-text').value } }); err = res.error; } catch (e) { err = e; }
+  $('abs-go').disabled = false; $('abs-go').textContent = 'Absage per E-Mail senden';
+  if (!err && res?.data?.ok) { toast('Absage an ' + k + ' verschickt ✓'); await absFinish(true); return; }
+  let msg = ''; try { msg = (await err?.context?.json?.())?.error || ''; } catch (e) {}
+  $('abs-info').textContent = (msg ? 'Automatischer Versand ging nicht (' + msg + '). ' : 'Automatischer Versand ist noch nicht eingerichtet. ') + 'Die Mail öffnet sich jetzt in eurem Mailprogramm – abschicken und dann hier bestätigen.';
+  absFallback();
+};
+$('abs-again').onclick = absFallback;
+$('abs-done').onclick = () => absFinish(false);
+async function absFinish(auto) {
+  const a = absA; if (!a) return;
+  const del = $('abs-del').checked;
+  const notiz = (a.notiz ? a.notiz + '\n' : '') + `Absage ${auto ? 'automatisch per E-Mail' : 'verschickt'} am ${dShort(today())}: ${$('abs-grund').selectedOptions[0].textContent}`;
+  const m = MAP.find(x => x.anfrage_id === a.id);
+  if (m) { m.daten.storniert = true; m.daten.notizen = (m.daten.notizen ? m.daten.notizen + '\n' : '') + 'Kunde abgesagt am ' + dShort(today()); saveMappe(m, true); await flushMappe(m); }
+  if (del) {
+    const weg = DOCS.filter(d => d.anfrage_id === a.id && d.typ === 'angebot' && !['angenommen', 'bezahlt'].includes(d.status));
+    for (const d of weg) { await sb.from('dokumente').delete().eq('id', d.id); }
+    DOCS = DOCS.filter(d => !weg.includes(d)); if (doc && weg.includes(doc)) doc = null;
+    const { error } = await sb.from('anfragen').delete().eq('id', a.id);
+    if (error) { toast('Löschen ging nicht: ' + error.message); return; }
+    ANF = ANF.filter(x => x.id !== a.id); if (m) m.anfrage_id = null;
+    toast(`Anfrage von ${a.name} gelöscht${weg.length ? ' (+ ' + weg.length + ' Angebot' + (weg.length > 1 ? 'e' : '') + ')' : ''}`);
+  } else {
+    await sb.from('anfragen').update({ notiz }).eq('id', a.id); a.notiz = notiz;
+    await setAnfStatus(a.id, 'absage');
+    DOCS.filter(d => d.anfrage_id === a.id && d.typ === 'angebot' && d.status === 'offen').forEach(d => { d.status = 'abgelehnt'; saveDocRow(d); });
+    toast('Als „Absage“ markiert');
+  }
+  $('modal-abs').classList.remove('on'); absA = null;
+  $('cnt-neu').textContent = ANF.filter(x => x.status === 'neu').length || '';
+  curAnf = del ? null : curAnf; renderAnfList(); if (view === 'anfragen') { renderAnf(del ? null : ANF.find(x => x.id === curAnf)); if (del) document.querySelector('.split').classList.remove('show'); }
+  if (view === 'dash') renderDash();
 }
 
 // ---------- Crew in den Einstellungen ----------
