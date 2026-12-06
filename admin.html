@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>SEV Büro</title>
 <link rel="icon" href="img/favicon.png">
-<link rel="stylesheet" href="css/admin.css?v=202612060048">
+<link rel="stylesheet" href="css/admin.css?v=202612060100">
 </head>
 <body>
 
@@ -239,6 +239,11 @@
           <div class="g2"><label class="f">UID-Nr. (falls vorhanden)<input data-s="uid"></label><label class="f">GISA-Zahl (falls vorhanden)<input data-s="gisa"></label></div>
           <h3 style="margin-top:10px">Nummernkreise</h3><p class="hint" id="nrinfo"></p>
         </section>
+        <section class="pane"><h3>Crew</h3>
+          <p class="hint">Eure Leute für den Team-Plan in den Event-Mappen – auch Aushilfen. Rollen mit Komma trennen.</p>
+          <div id="crewl" class="crewl"></div>
+          <button class="b sm" id="crew-add">+ Person hinzufügen</button>
+        </section>
         <section class="pane"><h3>Daten &amp; Sicherung</h3>
           <p class="hint">Backup aller Anfragen, Angebote, Event-Mappen und Einstellungen als Datei. Angebote aus dem alten Offline-Tool (SEV-Angebote.html → Backup) könnt ihr hier übernehmen.</p>
           <div class="acts" style="margin:0"><button class="b" id="b-exp">Backup herunterladen</button>
@@ -275,7 +280,7 @@
 <div id="mprint"></div>
 <div class="toast" id="toast"></div>
 
-<script src="js/vendor/supabase.js?v=202612060048"></script>
-<script src="js/admin.js?v=202612060048"></script>
+<script src="js/vendor/supabase.js?v=202612060100"></script>
+<script src="js/admin.js?v=202612060100"></script>
 </body>
 </html>

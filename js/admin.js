@@ -712,7 +712,12 @@ $('k-next').onclick = () => { kMon.setMonth(kMon.getMonth() + 1); renderKal(); }
 $('k-today').onclick = () => { kMon = new Date(); kMon.setDate(1); renderKal(); };
 
 // ================= Einstellungen =================
+function renderCrew() {
+  const C = S.crew = Array.isArray(S.crew) && S.crew.length ? S.crew : crew().map(c => ({ ...c }));
+  $('crewl').innerHTML = C.map(c => `<div class="crow" data-c="${c.id}"><span class="av">${esc(initials(c.name))}</span><input data-c="name" value="${esc(c.name)}" placeholder="Name"><input data-c="tel" value="${esc(c.tel || '')}" placeholder="Telefon"><input data-c="rollen" value="${esc((c.rollen || []).join(', '))}" placeholder="Rollen, z. B. DJ, Licht"><button class="ic x" data-cdel title="Entfernen">✕</button></div>`).join('');
+}
 function bindSettings() {
+  renderCrew();
   document.querySelectorAll('[data-s]').forEach(el => { el.value = S[el.dataset.s] ?? ''; });
   $('nrinfo').textContent = `Nächste Nummern: Angebot ${nrA(NEXT.a)} · Rechnung ${nrR(NEXT.r)}`;
 }
@@ -913,7 +918,7 @@ async function loadMappen() {
   MAP_OK = true; MAP = m.data || []; FILES = f.data || [];
   MAP.forEach(x => { x.daten = Object.assign(newMappeShape(), x.daten || {}); });
 }
-function newMappeShape() { return { kopf: {}, notizen: '', ablauf: [], location: {}, check: [], kats: [], musik: { genres: [], must: [], nogo: [], playlists: [], moderation: '', wuensche: '' }, zahlungen: [], finanz: {}, live: { notizen: [], gespielt: [] } }; }
+function newMappeShape() { return { kopf: {}, notizen: '', ablauf: [], location: {}, check: [], kats: [], musik: { genres: [], must: [], nogo: [], playlists: [], moderation: '', wuensche: '' }, zahlungen: [], finanz: {}, team: [], live: { notizen: [], gespielt: [] } }; }
 
 // ---------- Speichern (verzögert, ohne Datenverlust) ----------
 const mTimers = {}, mDirty = new Set();
@@ -1065,6 +1070,10 @@ function hinweise() {
     const dd = f.ds.find(x => (x.event.datum && k.datum && x.event.datum !== k.datum) || (k.beginn && x.event.beginn && x.event.beginn !== k.beginn) || (k.ort && x.event.ort && x.event.ort !== k.ort));
     if (dd) H.push({ lv: 2, t: `${k.name}: Datum/Uhrzeit/Ort in ${dd.typ === 'rechnung' ? 'Rechnung' : 'Angebot'} ${dd.nr} weicht von der Event-Mappe ab`, a: 'Angleichen', go: () => syncKopfNow(m) });
   });
+  // Team für Events in den nächsten 21 Tagen
+  up.filter(m => daysTo(m.daten.kopf.datum) <= 21).forEach(m => { const k = m.daten.kopf, T = teamOf(m);
+    if (!T.length) { H.push({ lv: daysTo(k.datum) <= 7 ? 2 : 1, t: `${k.name} (${dShort(k.datum)}): noch kein Team eingeteilt`, a: 'Team', go: () => openMappe(m.id, 'team') }); return; }
+    teamWarn(m).filter(w => /nicht zugesagt|selben Tag/.test(w)).forEach(w => H.push({ lv: /selben Tag/.test(w) ? 3 : 2, t: `${k.name}: ${w}`, a: 'Team', go: () => openMappe(m.id, 'team') })); });
   // Fehlende Infos für Events in den nächsten 60 Tagen
   up.filter(m => daysTo(m.daten.kopf.datum) <= 60).forEach(m => { const k = m.daten.kopf, L = m.daten.location || {}, miss = [];
     if (!k.beginn) miss.push('Uhrzeit'); if (!L.adresse) miss.push('Adresse'); if (!L.kontakt && !L.tel) miss.push('Location-Kontakt');
@@ -1196,7 +1205,7 @@ $('elist').addEventListener('click', e => { const b = e.target.closest('[data-m]
 function openMappe(id, tab) { curMap = id; mTab = tab || 'info'; go('events'); $('v-events').querySelector('.split').classList.add('show'); }
 const cm = () => MAP.find(m => m.id === curMap);
 
-const MT = [['info', 'Übersicht'], ['ablauf', 'Ablauf'], ['loc', 'Location'], ['check', 'Checkliste'], ['musik', 'Musik'], ['fin', 'Finanzen & Dokumente']];
+const MT = [['info', 'Übersicht'], ['ablauf', 'Ablauf'], ['team', 'Team'], ['loc', 'Location'], ['check', 'Checkliste'], ['musik', 'Musik'], ['fin', 'Finanzen & Dokumente']];
 function renderMappe() {
   const m = cm(); if (!m) { $('edetail').innerHTML = '<div class="empty">Event links auswählen.</div>'; return; }
   $('edetail').innerHTML = `<button class="b sm back" id="e-back">‹ Zurück</button><div id="mhead"></div><nav class="mtabs" id="mtabs"></nav><div class="mbody" id="mbody"></div>`;
@@ -1220,7 +1229,7 @@ function renderMHead() {
 }
 function renderMBody() {
   const m = cm(); if (!m) return;
-  ({ info: mInfo, ablauf: mAblauf, loc: mLoc, check: mCheck, musik: mMusik, fin: mFin })[mTab](m);
+  ({ info: mInfo, ablauf: mAblauf, team: mTeam, loc: mLoc, check: mCheck, musik: mMusik, fin: mFin })[mTab](m);
 }
 function resetBody() { const o = $('mbody'); if (!o) return; const n = o.cloneNode(false); o.replaceWith(n); }
 // Allgemeine Feld-Bindung: data-mf="pfad.im.daten"
@@ -1251,6 +1260,7 @@ function mInfo(m) {
           <div><small>Gesamtpreis</small><b>${f.total ? euro0(f.total) : '–'}</b></div>
           <div><small>Bezahlt / offen</small><b>${euro0(f.paid)} / ${euro0(f.offen)}</b><span class="hint"><span class="st ${f.cls}">${f.status}</span></span></div>
           <div><small>Ablauf</small><b>${(m.daten.ablauf || []).length} Punkte</b></div>
+          <div><small>Team</small><b>${teamOf(m).length ? teamOf(m).map(p => esc(p.name || '?')).join(', ') : '–'}</b>${teamWarn(m).length && teamOf(m).length ? `<span class="hint">${teamWarn(m).length} offene Punkte</span>` : ''}</div>
           <div><small>Musikwünsche</small><b>${(m.daten.musik.must || []).length} Must-Play · ${(m.daten.musik.nogo || []).length} No-Go</b></div>
         </div>
         <label class="f">Interne Notizen <span class="lock">nur intern</span><textarea data-mf="notizen" rows="6" placeholder="z. B. Brautvater hält Überraschungsrede, Location hat nur 1 Steckdose …"></textarea></label>
@@ -1307,6 +1317,7 @@ function mAblauf(m) {
             <input class="tt" data-f="titel" value="${esc(it.titel)}" placeholder="Programmpunkt">
             <select data-f="typ" class="tsel">${Object.entries(TYP).map(([v, l]) => `<option value="${v}"${v === it.typ ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
           <div class="r2"><label>Dauer<input type="number" min="0" step="5" data-f="dauer" value="${esc(it.dauer)}"> Min.</label>
+            ${teamOf(m).length ? `<label>👤<select data-f="wer" class="wsel"><option value="">– wer? –</option>${teamOf(m).map(p => `<option value="${p.id}"${it.wer === p.id ? ' selected' : ''}>${esc(p.name || '?')}</option>`).join('')}</select></label>` : ''}
             <label class="grow">♪<input data-f="song" value="${esc(it.song || '')}" placeholder="Musiktitel (z. B. Ed Sheeran – Perfect)"></label>
             <label class="grow">🔗<input data-f="link" value="${esc(it.link || '')}" placeholder="Spotify/YouTube-Link"></label></div>
           <input class="tn" data-f="notiz" value="${esc(it.notiz || '')}" placeholder="Anmerkung (z. B. Mikro an Trauzeugen, Licht dimmen)">
@@ -1575,6 +1586,122 @@ async function rechnungFuer(m) {
   await flush(); doc = f.ang; await toRechnung(false); doc.mappe_id = m.id; doc.bezahlt = fin(m).paid || ''; save();
 }
 
+
+// =====================================================================
+//  TEAM-PLAN AM ABEND
+// =====================================================================
+const ROLLEN = ['DJ', 'Licht', 'Ton', 'Strom', 'Technik', 'Aufbau', 'Abbau', 'Moderation', 'Fahrer', 'Aushilfe'];
+const TSTAT = { eingeplant: 'eingeplant', angefragt: 'angefragt', zugesagt: 'zugesagt' };
+function crew() {
+  if (Array.isArray(S.crew) && S.crew.length) return S.crew;
+  return [{ id: 'flo', name: 'Flo', tel: S.tel || '', rollen: ['DJ', 'Licht'] }, { id: 'chrisi', name: 'Chrisi', tel: S.tel2 || '', rollen: ['Ton', 'Strom'] }];
+}
+const teamOf = m => (m.daten.team = m.daten.team || []);
+const personOf = (m, id) => teamOf(m).find(p => p.id === id);
+const initials = n => (n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+function zeitRahmen(m) {
+  const R = ablaufCalc(m).filter(x => x.s !== null);
+  if (!R.length) { const b = hm2min(m.daten.kopf.beginn); return b === null ? { a: '', e: '' } : { a: min2hm(b - 120), e: min2hm(b + 360) }; }
+  return { a: min2hm(R[0].s), e: min2hm(Math.max(...R.map(x => x.e))) };
+}
+function newPerson(m, c) {
+  const z = zeitRahmen(m);
+  return { id: uid(), crewId: c?.id || null, name: c?.name || '', rollen: c?.rollen ? [...c.rollen] : [], tel: c?.tel || '', ankunft: z.a, ende: z.e, status: c ? 'zugesagt' : 'angefragt', honorar: '', notiz: '' };
+}
+// Aufgaben einer Person aus dem Ablaufplan
+const aufgabenVon = (m, pid) => ablaufCalc(m).filter(x => x.it.wer === pid);
+// Warnungen pro Event
+function teamWarn(m) {
+  const T = teamOf(m), W = [], k = m.daten.kopf;
+  if (!T.length) { W.push('Noch niemand eingeteilt'); return W; }
+  T.forEach(p => {
+    if (!p.name) W.push('Eine Person hat keinen Namen');
+    if (!p.tel) W.push(`${p.name || 'Person'}: Telefonnummer fehlt`);
+    if (p.status === 'angefragt') W.push(`${p.name || 'Person'} hat noch nicht zugesagt`);
+    const A = aufgabenVon(m, p.id), an = hm2min(p.ankunft);
+    if (A.length && an !== null) { const first = A[0].s % 1440; const base = (ablaufCalc(m).find(x => x.s !== null)?.s ?? 0); let a2 = an; if (a2 < base - 360) a2 += 1440; if (a2 > A[0].s) W.push(`${p.name}: kommt erst ${p.ankunft}, hat aber schon um ${min2hm(first)} „${A[0].it.titel}“`); }
+    // Doppelbuchung derselben Person
+    if (k.datum && p.name) {
+      const other = MAP.filter(o => o.id !== m.id && !o.daten.storniert && o.daten.kopf.datum === k.datum && (o.daten.team || []).some(q => (q.crewId && q.crewId === p.crewId) || q.name.trim().toLowerCase() === p.name.trim().toLowerCase()));
+      if (other.length) W.push(`${p.name} ist am selben Tag auch bei ${other.map(o => o.daten.kopf.name).join(', ')} eingeteilt`);
+    }
+  });
+  const open = ablaufCalc(m).filter(x => !x.it.wer && !['pause'].includes(x.it.typ)).length;
+  if (open && ablaufCalc(m).length) W.push(`${open} ${plural(open, 'Programmpunkt hat', 'Programmpunkte haben')} noch keine Zuständigkeit`);
+  return W;
+}
+function crewInfo(m, p) {
+  const k = m.daten.kopf, L = m.daten.location || {}, A = aufgabenVon(m, p.id);
+  return `Hallo ${p.name}! Crew-Info für ${dWd(k.datum) || 'das Event'}:\n` +
+    `🎉 ${k.name} – ${(ANLASS[k.anlass] || ANLASS.sonst).n}\n` +
+    `📍 ${L.name || k.ort || ''}${L.adresse ? ', ' + L.adresse : ''}\n` +
+    (L.adresse ? `🗺 https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(L.adresse)}\n` : '') +
+    `🕐 Ankunft ${p.ankunft || '–'} · Ende ca. ${p.ende || '–'}\n` +
+    (p.rollen.length ? `🎛 Deine Rolle: ${p.rollen.join(', ')}\n` : '') +
+    (A.length ? `📋 Deine Programmpunkte:\n${A.map(x => `  ${min2hm(x.s)} ${x.it.titel}`).join('\n')}\n` : '') +
+    (L.zufahrt ? `🚚 Zufahrt: ${L.zufahrt}\n` : '') + (L.parken ? `🅿 Parken: ${L.parken}\n` : '') +
+    (p.notiz ? `ℹ ${p.notiz}\n` : '') + `\nBitte kurz bestätigen 👍 – ${S.name}`;
+}
+function mTeam(m) {
+  resetBody();
+  const T = teamOf(m), C = crew(), W = teamWarn(m), R = ablaufCalc(m).filter(x => x.s !== null);
+  const inTeam = new Set(T.map(p => p.crewId).filter(Boolean));
+  const zuständig = (it) => `<select class="wsel" data-wer="${it.id}"><option value="">– niemand –</option>${T.map(p => `<option value="${p.id}"${it.wer === p.id ? ' selected' : ''}>${esc(p.name || '?')}</option>`).join('')}</select>`;
+  $('mbody').innerHTML = `
+    <div class="tb">
+      <select class="b sm main" id="tm-crew"><option value="">+ Aus Crew hinzufügen …</option>${C.filter(c => !inTeam.has(c.id)).map(c => `<option value="${c.id}">${esc(c.name)}${c.rollen?.length ? ' (' + esc(c.rollen.join(', ')) + ')' : ''}</option>`).join('')}</select>
+      <button class="b sm" id="tm-new">+ Neue Person / Aushilfe</button>
+      ${!T.length ? '<button class="b sm" id="tm-std">Standard-Team einfügen</button>' : ''}
+      ${T.length ? '<button class="b sm" id="tm-time">Zeiten aus Ablauf übernehmen</button>' : ''}
+    </div>
+    ${W.length ? `<div class="box warnbox"><small>Zu klären</small>${W.map(esc).join('<br>')}</div>` : (T.length ? '<div class="box okbox"><small>Team steht</small>Alle zugesagt, alle Programmpunkte zugeteilt.</div>' : '')}
+    <div class="tgrid">${T.map(p => { const A = aufgabenVon(m, p.id);
+      return `<section class="pane tcard" data-p="${p.id}">
+        <div class="th"><span class="av">${esc(initials(p.name))}</span><input class="tn2" data-t="name" value="${esc(p.name)}" placeholder="Name">
+          <select data-t="status" class="tst ${p.status}">${Object.keys(TSTAT).map(s => `<option${s === p.status ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <button class="ic x" data-tdel title="Aus Team entfernen">✕</button></div>
+        <div class="rol">${ROLLEN.map(r => `<button class="gc${p.rollen.includes(r) ? ' on' : ''}" data-r="${r}">${r}</button>`).join('')}</div>
+        <div class="g3"><label class="f">Telefon<input data-t="tel" type="tel" value="${esc(p.tel)}"></label><label class="f">Ankunft<input data-t="ankunft" type="time" value="${esc(p.ankunft)}"></label><label class="f">Ende<input data-t="ende" type="time" value="${esc(p.ende)}"></label></div>
+        <div class="g2"><label class="f">Notiz<input data-t="notiz" value="${esc(p.notiz)}" placeholder="z. B. bringt Anhänger mit"></label><label class="f">Honorar € <span class="lock">intern</span><input data-t="honorar" type="number" min="0" step="10" value="${esc(p.honorar)}"></label></div>
+        <div class="plan"><small>Ablauf für ${esc(p.name || 'diese Person')}</small>
+          <div class="pl"><span class="t">${esc(p.ankunft || '–')}</span><span>Ankunft</span></div>
+          ${A.map(x => `<div class="pl"><span class="t">${min2hm(x.s)}</span><span>${icon(x.it.typ, 14)} ${esc(x.it.titel || TYP[x.it.typ])}</span></div>`).join('') || '<div class="pl muted">Noch keine Programmpunkte zugeteilt</div>'}
+          <div class="pl"><span class="t">${esc(p.ende || '–')}</span><span>Ende</span></div></div>
+        <div class="acts" style="margin:8px 0 0">${p.tel ? `<a class="b sm" href="tel:${esc(telHref(p.tel))}">Anrufen</a><a class="b sm main" target="_blank" rel="noopener" href="https://wa.me/${telHref(p.tel).replace(/^\+/, '').replace(/^0/, '43')}?text=${encodeURIComponent(crewInfo(m, p))}">Crew-Info per WhatsApp</a>` : ''}<button class="b sm" data-copy>Crew-Info kopieren</button></div>
+      </section>`; }).join('')}</div>
+    ${T.length && R.length ? `<section class="pane"><h3>Zuständigkeiten im Ablauf</h3>
+      <table class="ztab zt">${R.map(({ it, s }) => `<tr><td class="t">${min2hm(s)}</td><td>${icon(it.typ, 14)} ${esc(it.titel || TYP[it.typ])}</td><td>${zuständig(it)}</td></tr>`).join('')}</table>
+      <p class="hint">Dieselbe Zuteilung siehst du im Ablaufplan und im Live-Modus.</p></section>` : ''}
+    ${!T.length ? '<div class="empty">Noch kein Team. Füg Leute aus eurer Crew hinzu oder nimm das Standard-Team (Flo &amp; Chrisi).</div>' : ''}
+    ${T.some(p => +p.honorar) ? `<p class="hint">Honorare gesamt: <b>${fmt(T.reduce((t, p) => t + (+p.honorar || 0), 0))}</b> (intern, erscheint nicht beim Kunden)</p>` : ''}`;
+  const body = $('mbody');
+  const pOf = el => T.find(p => p.id === el.closest('[data-p]').dataset.p);
+  body.addEventListener('input', e => { const f = e.target.dataset.t; if (!f) return; const p = pOf(e.target); p[f] = e.target.value; saveMappe(m);
+    if (f === 'name') e.target.closest('.tcard').querySelector('.av').textContent = initials(p.name); });
+  body.addEventListener('change', e => {
+    if (e.target.dataset.t === 'status') { const p = pOf(e.target); p.status = e.target.value; saveMappe(m); keepFocus(() => mTeam(m)); return; }
+    if (['ankunft', 'ende', 'tel'].includes(e.target.dataset.t)) { keepFocusMF(() => mTeam(m)); return; }
+    if (e.target.dataset.wer) { const it = m.daten.ablauf.find(x => x.id === e.target.dataset.wer); it.wer = e.target.value || null; saveMappe(m); mTeam(m); }
+  });
+  body.addEventListener('click', async e => {
+    const r = e.target.closest('[data-r]'); if (r) { const p = pOf(r); p.rollen = p.rollen.includes(r.dataset.r) ? p.rollen.filter(x => x !== r.dataset.r) : [...p.rollen, r.dataset.r]; r.classList.toggle('on'); saveMappe(m); return; }
+    const d = e.target.closest('[data-tdel]'); if (d) { const p = pOf(d); if (!confirm(`${p.name || 'Person'} aus dem Team entfernen?`)) return;
+      m.daten.team = T.filter(x => x !== p); (m.daten.ablauf || []).forEach(it => { if (it.wer === p.id) it.wer = null; }); saveMappe(m); mTeam(m); return; }
+    const c = e.target.closest('[data-copy]'); if (c) { const t = crewInfo(m, pOf(c)); try { await navigator.clipboard.writeText(t); toast('Crew-Info kopiert'); } catch (er) { prompt('Crew-Info zum Kopieren:', t); } }
+  });
+  $('tm-crew').onchange = e => { const c = C.find(x => x.id === e.target.value); if (!c) return; T.push(newPerson(m, c)); saveMappe(m); mTeam(m); };
+  $('tm-new').onclick = () => { T.push(newPerson(m, null)); saveMappe(m); mTeam(m); const ins = $('mbody').querySelectorAll('.tn2'); ins[ins.length - 1].focus(); };
+  if ($('tm-std')) $('tm-std').onclick = () => { C.slice(0, 2).forEach(c => T.push(newPerson(m, c))); autoZuteilen(m); saveMappe(m); mTeam(m); toast('Standard-Team eingefügt und Programmpunkte zugeteilt'); };
+  if ($('tm-time')) $('tm-time').onclick = () => { const z = zeitRahmen(m); T.forEach(p => { p.ankunft = z.a; p.ende = z.e; }); saveMappe(m); mTeam(m); toast('Ankunft ' + z.a + ', Ende ' + z.e); };
+}
+// Programmpunkte passend zur Rolle verteilen (nur leere)
+function autoZuteilen(m) {
+  const T = teamOf(m); if (!T.length) return;
+  const find = rs => T.find(p => p.rollen.some(r => rs.includes(r)));
+  const map = { aufbau: ['Aufbau', 'Technik', 'Strom'], abbau: ['Abbau', 'Aufbau', 'Technik'], technik: ['Ton', 'Technik'], rede: ['Ton', 'Moderation'], party: ['DJ'], tanz: ['DJ'], einzug: ['DJ'], torte: ['DJ'], empfang: ['DJ'], essen: ['DJ'], programm: ['DJ', 'Moderation'] };
+  (m.daten.ablauf || []).forEach(it => { if (it.wer) return; const p = find(map[it.typ] || ['DJ']) || T[0]; it.wer = p.id; });
+}
+
 // =====================================================================
 //  LIVE-MODUS
 // =====================================================================
@@ -1612,7 +1739,8 @@ function renderLive() {
       : liveTab === 'kontakte' ? `<div class="lct">
           ${k.tel ? `<a href="tel:${esc(telHref(k.tel))}"><small>Kunde</small><b>${esc(k.name)}</b><span>${esc(k.tel)}</span></a>` : ''}
           ${L.tel ? `<a href="tel:${esc(telHref(L.tel))}"><small>Location</small><b>${esc(L.kontakt || L.name || 'Ansprechpartner')}</b><span>${esc(L.tel)}</span></a>` : ''}
-          ${S.tel ? `<a href="tel:${esc(telHref(S.tel))}"><small>Team</small><b>Flo</b><span>${esc(S.tel)}</span></a>` : ''}${S.tel2 ? `<a href="tel:${esc(telHref(S.tel2))}"><small>Team</small><b>Chrisi</b><span>${esc(S.tel2)}</span></a>` : ''}
+          ${teamOf(m).length ? teamOf(m).map(p => `<a href="${p.tel ? 'tel:' + esc(telHref(p.tel)) : '#'}"><small>Team · ${esc(p.rollen.join(', ') || 'Crew')}</small><b>${esc(p.name)}</b><span>${esc(p.tel || 'keine Nummer')}${p.ankunft ? ' · ab ' + esc(p.ankunft) : ''}</span></a>`).join('')
+            : `${S.tel ? `<a href="tel:${esc(telHref(S.tel))}"><small>Team</small><b>Flo</b><span>${esc(S.tel)}</span></a>` : ''}${S.tel2 ? `<a href="tel:${esc(telHref(S.tel2))}"><small>Team</small><b>Chrisi</b><span>${esc(S.tel2)}</span></a>` : ''}`}
           ${L.adresse ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(L.adresse)}"><small>Navigation</small><b>${esc(L.name || 'Location')}</b><span>${esc(L.adresse)}</span></a>` : ''}
           ${L.strom || L.sperrstunde ? `<div class="linf">${L.strom ? `<span>⚡ ${esc(L.strom)}${L.stromWeg ? ' · ' + esc(L.stromWeg) : ''}</span>` : ''}${L.sperrstunde ? `<span>🕐 Sperrstunde ${esc(L.sperrstunde)}</span>` : ''}${L.besonderheiten ? `<span>ℹ ${esc(L.besonderheiten)}</span>` : ''}</div>` : ''}</div>`
       : liveTab === 'musik' ? `<div class="lmu">
@@ -1637,14 +1765,14 @@ function renderLiveClock() {
   $('lv-clk').textContent = now.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const pct = cur ? Math.min(100, (now - cur.st) / (cur.en - cur.st) * 100) : 0;
   $('lv-now').innerHTML = `
-    <div class="lcur">${cur ? `<small>JETZT · seit ${min2hm(cur.s)} · bis ${min2hm(cur.e)}</small><h2>${icon(cur.it.typ, 30)} ${esc(cur.it.titel || TYP[cur.it.typ])}</h2>${cur.it.song ? `<p class="lsong">♪ ${esc(cur.it.song)}</p>` : ''}${cur.it.notiz ? `<p class="lno">${esc(cur.it.notiz)}</p>` : ''}<div class="lpb"><i style="width:${pct}%"></i></div><span class="lrem">noch ${mmss(cur.en - now)}</span>`
+    <div class="lcur">${cur ? `<small>JETZT · seit ${min2hm(cur.s)} · bis ${min2hm(cur.e)}</small><h2>${icon(cur.it.typ, 30)} ${esc(cur.it.titel || TYP[cur.it.typ])}</h2>${cur.it.wer && personOf(liveM, cur.it.wer) ? `<p class="lwer">👤 ${esc(personOf(liveM, cur.it.wer).name)}</p>` : ''}${cur.it.song ? `<p class="lsong">♪ ${esc(cur.it.song)}</p>` : ''}${cur.it.notiz ? `<p class="lno">${esc(cur.it.notiz)}</p>` : ''}<div class="lpb"><i style="width:${pct}%"></i></div><span class="lrem">noch ${mmss(cur.en - now)}</span>`
       : `<small>JETZT</small><h2>${T.length && now > T[T.length - 1].en ? 'Programm beendet 🎉' : 'Freie Zeit'}</h2>`}</div>
-    <div class="lnext">${next ? `<small>ALS NÄCHSTES · ${min2hm(next.s)}</small><h3>${icon(next.it.typ, 22)} ${esc(next.it.titel || TYP[next.it.typ])}</h3>${next.it.song ? `<p class="lsong">♪ ${esc(next.it.song)}</p>` : ''}<div class="lcd ${next.st - now < 300000 ? 'soon' : ''}">${mmss(next.st - now)}</div>` : '<small>ALS NÄCHSTES</small><h3>–</h3>'}</div>`;
+    <div class="lnext">${next ? `<small>ALS NÄCHSTES · ${min2hm(next.s)}</small><h3>${icon(next.it.typ, 22)} ${esc(next.it.titel || TYP[next.it.typ])}</h3>${next.it.wer && personOf(liveM, next.it.wer) ? `<p class="lwer">👤 ${esc(personOf(liveM, next.it.wer).name)}</p>` : ''}${next.it.song ? `<p class="lsong">♪ ${esc(next.it.song)}</p>` : ''}<div class="lcd ${next.st - now < 300000 ? 'soon' : ''}">${mmss(next.st - now)}</div>` : '<small>ALS NÄCHSTES</small><h3>–</h3>'}</div>`;
   const al = $('lv-al');
   if (al) {
     const sig = T.map(x => x.it.id + (x === cur ? 'c' : x.en < now ? 'p' : '')).join();
     if (al.dataset.sig !== sig) { al.dataset.sig = sig;
-      al.innerHTML = T.map(x => `<li class="${x === cur ? 'cur' : x.en <= now ? 'past' : ''}"><span class="lt">${min2hm(x.s)}</span><span>${icon(x.it.typ, 18)} <b>${esc(x.it.titel || TYP[x.it.typ])}</b>${x.it.song ? `<small>♪ ${esc(x.it.song)}</small>` : ''}${x.it.notiz ? `<small>${esc(x.it.notiz)}</small>` : ''}</span><span class="ld">${x.it.dauer} Min.</span></li>`).join('') || '<li>Kein Ablaufplan.</li>';
+      al.innerHTML = T.map(x => `<li class="${x === cur ? 'cur' : x.en <= now ? 'past' : ''}"><span class="lt">${min2hm(x.s)}</span><span>${icon(x.it.typ, 18)} <b>${esc(x.it.titel || TYP[x.it.typ])}</b>${x.it.wer && personOf(liveM, x.it.wer) ? `<i class="lwi">${esc(personOf(liveM, x.it.wer).name)}</i>` : ''}${x.it.song ? `<small>♪ ${esc(x.it.song)}</small>` : ''}${x.it.notiz ? `<small>${esc(x.it.notiz)}</small>` : ''}</span><span class="ld">${x.it.dauer} Min.</span></li>`).join('') || '<li>Kein Ablaufplan.</li>';
       const c = al.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   }
 }
@@ -1653,7 +1781,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && liveM) closeLive();
 // =====================================================================
 //  PDF-EXPORT DER EVENT-MAPPE
 // =====================================================================
-const PSEC = [['info', 'Allgemeine Informationen', 0], ['ablauf', 'Ablaufplan', 0], ['loc', 'Location & Logistik', 0], ['musik', 'Musik & Wünsche', 0], ['fin', 'Zahlungsübersicht', 0], ['check', 'Checkliste', 1], ['notiz', 'Interne Notizen', 1]];
+const PSEC = [['info', 'Allgemeine Informationen', 0], ['ablauf', 'Ablaufplan', 0], ['loc', 'Location & Logistik', 0], ['musik', 'Musik & Wünsche', 0], ['fin', 'Zahlungsübersicht', 0], ['team', 'Team & Zuständigkeiten', 1], ['check', 'Checkliste', 1], ['notiz', 'Interne Notizen', 1]];
 function openPdf(m) {
   $('pdf-sec').innerHTML = PSEC.map(([v, l, intern]) => `<label class="chk"><input type="checkbox" value="${v}" data-int="${intern}" checked>${l}${intern ? ' <span class="lock">intern</span>' : ''}</label>`).join('');
   $('pdf-kunde').checked = false; $('modal-pdf').classList.add('on'); $('modal-pdf').dataset.m = m.id;
@@ -1662,7 +1790,7 @@ $('pdf-kunde').addEventListener('change', e => { $('pdf-sec').querySelectorAll('
 $('pdf-go').addEventListener('click', async () => {
   const m = MAP.find(x => x.id === $('modal-pdf').dataset.m); if (!m) return;
   const sec = new Set([...$('pdf-sec').querySelectorAll('input:checked')].map(i => i.value)); const kunde = $('pdf-kunde').checked;
-  if (kunde) { sec.delete('check'); sec.delete('notiz'); }
+  if (kunde) { sec.delete('check'); sec.delete('notiz'); sec.delete('team'); }
   await flushMappe(m);
   $('mprint').innerHTML = printMappe(m, sec, kunde);
   $('modal-pdf').classList.remove('on');
@@ -1679,13 +1807,14 @@ function printMappe(m, sec, kunde) {
     <header class="mph"><img src="img/wm-dark.webp" alt="Schallwerk Eventvision"><div><b>Event-Mappe${kunde ? '' : ' <span class="int">intern</span>'}</b><span>${esc(S.name)} · ${esc(S.tel)} · ${esc(S.email)}</span></div></header>
     <h1>${esc(k.name || '')}</h1><p class="sub">${esc(A.n)} · ${k.datum ? dWd(k.datum) : ''}${k.beginn ? ' · ' + k.beginn + (k.ende ? ' – ' + k.ende : '') + ' Uhr' : ''}${k.ort ? ' · ' + esc(k.ort) : ''}</p>`;
   if (sec.has('info')) h += `<section><h2>Allgemeine Informationen</h2><table class="kv">${row('Kunde', k.name)}${row('Telefon', k.tel)}${row('E-Mail', k.email)}${row('Anlass', A.n)}${row('Datum', dWd(k.datum))}${row('Uhrzeit', k.beginn ? k.beginn + (k.ende ? ' – ' + k.ende : '') + ' Uhr' : '')}${row('Location', k.ort)}${row('Gäste', k.gaeste ? 'ca. ' + k.gaeste : '')}${kunde ? '' : row('Vorbereitung', progress(m) + ' % erledigt')}</table></section>`;
-  if (sec.has('ablauf') && R.length) h += `<section><h2>Ablaufplan</h2><table class="ab"><thead><tr><th>Zeit</th><th>Programmpunkt</th><th>Musik</th><th>Anmerkung</th></tr></thead><tbody>${R.map(({ it, s, e }) => `<tr><td class="t">${s !== null ? min2hm(s) + '–' + min2hm(e) : ''}</td><td><b>${esc(it.titel || TYP[it.typ])}</b><small>${TYP[it.typ] || ''}</small></td><td>${esc(it.song || '')}</td><td>${esc(it.notiz || '')}</td></tr>`).join('')}</tbody></table></section>`;
+  if (sec.has('ablauf') && R.length) h += `<section><h2>Ablaufplan</h2><table class="ab"><thead><tr><th>Zeit</th><th>Programmpunkt</th><th>Musik</th><th>Anmerkung</th></tr></thead><tbody>${R.map(({ it, s, e }) => `<tr><td class="t">${s !== null ? min2hm(s) + '–' + min2hm(e) : ''}</td><td><b>${esc(it.titel || TYP[it.typ])}</b><small>${TYP[it.typ] || ''}${!kunde && it.wer && personOf(m, it.wer) ? ' · 👤 ' + esc(personOf(m, it.wer).name) : ''}</small></td><td>${esc(it.song || '')}</td><td>${esc(it.notiz || '')}</td></tr>`).join('')}</tbody></table></section>`;
   if (sec.has('loc')) h += `<section><h2>Location &amp; Logistik</h2><table class="kv">${row('Location', L.name)}${row('Adresse', L.adresse)}${row('Ansprechpartner', [L.kontakt, L.tel, L.email].filter(Boolean).join(' · '))}${row('Aufbau ab', L.aufbauAb ? L.aufbauAb + ' Uhr' : '')}${row('Sperrstunde', L.sperrstunde ? L.sperrstunde + ' Uhr' : '')}${row('Zufahrt', L.zufahrt)}${row('Parken', L.parken)}${row('Ladezone', L.ladezone)}${row('Strom', [L.strom, L.stromWeg].filter(Boolean).join(' · '))}${row('Bühne / Fläche', L.buehne)}${row('Vorhandene Technik', L.technik)}${row('Besonderheiten', L.besonderheiten)}</table></section>`;
   if (sec.has('musik')) h += `<section><h2>Musik &amp; Wünsche</h2>${M.genres?.length ? `<p><b>Musikrichtungen:</b> ${M.genres.map(esc).join(', ')}</p>` : ''}
     <div class="two"><div><h3>Must-Play</h3><ul>${(M.must || []).map(s => `<li>${esc(s.titel || s.link)}</li>`).join('') || '<li>–</li>'}</ul></div><div><h3>No-Go</h3><ul>${(M.nogo || []).map(s => `<li>${esc(s.titel || s.link)}</li>`).join('') || '<li>–</li>'}</ul></div></div>
     ${(M.playlists || []).length ? `<h3>Playlists</h3><ul>${M.playlists.map(s => `<li>${esc(s.titel)}: ${esc(s.link)}</li>`).join('')}</ul>` : ''}
     ${M.moderation ? `<h3>Moderation</h3><p>${esc(M.moderation)}</p>` : ''}${M.wuensche ? `<h3>Allgemeine Wünsche</h3><p>${esc(M.wuensche)}</p>` : ''}</section>`;
   if (sec.has('fin') && f.basis) h += `<section><h2>Zahlungsübersicht</h2><table class="kv">${row('Gesamtpreis', fmt(f.total))}${row('Anzahlung (' + fmtQ(f.anzP) + ' %)', fmt(f.anz) + (f.anzDue ? ' · fällig bis ' + dShort(f.anzDue) : ''))}${row('Bereits bezahlt', fmt(f.paid))}${row('Restbetrag', fmt(f.offen) + (f.restDue ? ' · fällig bis ' + dShort(f.restDue) : ''))}${S.iban ? row('Bankverbindung', S.name + ' · IBAN ' + S.iban) : ''}${kunde ? '' : (m.daten.zahlungen || []).map(z => row('Zahlung ' + dShort(z.datum), fmt(z.betrag) + ' · ' + z.art)).join('')}</table></section>`;
+  if (sec.has('team') && teamOf(m).length) h += `<section><h2>Team &amp; Zuständigkeiten</h2><table class="ab"><thead><tr><th>Person</th><th>Rolle</th><th>Telefon</th><th>Zeit</th><th>Programmpunkte</th></tr></thead><tbody>${teamOf(m).map(p => `<tr><td><b>${esc(p.name)}</b><small>${esc(p.status)}</small></td><td>${esc(p.rollen.join(', '))}</td><td>${esc(p.tel)}</td><td class="t">${esc(p.ankunft || '')}–${esc(p.ende || '')}</td><td>${aufgabenVon(m, p.id).map(x => min2hm(x.s) + ' ' + esc(x.it.titel)).join('<br>')}</td></tr>`).join('')}</tbody></table></section>`;
   if (sec.has('check') && (m.daten.check || []).length) { const C = m.daten.check; const ks = [...new Set(C.map(c => c.kat))];
     h += `<section><h2>Checkliste <small>${progress(m)} % erledigt</small></h2><div class="two">${ks.map(kk => `<div><h3>${esc(kk)}</h3><ul class="cl">${C.filter(c => c.kat === kk).map(c => `<li class="${c.done ? 'd' : ''}">${c.done ? '☑' : '☐'} ${esc(c.text)}${dueOf(m, c) ? ` <small>${dShort(dueOf(m, c))}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</div></section>`; }
   if (sec.has('notiz') && (m.daten.notizen || (m.daten.live?.notizen || []).length)) h += `<section><h2>Interne Notizen</h2><p>${esc(m.daten.notizen || '').replace(/\n/g, '<br>')}</p>${(m.daten.live?.notizen || []).map(n => `<p><small>${esc(n.t)}</small> ${esc(n.text)}</p>`).join('')}</section>`;
@@ -1693,10 +1822,20 @@ function printMappe(m, sec, kunde) {
   return h;
 }
 
+// ---------- Crew in den Einstellungen ----------
+let crewT;
+$('crewl').addEventListener('input', e => { const row = e.target.closest('.crow'), f = e.target.dataset.c; if (!row || !f) return;
+  const c = S.crew.find(x => x.id === row.dataset.c); c[f] = f === 'rollen' ? e.target.value.split(',').map(x => x.trim()).filter(Boolean) : e.target.value;
+  if (f === 'name') row.querySelector('.av').textContent = initials(c.name);
+  $('setst').textContent = 'Speichert …'; clearTimeout(crewT); crewT = setTimeout(async () => { const er = await saveSettings(); $('setst').textContent = er ? '⚠ ' + er.message : 'Gespeichert ✓'; }, 700); });
+$('crewl').addEventListener('click', async e => { const d = e.target.closest('[data-cdel]'); if (!d) return; const id = d.closest('.crow').dataset.c, c = S.crew.find(x => x.id === id);
+  if (!confirm(`${c.name || 'Person'} aus der Crew-Liste entfernen? (Bereits geplante Events bleiben unverändert.)`)) return; S.crew = S.crew.filter(x => x.id !== id); await saveSettings(); renderCrew(); });
+$('crew-add').onclick = async () => { S.crew.push({ id: uid(), name: '', tel: '', rollen: ['Aushilfe'] }); renderCrew(); const ins = $('crewl').querySelectorAll('input[data-c="name"]'); ins[ins.length - 1].focus(); };
 // ---------- Einstellungen inkl. Vorlagen speichern ----------
 async function saveSettings() {
   const d = {}; Object.keys(DEF_S).filter(k => !['nextA', 'nextR'].includes(k)).forEach(k => { d[k] = S[k]; });
   d.vorlagen = vorlagen();
+  if (Array.isArray(S.crew)) d.crew = S.crew;
   const { error } = await sb.from('einstellungen').update({ daten: d }).eq('id', 1);
   if (error) toast('Einstellungen nicht gespeichert: ' + error.message);
   return error;
